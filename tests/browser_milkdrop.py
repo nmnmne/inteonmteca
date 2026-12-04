@@ -83,9 +83,12 @@ def exercise(browser, url, room):
     try:
         page.goto(urljoin(url, "listening-room.html") if room else url, wait_until="domcontentloaded")
         select = panel(page, room)
-        assert select.input_value() == ("off" if room else "ribbons")
-        assert set(select.locator("option").evaluate_all("options => options.map(o=>o.value)")) == {"off","tunnel","chrome","ribbons"}
-        select.select_option("tunnel")
+        assert select.input_value() == "off"
+        assert set(select.locator("option").evaluate_all("options => options.map(o=>o.value)")) == {"off", "tunnel", "chrome"}
+
+        page.evaluate("localStorage.setItem('inteon.milkdrop.preset', 'ribbons')")
+        page.reload(wait_until="domcontentloaded")
+        assert panel(page, room).input_value() == "off", "A retired preset should leave the overlay off"
         close_panel(page, room)
         expect_render(page, False)
         if room:
@@ -97,8 +100,14 @@ def exercise(browser, url, room):
             const s = window.inteonAudioBands?.read();
             return s?.playing && s.bass + s.mid + s.high > 0;
         }""")
-        expect_render(page, True)
         canvas = page.locator("#milkdrop-overlay")
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        expect_render(page, False)
+        assert canvas.is_hidden(), "The retired preset appeared during playback"
+        select = panel(page, room)
+        select.select_option("tunnel")
+        close_panel(page, room)
+        expect_render(page, True)
         css = canvas.evaluate("""c => {
             const b=c.getBoundingClientRect(), s=getComputedStyle(c);
             return [s.pointerEvents, s.mixBlendMode, s.zIndex, b.width, b.height, getComputedStyle(c).opacity];
@@ -129,8 +138,11 @@ def exercise(browser, url, room):
         close_panel(page, room)
         expect_render(page, False)
         assert page.evaluate("inteonAudioBands.read().playing"), "Disabling the visual interrupted playback"
+        assert page.evaluate("localStorage.getItem('inteon.milkdrop.preset')") == "off"
+        select = panel(page, room)
+        select.select_option("chrome")
         page.reload(wait_until="domcontentloaded")
-        assert panel(page, room).input_value() == "off", "Preset selection was lost on reload"
+        assert panel(page, room).input_value() == "chrome", "Preset selection was lost on reload"
         print(f"{'mobile room' if room else 'desktop DJ'} passed; level 1/10 canvas widths {dimensions}")
     finally:
         context.close()

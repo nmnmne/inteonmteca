@@ -1,4 +1,4 @@
-// The three presets have an empty MilkDrop warp pass. Their composite shaders
+// The presets have an empty MilkDrop warp pass. Their composite shaders
 // can draw directly to the canvas without a feedback framebuffer.
 (() => {
   const precision = `
@@ -87,40 +87,6 @@
       gl_FragColor = vec4(col*cavity*(0.945+0.09*grain),1.0);
     }`;
 
-  const polarRibbons = `
-    void main() {
-      float x = 2.0*uv.x-1.0;
-      float y = uv.y;
-      float t = phase;
-      float sweep = sin(3.35*x+t*0.72);
-      float fold = sin(7.7*x-t*0.48+1.15*sweep);
-      float lip = 0.53+0.15*x+(0.092+0.022*bands.x)*sweep+(0.047+0.013*bands.x)*fold;
-      float h = lip-y;
-      float tilt = x+0.31*h+0.10*h*h;
-      float fibres = 0.5+0.5*sin(118.0*tilt+3.8*sin(16.0*tilt+t)+2.3*fold);
-      float plaits = 0.5+0.5*sin(34.0*tilt+2.1*sin(6.7*tilt-t));
-      float upper = max(h,0.0);
-      float gate = smoothstep(-0.006,0.010,h);
-      float depth = exp2(-upper*(13.0-3.0*plaits-1.6*bands.y));
-      float body = gate*depth*(0.13+0.40*plaits+0.20*fibres*fibres);
-      float edge = exp2(-abs(h)*(220.0-21.0*bands.x));
-      float glint = exp2(-abs(h)*880.0)*(0.28+0.26*bands.z);
-      float envelope = (0.58+0.42*smoothstep(-0.85,0.35,x))*(0.69+0.31*plaits);
-      vec3 mint = mix(vec3(0.028,0.70,0.53),vec3(0.11,0.34,0.80),saturate(0.37-0.42*x+0.13*fold));
-      vec3 front = envelope*((1.30*body+edge)*mint+glint*vec3(0.68,0.98,0.85));
-      float curl = sin(3.95*x-t*0.53+1.9);
-      float farLip = 0.43-0.13*x+0.122*curl+0.038*sin(8.15*x+t*0.42+1.2*curl);
-      float k = farLip-y;
-      float ribs = 0.5+0.5*sin(58.0*(x-0.38*k)+2.8*sin(9.2*x+t*0.6));
-      float veil = smoothstep(-0.005,0.009,k)*exp2(-max(k,0.0)*(18.0-2.0*bands.y));
-      float rim = exp2(-abs(k)*245.0);
-      vec3 orchid = mix(vec3(0.60,0.12,0.80),vec3(0.25,0.18,0.85),saturate(0.52+0.48*x));
-      vec3 rear = (0.86-0.30*x)*(orchid*(veil*(0.20+0.36*ribs*ribs)+0.70*rim)+vec3(0.56,0.33,0.61)*exp2(-abs(k)*880.0)*(0.25+0.16*bands.z));
-      float dusk = exp2(-12.0*abs(y-0.55));
-      vec3 sky = vec3(0.004,0.007,0.021)+dusk*vec3(0.014,0.020,0.046);
-      gl_FragColor = vec4(sky+rear*(1.0-0.53*saturate(edge+body))+front,1.0);
-    }`;
-
   function compile(gl, type, source) {
     const shader = gl.createShader(type);
     if (!shader) throw new Error('MilkDrop shader allocation failed');
@@ -175,7 +141,7 @@
     }
     try {
       vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
-      for (const fragment of [afterhoursTunnel, liquidChrome, polarRibbons]) {
+      for (const fragment of [afterhoursTunnel, liquidChrome]) {
         presets.push(buildProgram(gl, vertex, fragment));
       }
       buffer = gl.createBuffer();
@@ -223,27 +189,19 @@
         viewportHeight = height;
       }
       gl.uniform1f(preset.aspect, width / height);
-      const dt = Math.max(0, Math.min(index === 2 ? 1/15 : 0.07, delta));
-      const bass = Math.max(0, Math.min(1.7, bands.bass));
-      const middle = Math.max(0, Math.min(1.7, bands.mid));
-      const treble = Math.max(0, Math.min(1.7, bands.treb));
       if (index === 1) {
         gl.uniform3f(preset.bands, bands.bass, bands.mid, bands.treb);
         gl.uniform1f(preset.phase, elapsed * 0.21);
       } else {
-        const lowBlend = 1 - Math.exp(-(index === 0 ? 8 : 5) * dt);
-        const midBlend = index === 0 ? lowBlend : 1 - Math.exp(-3 * dt);
-        low += (bass - low) * lowBlend;
-        mid += (middle - mid) * midBlend;
-        high += (treble - high) * midBlend;
+        const dt = Math.max(0, Math.min(0.07, delta));
+        const blend = 1 - Math.exp(-8 * dt);
+        low += (Math.max(0, Math.min(1.7, bands.bass)) - low) * blend;
+        mid += (Math.max(0, Math.min(1.7, bands.mid)) - mid) * blend;
+        high += (Math.max(0, Math.min(1.7, bands.treb)) - high) * blend;
         gl.uniform3f(preset.bands, low, mid, high);
-        if (index === 0) {
-          travel = (travel + dt * (0.36 + 0.78 * low)) % 12;
-          const sway = Math.sin(elapsed * 0.17), roll = 0.09 * sway;
-          gl.uniform4f(preset.camera, 0.10*sway + 0.04*Math.sin(elapsed*0.31), 0.042*Math.cos(elapsed*0.23), Math.cos(roll), Math.sin(roll));
-        } else {
-          travel += dt * (0.15 + 0.12 * mid);
-        }
+        travel = (travel + dt * (0.36 + 0.78 * low)) % 12;
+        const sway = Math.sin(elapsed * 0.17), roll = 0.09 * sway;
+        gl.uniform4f(preset.camera, 0.10*sway + 0.04*Math.sin(elapsed*0.31), 0.042*Math.cos(elapsed*0.23), Math.cos(roll), Math.sin(roll));
         gl.uniform1f(preset.phase, travel);
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -1,4 +1,4 @@
-/* Project the three MilkDrop presets over the scene, using the player's existing mix. */
+/* Project the MilkDrop presets over the scene, using the player's existing mix. */
 (() => {
   'use strict';
   const canvas = document.getElementById('milkdrop-overlay');
@@ -6,22 +6,21 @@
   const editor = window.InteonSoundControls?.editor();
   if (!canvas || !transport || !editor || !window.InteonMilkDropRenderer) return;
 
-  const presets = ['tunnel', 'chrome', 'ribbons'];
+  const presets = ['tunnel', 'chrome'];
   const preference = 'inteon.milkdrop.preset';
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const row = document.createElement('div');
   row.className = 'sound-preset-row milkdrop-setting';
   row.innerHTML = `<label for="milkdrop-preset">MilkDrop</label>
     <select id="milkdrop-preset"><option value="off">Выключен</option>
       <option value="tunnel">Неоновый тоннель</option><option value="chrome">Жидкий хром</option>
-      <option value="ribbons">Северное сияние</option></select>`;
+    </select>`;
   editor.append(row);
   const select = row.querySelector('select');
   const valid = value => value === 'off' || presets.includes(value);
   let choice;
   try { choice = localStorage.getItem(preference); } catch {}
-  const selected = () => valid(choice) ? choice : reduced.matches ? 'off' : 'ribbons';
+  const selected = () => valid(choice) ? choice : 'off';
 
   let renderer = null, frame = 0, last = null, elapsed = 0;
   let departed = false, lost = false, unavailable = false, buffering = false;
@@ -114,7 +113,6 @@
   transport.addEventListener('waiting', () => { buffering = true; sync(); });
   for (const event of ['pause', 'ended', 'emptied']) transport.addEventListener(event, sync);
   document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', sync);
   window.addEventListener('pagehide', () => { departed = true; sync(); });
   window.addEventListener('pageshow', () => { departed = false; sync(); });
   const resizeIfActive = () => { if (renderer) resize(); };
