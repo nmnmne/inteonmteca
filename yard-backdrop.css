@@ -1,4 +1,11 @@
 body.spatial-room[data-yard-backdrop] { isolation: isolate; }
+#milkdrop-overlay {
+  position: fixed; inset: 0; z-index: 1;
+  width: 100%; height: 100%; pointer-events: none;
+  opacity: .84; mix-blend-mode: screen;
+}
+#milkdrop-overlay[hidden] { display: none; }
+.sound-editor .milkdrop-setting { border-top: 1px solid #536156; padding-top: 8px; }
 [data-yard-layer] {
   --yard-blur: clamp(3px, .4vw, 8px);
   position: fixed;

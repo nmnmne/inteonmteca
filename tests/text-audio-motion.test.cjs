@@ -175,6 +175,10 @@ test('band reader reuses existing FFT data, isolates Hz ranges, and exposes no w
   data.fill(0); data[60] = 255;
   assert.equal(api.read().mid, 0, 'upper frequencies are outside the musical mid band');
   assert.equal(api.read().bass, 0);
+  assert.equal(api.read().high, 0, 'bins above 10 kHz are outside the high band');
+  data.fill(255, 14, 53);
+  assert.ok(api.read().high > .95);
+  assert.equal(api.read().mid, 0);
   data.fill(0); data[1] = 255;
   const low = api.read();
   assert.ok(low.bass > low.mid && low.bass > 0);
@@ -184,6 +188,10 @@ test('band reader reuses existing FFT data, isolates Hz ranges, and exposes no w
   assert.equal(api.read().playing, false);
   assert.equal(api.read().mid, 0);
   assert.equal(api.read().bass, 0);
+  assert.equal(api.read().high, 0);
+  player.paused = false;
+  sandbox.activeAudioNode = null;
+  assert.equal(api.read().high, 0);
   assert.ok(reads > 0, 'uses the already configured analysis refresh');
 });
 
@@ -203,6 +211,7 @@ test('float FFT bands retain loud-bass headroom and reuse one buffer per analyse
   const api = sandbox.window.inteonAudioBands;
   const low = api.read().bass;
   assert.ok(low > .6 && low < .65);
+  assert.equal(api.read().high, low);
   api.read(); assert.equal(calls, 1, 'same cached FFT sample does not read twice');
   decibels = -10; spectrumState.at = 16;
   const high = api.read().bass;
@@ -210,4 +219,5 @@ test('float FFT bands retain loud-bass headroom and reuse one buffer per analyse
   decibels = -Infinity; spectrumState.at = 32;
   assert.equal(api.read().bass, 0);
   assert.equal(api.read().mid, 0);
+  assert.equal(api.read().high, 0);
 });

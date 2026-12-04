@@ -31,7 +31,9 @@
     return true;
   };
   const visible = () => started && !departed && !document.hidden;
-  const heavy = () => (mobile && ['mobile-scatter', 'acid', 'recursion'].includes(window.inteonHomeEffects?.active))
+  const milkdropRendering = () => root.dataset.milkdropRendering === 'true';
+  const heavy = () => milkdropRendering()
+    || (mobile && ['mobile-scatter', 'acid', 'recursion'].includes(window.inteonHomeEffects?.active))
     || root.dataset.ambientPhase !== 'frozen' && !window.inteonHomeEffects?.ambientPaused;
   const cancelWork = () => {
     clearTimeout(timer); cancelAnimationFrame(frame);
@@ -85,7 +87,8 @@
     const active = summarize(activeIntervals), light = summarize(lightIntervals);
     const recalibrating = updateCadence(active, light);
     fps = intervals.length * 1000 / elapsed;
-    if (baselineFps === null) baselineFps = fps;
+    const firstSample = baselineFps === null;
+    if (firstSample) baselineFps = fps;
     sampleFrames = intervals.length; sampleDurationMs = elapsed;
     activeSampleMs = active.duration; lightSampleMs = light.duration;
     activeFps = active.duration ? active.count * 1000 / active.duration : null;
@@ -101,7 +104,9 @@
     const struggling = enough && (active.p90 > period * 1.35 || active.p95 > period * 1.6 || missedFrameRatio > .07);
     const clean = enough && active.p90 <= period * 1.15 && active.p95 <= period * 1.3
       && missedFrameRatio < .025 && active.max < Math.max(100, period * 4);
-    const trialRegressed = enough && trial && (lowerTailFps < trial.tail * .85 || missedFrameRatio > trial.missed + .035);
+    const testingLowerDetail = trial && trial.from > level;
+    const trialRegressed = enough && trial && !testingLowerDetail
+      && (lowerTailFps < trial.tail * .85 || missedFrameRatio > trial.missed + .035);
     // Frozen canvas is not idle UI: text, input and layout still consume frames.
     // Its overload may lower detail, but can never justify a promotion.
     const foregroundOverload = light.duration >= 1000 && light.count >= 3
@@ -114,8 +119,19 @@
     else if (severe || struggling || trialRegressed) {
       next = Math.max(1, level - (severe ? 2 : 1));
       if (trial) next = Math.min(next, trial.from);
-      reason = trial ? 'trial-rollback' : severe ? 'overload-severe' : 'overload';
+      reason = trial && !testingLowerDetail ? 'trial-rollback' : severe ? 'overload-severe' : 'overload';
       cleanSamples = 0; trial = null;
+    } else if (testingLowerDetail) {
+      const improved = activeFps >= trial.fps * 1.12 || lowerTailFps >= trial.tail * 1.12;
+      if (!improved) next = trial.from;
+      reason = improved ? 'detail-probe-improved' : 'detail-probe-no-gain';
+      cleanSamples = 0; trial = null;
+    } else if (firstSample && milkdropRendering() && light.count < 12 && activeFps < 48 && level > 1) {
+      // A shader already playing at startup can make a regular, overloaded
+      // 30 FPS look like the native display cadence. Try cheaper pixels for
+      // one measurement; restore the detail if the display was simply capped.
+      trial = {from: level, fps: activeFps, tail: lowerTailFps};
+      next = Math.max(1, level - 2); reason = 'detail-probe';
     } else if (clean) {
       cleanSamples++;
       reason = 'stable';
@@ -195,17 +211,29 @@
   });
   const start = () => { if (!started) { started = true; warmup(); } };
   window.addEventListener('inteon-ambient-change', () => { phaseGeneration++; });
+  const onSceneChange = () => {
+    phaseGeneration++;
+    // A new heavy scene must not inherit a quiet scene's thirty-second wait.
+    // Preserve the user's explicit one-minute manual choice and the full sample.
+    if (!visible() || baselineFps === null || manualUntil > performance.now()) return;
+    if (trial && trial.from > level) changeLevel(trial.from);
+    reference = null; cleanSamples = 0; trial = null; waitMs = initialWaitMs;
+    reason = 'scene-change';
+    beginSample();
+  };
   let currentScene = window.inteonHomeEffects?.active ?? null;
   window.addEventListener('inteon-effects-change', () => {
     const scene = window.inteonHomeEffects?.active ?? null;
     if (scene === currentScene) return;
     currentScene = scene;
-    // A new heavy scene must not inherit a quiet scene's thirty-second wait.
-    // Preserve the user's explicit one-minute manual choice and the full sample.
-    if (!visible() || baselineFps === null || manualUntil > performance.now()) return;
-    reference = null; cleanSamples = 0; trial = null; waitMs = initialWaitMs;
-    reason = 'scene-change';
-    beginSample();
+    onSceneChange();
+  });
+  let wasRendering = milkdropRendering();
+  window.addEventListener('inteon-milkdrop-activity', () => {
+    const rendering = milkdropRendering();
+    if (rendering === wasRendering) return;
+    wasRendering = rendering;
+    onSceneChange();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspend();

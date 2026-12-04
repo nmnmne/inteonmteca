@@ -748,15 +748,16 @@ const audioEnergy = (now = performance.now()) => {
   return spectrumState;
 };
 
-// Letter motion reads musical Hz bands from the player's existing FFT buffer.
+// Audio-reactive visuals read musical Hz bands from the player's existing FFT buffer.
 // Fractional edge weights respect the resolution of that shared analyser.
 window.inteonAudioBands = (() => {
-  const signal = {playing: false, bass: 0, mid: 0};
+  const signal = {playing: false, bass: 0, mid: 0, high: 0};
   let floatSource = null, floatData = null, floatAt = -Infinity;
   const view = Object.freeze({
     get playing() { return signal.playing; },
     get bass() { return signal.bass; },
     get mid() { return signal.mid; },
+    get high() { return signal.high; },
   });
   const band = (data, binHz, low, high, floating = false) => {
     const from = Math.max(0, low / binHz), to = Math.min(data.length, high / binHz);
@@ -773,7 +774,7 @@ window.inteonAudioBands = (() => {
     const music = window.DJEngine?.visuals || player;
     const node = music?.analysis || activeAudioNode || (immersiveState.analyser ? {analyser: immersiveState.analyser, data: immersiveState.data} : null);
     const context = node?.context || node?.analyser?.context || sharedAudioContext;
-    signal.playing = Boolean(node?.data && context?.state === "running" && music && !music.paused && !music.ended);
+    signal.playing = Boolean(node?.analyser && node.data && context?.state === "running" && music && !music.paused && !music.ended);
     const binHz = context?.sampleRate / node?.analyser?.fftSize;
     let data = node?.data, floating = false;
     // Float dB values retain bass headroom above the byte analyser's -30 dB ceiling.
@@ -788,6 +789,7 @@ window.inteonAudioBands = (() => {
     }
     signal.bass = signal.playing && binHz > 0 ? band(data, binHz, 40, 250, floating) : 0;
     signal.mid = signal.playing && binHz > 0 ? band(data, binHz, 250, 2500, floating) : 0;
+    signal.high = signal.playing && binHz > 0 ? band(data, binHz, 2500, 10000, floating) : 0;
     return view;
   }});
 })();

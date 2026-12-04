@@ -85,6 +85,57 @@ test('mobile foreground scenes count as active work during decorative rest', () 
  const h=harness({mobile:true});h.window.inteonHomeEffects={active:'recursion',ambientPaused:true};
  h.sample(()=>({ms:1000/60,heavy:false}));assert.ok(h.api.activeSampleMs>=3900);assert.equal(h.api.lightSampleMs,0);
 });
+
+function setMilkDrop(h, rendering) {
+  h.document.documentElement.dataset.milkdropRendering = String(rendering);
+  h.window.dispatchEvent({type:'inteon-milkdrop-activity'});
+}
+
+test('MilkDrop adapts during ambient rest and recovers after three smooth active samples', () => {
+  const h = harness();
+  const frozen = fps => () => ({ms:1000/fps, heavy:false});
+  h.sample(frozen(120));
+  setMilkDrop(h, true);
+  h.finish(frozen(60));
+  assert.equal(h.api.level, 3);
+  assert.equal(h.api.reason, 'overload-severe');
+  assert.equal(h.api.lightSampleMs, 0);
+  for (let i=0; i<3; i++) h.sample(frozen(120));
+  assert.equal(h.api.level, 4);
+  assert.equal(h.api.reason, 'quality-trial');
+  setMilkDrop(h, false);
+  h.finish(frozen(120));
+  assert.equal(h.api.reason, 'insufficient-active');
+  assert.equal(h.api.activeSampleMs, 0);
+});
+
+test('MilkDrop startup distinguishes a slow shader from a native 30 Hz cap', () => {
+  for (const [nextRate, expectedLevel] of [[60,3], [30,5]]) {
+    const h = harness();
+    setMilkDrop(h, true);
+    h.sample(() => ({ms:1000/30, heavy:false}));
+    assert.equal(h.api.reason, 'detail-probe');
+    assert.equal(h.api.level, 3);
+    h.sample(() => ({ms:1000/nextRate, heavy:false}));
+    assert.equal(h.api.level, expectedLevel);
+    assert.equal(h.api.reason, nextRate === 60 ? 'detail-probe-improved' : 'detail-probe-no-gain');
+  }
+});
+
+test('MilkDrop activity preserves manual hold and never wakes the hidden page', () => {
+  const h = harness();
+  h.sample(60);
+  h.api.setManualLevel(8);
+  const deadline = h.api.manualUntil;
+  setMilkDrop(h, true);
+  assert.equal(h.api.state, 'manual');
+  assert.equal(h.api.nextSampleAt, deadline);
+  h.hide();
+  setMilkDrop(h, false);
+  assert.equal(h.frames.size + h.timers.size, 0);
+  assert.equal(h.api.level, 8);
+});
+
 test('scene changes interrupt idle backoff but preserve manual choice and hidden-page suspension', () => {
   const h=harness(); h.sample(60); h.sample(60);
   h.window.inteonHomeEffects={active:'interlude'};
