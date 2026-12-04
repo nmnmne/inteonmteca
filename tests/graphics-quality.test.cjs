@@ -178,8 +178,8 @@ test('load, warmup and sample retain four-second windows with no idle RAF', () =
   assert.equal(h.frames.size,0); assert.equal(h.timers.size,1);
   assert.equal(h.api.waitMs,4000); assert.equal(h.changes().length,0);
 });
-test('clean 30/60/144 Hz caps start at5 and require three clean samples for one trial level', () => {
-  for(const rate of [30,60,144]) {
+test('clean 30–240 Hz caps start at level 5 and require three clean samples for one trial level', () => {
+  for(const rate of [30,60,120,144,240]) {
     const h=harness(); h.sample(rate);
     assert.equal(h.api.level,5,String(rate)); assert.ok(Math.abs(h.api.cadenceFps-rate)<.001);
     h.sample(rate); assert.equal(h.api.level,5);
@@ -321,4 +321,15 @@ test('foreground overload during a frozen background lowers detail without promo
   assert.equal(h.api.reason,'foreground-overload');
   for(let i=0;i<4;i++)h.sample(() => ({ms:1000/120,heavy:false}));
   assert.equal(h.api.level,3,'fast frozen frames cannot raise detail');
+});
+
+test('a live courtyard resamples immediately and controls quality while the interface effects are frozen', () => {
+  const h=harness();
+  h.sample(120);
+  h.document.body={dataset:{yardBackdrop:'live'},classList:{contains: name => name === 'room-console-home'}};
+  h.window.dispatchEvent({type:'inteon-yard-activity'});
+  assert.equal(h.api.state,'sampling');
+  h.finish(() => ({ms:1000/40,heavy:false}));
+  assert.ok(h.api.level < 5);
+  assert.ok(h.api.activeSampleMs >= 4000);
 });

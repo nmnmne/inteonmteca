@@ -1,11 +1,14 @@
 import * as THREE from './vendor/three.module.js';
-import { createYardScene } from './scene.js?v=ural-courtyard-1';
+import { createYardScene } from './scene.js?v=living-uralsk-1';
 import { courtyardEffectSeconds, courtyardSunForLocation, solarLighting } from './solar-clock.js';
 import { ambientOpeningView, createAutoWalk } from './auto-walk.js?v=crow-flock-1';
 import { createCrowFlock } from './crow-flock.js';
 import { createCrowStoryDeck } from './crow-story-deck.js';
 import { createCrowModels } from './crow-models.js';
 import { createCrowAuthority } from './crow-authority.js';
+import { createCrowStreetAttention } from './crow-street-attention.js';
+import { createYardTraffic } from './yard-traffic.js';
+import { createYardNeighbours } from './yard-neighbours.js';
 import { createResidentLayers } from './resident-layers.js';
 import { addPuddles } from './puddles.js';
 import { createSolarLighting } from './solar-lighting.js';
@@ -51,12 +54,12 @@ export function advanceYardCamera(walk, edgeEffect, camera, dt, visibleSeconds, 
 export async function startAmbientScene(canvas, { signal, onReady, onError, onFrame, clearView = false } = {}) {
   const lifetime = new AbortController();
   const compact = matchMedia('(max-width: 800px), (pointer: coarse)');
-  const desktopPixels = [360000, 490000, 640000, 840000, 1100000, 1350000, 1600000, 1850000, 2100000, 2300000];
+  const desktopPixels = [360000, 490000, 640000, 840000, 1100000, 1600000, 2300000, 4000000, 8200000, 13000000];
   const mobilePixels = [155000, 255000, 400000, 460000, 535000, 610000, 680000, 750000, 825000, 900000];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const frameMs = 1000 / 30;
+  const frameMs = 1000 / (clearView ? 240 : 30);
   let renderer, yard, walk, flock, crowModels, camera, resizeObserver, ripplePuddles, solar, optics, graphicsLevel;
-  let resident, crowAuthority;
+  let resident, crowAuthority, traffic, neighbours, streetAttention, setGardenQuality;
   let frame = 0, lastDraw = null, nextDraw = 0, nextDetail = 0, ready = false;
   let visibleSeconds = 0;
   let moreDetail = true;
@@ -101,6 +104,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     const mobile = compact.matches;
     const level = graphicsLevel = Math.max(1, Math.min(10, Math.round(Number(document.documentElement.dataset.graphicsLevel)) || (mobile ? 3 : 5)));
     solar?.setQuality(level, mobile);
+    setGardenQuality?.(level);
     // Render directly on modest phones. The lens otherwise stores color and
     // depth offscreen and samples them again across the whole display.
     if (mobile && level <= 3) {
@@ -112,7 +116,9 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     // Share the existing quality meter with the mixer. Labels, hit targets and
     // waveforms keep their native resolution regardless of the 3D pixel budget.
     const budget = (mobile ? mobilePixels : desktopPixels)[level-1] * (clearView ? 1 : .37);
-    const ratio = Math.min(devicePixelRatio || 1, clearView && level >= 4 ? 1.35 : 1, Math.sqrt(budget / (width*height)));
+    const maxScale = clearView && !mobile && level >= 8 ? [1.5, 2, 2.5][level-8] : clearView && level >= 4 ? 1.35 : 1;
+    const displayScale = level >= 8 && !mobile && clearView ? maxScale : devicePixelRatio || 1;
+    const ratio = Math.min(displayScale, maxScale, Math.sqrt(budget / (width*height)));
     if (canvas.width === Math.floor(width*ratio) && canvas.height === Math.floor(height*ratio) && camera.aspect === width/height) return;
     renderer.setDrawingBufferSize(width, height, ratio);
     optics?.reset();
@@ -137,12 +143,12 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
   function draw(now) {
     frame = 0;
     if (document.hidden || lifetime.signal.aborted) return;
-    if (now >= nextDraw) {
+    if (now + .25 >= nextDraw) {
       try {
         const elapsed = lastDraw === null ? 0 : (now - lastDraw) / 1000;
         const dt = Math.min(elapsed, .15);
         lastDraw = now;
-        nextDraw = now + frameMs - (nextDraw ? (now - nextDraw) % frameMs : 0);
+        nextDraw = nextDraw && now < nextDraw + frameMs ? nextDraw + frameMs : now + frameMs;
         visibleSeconds += elapsed;
         const pose = advanceYardCamera(walk, yard.edgeEffect, camera, dt, visibleSeconds, reducedMotion.matches);
         const epoch = Date.now();
@@ -150,6 +156,10 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
         solar.update(epoch, camera);
         if (yard.roofPigeons.group.visible) yard.roofPigeons.update(reducedMotion.matches ? 0 : dt, camera);
         crowAuthority.update(now, yard.scene.userData.virtuality < .12);
+        const streetDt = reducedMotion.matches ? 0 : dt;
+        traffic.update(streetDt, camera, graphicsLevel);
+        neighbours.update(streetDt, camera, graphicsLevel);
+        streetAttention(streetDt, yard.scene.userData.virtuality < .12 && !reducedMotion.matches);
         crowModels.update(flock.allBirds, dt, yard.scene.userData.virtuality, yard.scene.userData.solarLighting.daylight,
           reducedMotion.matches ? null : flock.keyStory, reducedMotion.matches ? null : flock.beacons, reducedMotion.matches);
         resident?.update(flock.visit, camera, yard.scene.userData.solarLighting.daylight,
@@ -185,7 +195,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     if (!response.ok) throw new Error('Courtyard layout: ' + response.status);
     const layout = await response.json();
     lifetime.signal.throwIfAborted();
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: clearView && !compact.matches ? 'high-performance' : 'low-power' });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     camera = new THREE.PerspectiveCamera(64, 1, 0.1, 510);
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
@@ -202,6 +212,11 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     yard = createYardScene(layout, lighting, {
       progressive: true, origin: walk.update(0), passThroughBuildings: true,
     });
+    setGardenQuality = yard.scene.getObjectByName('uralsk-courtyard')?.userData.setQuality;
+    traffic = createYardTraffic(yard.scene, layout);
+    neighbours = createYardNeighbours(yard.scene, layout);
+    traffic.group.userData.dynamicYard = neighbours.group.userData.dynamicYard = true;
+    streetAttention = createCrowStreetAttention(flock.allBirds, [...traffic.actors, ...neighbours.actors], layout.buildings);
     solar = createSolarLighting(renderer, yard, layout, {sampleSun:courtyardSunForLocation});
     solar.update(Date.now(), camera);
     crowModels = createCrowModels(yard.edgeEffect.wallContact, flock.allBirds.length - 1);

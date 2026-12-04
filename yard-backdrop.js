@@ -105,6 +105,7 @@
   }
 
   function stop() {
+    const wasLive = document.body.dataset.yardBackdrop === 'live';
     clearTimeout(retryTimer);
     controller?.abort();
     controller = null;
@@ -113,6 +114,7 @@
     clearReflections();
     nextReflection = 0;
     document.body.dataset.yardBackdrop = 'still';
+    if (wasLive && consoleSurface) window.dispatchEvent(new Event('inteon-yard-activity'));
   }
 
   async function start() {
@@ -143,14 +145,15 @@
     };
     try {
       // Probe the actual canvas before importing the courtyard. Three reuses
-      // this context on the same canvas, including its low-power attributes.
-      pendingContext = canvas.getContext('webgl2', {alpha:true, antialias:false, powerPreference:'low-power'});
+      // this context on the same canvas, including its GPU preference.
+      const foreground = Boolean(consoleSurface) && !matchMedia('(max-width: 800px), (pointer: coarse)').matches;
+      pendingContext = canvas.getContext('webgl2', {alpha:true, antialias:false, powerPreference:foreground ? 'high-performance' : 'low-power'});
       if (!pendingContext) {
         fallback(new Error('Error creating WebGL context.'));
         return;
       }
       run.signal.addEventListener('abort', releasePendingContext, {once:true});
-      const { startAmbientScene } = await import('./yard/ambient-scene.js?v=crow-flock-1');
+      const { startAmbientScene } = await import('./yard/ambient-scene.js?v=living-uralsk-1');
       if (run.signal.aborted) return;
       await startAmbientScene(canvas, {
         signal: run.signal,
@@ -164,7 +167,11 @@
           soundView.elapsed = flock.allBirds[0]?.elapsed || 0;
           if (consoleSurface) reflect(canvas, now);
         },
-        onReady() { if (!run.signal.aborted) document.body.dataset.yardBackdrop = 'live'; },
+        onReady() {
+          if (run.signal.aborted) return;
+          document.body.dataset.yardBackdrop = 'live';
+          if (consoleSurface) window.dispatchEvent(new Event('inteon-yard-activity'));
+        },
         onError: fallback,
       });
       pendingContext = null; // The running scene now owns its disposal.

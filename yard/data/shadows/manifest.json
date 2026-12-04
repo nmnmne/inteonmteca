@@ -1,6 +1,6 @@
 {
-  "meshCount": 402,
-  "instances": 23455,
+  "meshCount": 416,
+  "instances": 24421,
   "resolution": 4096,
   "bounds": {
     "min": [
@@ -49,8 +49,8 @@
         0.06554672582234625
       ],
       "file": "sun-00.png",
-      "bytes": 1074412,
-      "sha256": "c85f81fa9257dab3cf76a935b4b1f08e4c6e6c41f4a07762c9564b4097d8f3c7"
+      "bytes": 1118055,
+      "sha256": "331e63dd3fe4f885b972c3227217550309dd4238698d7daeced837a401c89639"
     },
     {
       "presetIndex": 1,
@@ -84,8 +84,8 @@
         0.060929139845276675
       ],
       "file": "sun-01.png",
-      "bytes": 1101683,
-      "sha256": "1b89db4450f6e62b73ec81617b317451b652531d17faedc2636b1be82c61623b"
+      "bytes": 1132828,
+      "sha256": "1d2ba8b850e5a058db84238c4db52bba4f6a0fb91f2596bf5985a54ebcc8a06a"
     },
     {
       "presetIndex": 2,
@@ -119,8 +119,8 @@
         0.055921173305061835
       ],
       "file": "sun-02.png",
-      "bytes": 1171074,
-      "sha256": "90285933d8d983f7c9ff595b43ff7c18ea619f64aaa439c5ecf9411c90c80a54"
+      "bytes": 1208362,
+      "sha256": "202f58c10db67ee496e148a81bb55c087b1cd92eb59fc620d8edfa3135e8d2c5"
     },
     {
       "presetIndex": 3,
@@ -154,8 +154,8 @@
         0.05068619265032676
       ],
       "file": "sun-03.png",
-      "bytes": 1658550,
-      "sha256": "f59cf9e6d339c674c415aee73a849c6c131e1b8e8fef82fdc7c21c6d4e4a0885"
+      "bytes": 1700707,
+      "sha256": "e490c67dd94aa34d1fd2eae4494e1526eac7b2e6fa7587fed44f399fb2899f34"
     },
     {
       "presetIndex": 4,
@@ -189,8 +189,8 @@
         0.04536586648512188
       ],
       "file": "sun-04.png",
-      "bytes": 1897531,
-      "sha256": "4b0584a31f7c9fb1ff1aae07ba39ee8eeb5ecaac325cd4b4bb2762a0e6619b3e"
+      "bytes": 1938975,
+      "sha256": "503d511505edafdc8d07420e28bcb711db8a639b6f67ed5e3e5cdba567ab389e"
     },
     {
       "presetIndex": 5,
@@ -224,8 +224,8 @@
         0.04008320348354069
       ],
       "file": "sun-05.png",
-      "bytes": 2192909,
-      "sha256": "5c1a9dfe8821715baeb9071c73e26175b47b60e8a153f04b17445cc80af8b347"
+      "bytes": 2228565,
+      "sha256": "a8da75862772c00c9b9bf7c5c04fe3b479eb04f0160454342d468983f57c0d28"
     },
     {
       "presetIndex": 6,
@@ -259,8 +259,8 @@
         0.03494565851707397
       ],
       "file": "sun-06.png",
-      "bytes": 2308020,
-      "sha256": "f645407e8106a8f7c59e453a8228821ab3cd0540e5ae7f5415163c551a356018"
+      "bytes": 2352806,
+      "sha256": "5a7838e6468dbc4bb92f7b69338c18cb7c8f9756b29ca6415fbfd0b85945873a"
     },
     {
       "presetIndex": 7,
@@ -294,8 +294,8 @@
         0.030047853129595355
       ],
       "file": "sun-07.png",
-      "bytes": 2542186,
-      "sha256": "dd715740697ea9acfc4adb983047cb6f2e605dc99327958a95eb931e2b41e1b6"
+      "bytes": 2577983,
+      "sha256": "8a3228ad043ca5fcf6ebd22276abf96369d97857f2e0d6ef14f301623d3607ea"
     },
     {
       "presetIndex": 8,
@@ -329,8 +329,8 @@
         0.0258804296030809
       ],
       "file": "sun-08.png",
-      "bytes": 2801863,
-      "sha256": "66415f8dd108901ccb52cd2f32e398199ff0ab3e531bf3867441ec3dba19d751"
+      "bytes": 2837211,
+      "sha256": "2d0ddab118cf2176331419ba42c9b9059611a24eb2df82513f473b75e6492e1f"
     },
     {
       "presetIndex": 9,
@@ -364,8 +364,8 @@
         0.02343464277105118
       ],
       "file": "sun-09.png",
-      "bytes": 1644724,
-      "sha256": "307e05b586223fde6021578cdc3fb6757ecd8de0a627ef77356d4d5f59e146f5"
+      "bytes": 1674364,
+      "sha256": "53f67c03b4e35936912bc5bfad6e535ff20e0da857ba9012f3846020848cf318"
     },
     {
       "presetIndex": 10,
@@ -399,8 +399,8 @@
         0.02039738566588614
       ],
       "file": "sun-10.png",
-      "bytes": 2711830,
-      "sha256": "a87eddf72329e043d1defcd791888dc9b6aee89129412573c2458952ba8d5382"
+      "bytes": 2743992,
+      "sha256": "425c3da59fc2782af41cc6d16dd0229186d81d311e2ea78dffe15e859c0202ce"
     },
     {
       "presetIndex": 11,
@@ -434,53 +434,88 @@
         0.016852633281600082
       ],
       "file": "sun-11.png",
-      "bytes": 2905554,
-      "sha256": "c6994d6382755ca728e58afc82966813ce1ecb8696c37f9dbca4423a2058fdd5"
+      "bytes": 2938612,
+      "sha256": "a836adbdf1e30d8d1c05d3cb0356c6df50398eac918f84b9335658af12660b76"
     }
   ],
   "sourceHashes": {
-    "yard/ambient-scene.js": "b6f1c430e6d9c6cb690c3b47d013eb0809f6ca386a4e324d0bc1cb0e739896ed",
-    "yard/auto-walk.js": "5d856e878c1535d6098e471330713f83ce6602e1315e51647f7ff0782d6aaccd",
+    "yard/ambient-scene.js": "e5aa52d982ffe9ef22987dcd14bc14a818d9d5b502be8db59cdcc3743d22a847",
+    "yard/auto-walk.js": "0db2aeb57de04260863496d38e4e2a7d04a7eed4d8c37d1cb06645a4334036f0",
     "yard/baked-lighting.js": "ef10f5f932da370dda697ab00e1f86075fa5ff4723777990dd19ec1720d10a6b",
-    "yard/camera-optics.js": "5ee0eba6f728d241843651dff894cdd5d679f9b0977a0a53769894d8e1de4c7a",
-    "yard/city-hologram.js": "5c562bde34ddf1fe9ea0b36bc4c03c9ebdf14254fef97e14740eedcd0981516e",
+    "yard/camera-optics.js": "e29daeba162e1af3de5b04868f2419813390763a659dccf299899ebbb6aee5aa",
+    "yard/city-hologram.js": "d2f258279b17fde891341a6e65b7afc716f9be35082e2c98df421d873faf99f0",
     "yard/clouds.js": "64524fc0a7f1797490a5647674f2b4706ac9bcc5a716b7f4c8ae2f8040652d6a",
     "yard/courtyard-details.js": "141072eeddae38c735cad8a51ec1b1513133f3099699a2d72c01f8546e82f0ca",
     "yard/courtyard-furniture.js": "88a48efc506892439745b3a4ffc0d6ff7e332774e61c07add414c2f7b2798951",
-    "yard/courtyard-weather.js": "098970cc3f5aab3f3eb90cffa5daa8f2dbe475a1d078139de117d22527964249",
-    "yard/crow-flock.js": "a534ddb2051e64f4a946f62ae12276835c6c18e300cd09b6a3392a6513726b01",
-    "yard/crow-models.js": "c4da874fdbf6131d682733ce91ceaf7386ca30815304f1b697e11c3c1f4f3d83",
+    "yard/courtyard-weather.js": "5a1b5d77475ae2748b9fa745e476507712266bdef523e92cdc7b6c945a35a5fa",
+    "yard/crow-authority.js": "4975d131b3e8e38db456576ca3eee1b1ffabe99cd9f98fab9db8bf0f3ceac3ee",
+    "yard/crow-beacon-code.js": "be62472b028c8e67fab187e9250102e4a570c45bbe0e031af1cf09cbbc9d9e9d",
+    "yard/crow-beacon-exchange.js": "a618506ba49fe0aba7099351957c27c5c46a6f3416b3b8a52af604533a75346d",
+    "yard/crow-beacon-pair.js": "89332da1c0fd2be9e5dbb3fd70303a3bb8de42a3130cd74b001f3d932aee2552",
+    "yard/crow-disputes.js": "6c16344358e3fa72613910dadee9bdc6d5b69d6d4b5cf9f89d77c088d0c4c1b5",
+    "yard/crow-flight-play.js": "7dcf1da3b6303ff9af04c2495804da5bb4056e41ca10a0ac17c7feb61ce930dc",
+    "yard/crow-flight-route.js": "4113fec425f8d2a55d4ea1d4038a7a69d46ea3ef92dfb6d6620ec08d844f9549",
+    "yard/crow-flock.js": "1d8d3b2b6bd1ef40baa38a7174030cfc716e4b80a7ac46e1281fa15c2f1decb0",
+    "yard/crow-identification.js": "b3fc704b40ec75522010c74d2f7629f7d2cbd6b363be4b97d3959a3d8711e423",
+    "yard/crow-key-door.js": "4d0c24f22526e29b3495ff84508ec4d1fa13f46315011afdfdf2b8248c38fb57",
+    "yard/crow-key-story.js": "8054a5d0b2aa84260be12fd0d87ff929555cded139eea8e9d5c8dba1448c3784",
+    "yard/crow-manners.js": "d7f6d9481bf0dd3a078d116a8ccc24583ae0e0de35e10704ed50c532061fbf44",
+    "yard/crow-models.js": "17361d0242e0385e347d19629a51545e59fc50547d35124a804bd01c717d6020",
+    "yard/crow-personalities.js": "cca7c21ea092fd5aff3b3d9eb0ff605d0bb1f778cf0cedb6e447a743eda7eb15",
+    "yard/crow-pranks.js": "486647a4c960cc622b3dd615f24373fa70419774d8075e18def54b192f1ac439",
+    "yard/crow-roll-call.js": "7f51cbbc975dbbfbaa924714833d1e16ba65f58e512e7e2626384aa30916d302",
+    "yard/crow-story-deck.js": "d686a3d9f72bb550bdac77b54c302388f09b7cae0264e302cb5462e6267b240a",
+    "yard/crow-story-scenes.js": "a83e8cb976e50283e9ec369606fa14d29ac7b6b49c0e686eb31014e7311c5ecd",
+    "yard/crow-tree-prank.js": "bf4ef67584f6ea09d186cd6663a8ec7bc69cd88e8f489b1a953e228e22237a5a",
     "yard/crow-visits.js": "01c46d8bc3f3e6cbde8bdc078912f56734f55d2d85f1a8946a2ea187dd67ae19",
+    "yard/crow-wall-contact.js": "1182da3cdcf3b3b56206c86441d9d9166fba49cd5b495703816aa71d17a2c92f",
     "yard/debug-pose.js": "f58b52de2f493b31e53d7c5fa63e6f29c65fd9881d96f51cef2c13d18dce805a",
-    "yard/digital-boundary.js": "7bb89a6d9cb3ee1666fd63cc9d60ddab3266b3c1e91dc90c5bda9b3e6b35d0a6",
+    "yard/digital-boundary.js": "40bc53aff491cd821fe022f582aa5ec261686fa1250fab40b3aa311b73bd66d0",
     "yard/entrance-lighting.js": "76992d5d7477821d9cf2a0cb49f984cd74a3ce55656ad0f103508accdea49456",
-    "yard/facade-frame.js": "00ff4cd290dd269d85e37e5e2a140ee3ae3bba347d5e56af514522eaa30c62e4",
+    "yard/entry-pulse.js": "6219f8c835a7268cb7395e0e94e9f73cf9e7d636c4312de4a18e39be3f6a0ee4",
+    "yard/facade-frame.js": "a24fa88ed84ef8121c1b486463c6683e34468637efbd3461fc97a23365c2274b",
     "yard/five-storey-reference.js": "d9db9fa5ea490acc3c168121b9cfc8a8bb738440a1fd9d29d232cba757ca477e",
+    "yard/four-space-model.js": "214d2456fa44fe5cd3be1cac10fa1ecf43c23c2fd07978da02d57a5443364a17",
+    "yard/four-space-room.js": "e97c6174f230393db54cce993130038f86a3f2b36d081d1040b91c038aaf48b2",
+    "yard/ground-basins.js": "7a52d740989629c2a81ee2de15913e2a34ec41f29493a840f08d8b3722e51fa6",
+    "yard/house-backstage.js": "17cb45a49f9fdb92fee91b20589ca16b6156d9988064efcb0bdb2df5b36915d8",
+    "yard/house-sections.js": "c091c7847741cba023cbdd5863fda713ae0f2bf703d30e22f93a60540aaecf67",
     "yard/house14-relief.js": "7859366d9751a1186aa8ea399eb945df59522d985b2e66b4e2fb98a5d3dc9120",
     "yard/house14-shops.js": "3e3bb6642d43645214104d7971686e0388467817230f4b8ec94c5515087748a2",
     "yard/hru-details.js": "3c7dcd94c8d6623e19b9da8f2e03c5c5ae40cbe766d84dc2006b35bf91d83872",
-    "yard/landscaping.js": "47f3fac937796eae9a8c8b6501446df1f1579e56bf888c90dfd6e7487db065a0",
+    "yard/landscaping.js": "4a282c53e9055faf457eb301313cd9340e2b4cad7b9876a9116c039181dc9b8c",
     "yard/lighting-transition.js": "988df2e6445076861971d207b4380c1c968c1a2a6d3d2a4e5116e8efad5be191",
-    "yard/material-textures.js": "adc6ab643de30f6bf583ea8c990a4eeb5cd7cb24c20a87d6adffcb42f1aaee49",
-    "yard/materials.js": "38339d613c326dbee6145441527044a6f742b329e243c9037bc4fa96876820e6",
+    "yard/material-textures.js": "788433ac0efb26792883998fb7260afab14b4b6d146902ffb15baadb69e16795",
+    "yard/materials.js": "fbe5c6a015a485f905de25e63f92300d95986fbb7e48b893b15122b7edc2c530",
     "yard/models.js": "2eca95fdd6f4c7c51a7920951ad9450e25328ad81a73646d259fe2b2374dbaab",
-    "yard/puddles.js": "8ce3c2afb9859a0ab6607809e07369295cd2a0f94e7d4c146b1d60b15a033af3",
-    "yard/resident-model.js": "c50258edfe66924eaddee538b4255587c7e056f76987102e29620b55ed9c9f57",
-    "yard/road-details.js": "2938d875b6c2b7265eca0c0ebcaa0f16e490f43b5a51c6e1da2a2ac52c813103",
-    "yard/scene.js": "3c0b5267ae4c071c470e0d18b1bd710f0fb692f93dbd555435b8395992c918a4",
+    "yard/neighbour-courtyards.js": "af081c4c2ca16c78a9839baf20ffba2082351ae2034ea86cd9806029bc059adf",
+    "yard/puddles.js": "cee2dda4a9581b9a1ca5baef337d3d21e841f0817f461fdcffd0f8d078d460d5",
+    "yard/resident-layers.js": "cba0cdd7ecb0897da4d40f07baeabae97b5c07f6778301c8bcc7372d901e5c59",
+    "yard/resident-model.js": "d751b2dc2da5295c1c53ac66953d34ca3c66debb22d954f105793a239b0b2a1c",
+    "yard/resident-orb-trail.js": "6b9d87d9517b5152193a766e5b452a0a2360aca30813b87dc6fdf710b24dcf60",
+    "yard/resident-orb.js": "283bbf7d71ff9dad256fe15c7a491c42108e9ffc7cad35e21f65796aa6e6461a",
+    "yard/road-details.js": "d1476bb53743af1194e1f9c2b2e97281f543e1d2879c3139fa4ad1255813073b",
+    "yard/roof-geometry.js": "2cd081dcb49ac53c94d229cce501c7320671508939a8bbcfe794cf2e8f4383e9",
+    "yard/roof-pigeons.js": "b0bf7a205c5d0f968cce06abd4559af14c0e920fa1f0973e8a224ca8271072fd",
+    "yard/roof-precipitation.js": "7579b343f1a00d9774fef78707ba3d76b23dc205c92d30e2d373175647164e00",
+    "yard/roof-wetness.js": "5ad543f3582889973dc12221b18b452ac9c308fbaafd264841092871afd32cd0",
+    "yard/scene.js": "fa33ef09810a8685ffd2bd9d32157fc37dcff9bbe5845421284ba2c4efea99d3",
     "yard/shadow-atlas.js": "5695f54f34e5bbcee954fcf0f6f37d276482e47d6dfcb7b366a9b140ed3634d8",
     "yard/shadow-transition.js": "28326407a11725fc1ff4b087770a0a2986b9a1cdc3609131ffa2bdd31e314202",
     "yard/site-details.js": "0eabb8be78126f00f78532fad199450166093cab6c39c31fe2cc3ca8ded30f3a",
-    "yard/site-structures.js": "3c3bed1f5977952e0f1b8b8f35cdbd5b5ab3a0458f297992addaa1a9edeb4c27",
+    "yard/site-structures.js": "1d6e5bfb82498486ec1bda06525b34c71a8bfe3e47f6825842c0c60453c3205c",
     "yard/sky.js": "49d8705b348946003dd74743ad5341a16253d3f4cfe5e85d1f1e995d1de14099",
-    "yard/solar-clock.js": "f8905b8d93f5c37c12aa6ccfbac33e39c86e30599f8dd1121939a73f6833986c",
-    "yard/solar-lighting.js": "b2bbaca598eacbe43341cc9d57ec347956e698edcb024a9542fb73cc60faf6d8",
-    "yard/static-batches.js": "e2eda8d95e9c43499793dc77ef43f0e3c9eab991fa12b5fc3eb1cf4cd5665a11",
-    "yard/sun-penumbra.js": "d1c88bec2ba1f268f8a209324940823081c1717ce255b936a581c5fca6fd2bd7",
+    "yard/solar-clock.js": "85b9270a91654313727bcef4c7ea905f612fbc70de33d31299b8fde31adcaec1",
+    "yard/solar-lighting.js": "5418c654dbaea6d75561016cc89d6e273cddbbba6db3c48d6f7cb6d765bb35a0",
+    "yard/static-batches.js": "8a30852b3aef82feed92cea5385be4f96d1014ba50b320b15d73c545a06ef5b0",
+    "yard/sun-penumbra.js": "1b1c311322705abe2455981785880b1628a67783a78e03c741b0482db38c690d",
     "yard/tower-reference.js": "5fc1b34372632019bb354af974c030eed44bceef812be2c5340dd925d0c44ae6",
+    "yard/uralsk-courtyard.js": "0f31ce7e627079dfbc0129658449fafb1e6673379761905764eadad5e9e5b1d6",
     "yard/walk-lighting.js": "8c9e134c0869d875ab7ad8773c7f513c8eefbe1de85ddcc2d0e7f6849629a695",
+    "yard/weather-field.js": "2628c4e7c0d2b2a1ccaa28f882f60bb711e3aaa81c46151c5a060d4be87a095f",
     "yard/yard-guide.js": "e9de48eeb7ea282c6cc680d38fdc3c28b9fef21692b44179348a4c2b187ebb0c",
-    "yard/data/site-layout.json": "2dc3c9b02117fac5c31bf1fbb27a1c83ed1bbc3ed3524bfe267a965da3540692",
+    "yard/yard-sound.js": "4f0012722e44b74f0abf13a5c2e1a4ac3f2758c69362e4ae2f4ff1ee8ee8dd0a",
+    "yard/data/site-layout.json": "b9ea5a5135b7200c2e128371b19dec49d5012fec838e68772e11897bb9d36062",
     "tools/bake_yard_shadows.js": "7d0b9ecd507b1272f6f27ef3b59c4d8ac2330778f7e8e924ea09bad709641adc"
   }
 }

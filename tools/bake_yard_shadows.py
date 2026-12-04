@@ -57,6 +57,9 @@ def main():
             sources = [*sorted((ROOT/'yard').glob('*.js')),ROOT/'yard/data/site-layout.json',Path(__file__).with_suffix('.js')]
             # Hash the same source text on LF and CRLF Git checkouts.
             excluded = {'main.js', 'wall-player.js', 'boundary-music.js', 'quality.js', 'input-controller.js', 'navigation.js'}
+            # The live renderer adds moving actors after createYardScene. The
+            # static depth pass never loads their models, poses or sight lines.
+            excluded.update({'yard-traffic.js', 'yard-neighbours.js', 'crow-street-attention.js'})
             # The wall artwork is transparent paint. Both meshes explicitly opt
             # out of the depth pass; the building behind them casts the shadow.
             excluded.update({'wall-wordmark.js', 'wall-logo-effects.js', 'wall-inscriptions.js',

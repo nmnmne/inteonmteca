@@ -10,7 +10,7 @@ export function batchStaticDecoration(scene, solids, cellSize = 24) {
     if (!mesh.isMesh || mesh.isInstancedMesh || mesh.name || mesh.children.length ||
         protectedMeshes.has(mesh) || !mesh.visible || Array.isArray(mesh.material) ||
         mesh.material.transparent || mesh.material.wireframe || mesh.geometry.morphAttributes.position) return;
-    for (let parent = mesh.parent; parent; parent = parent.parent) if (!parent.visible) return;
+    for (let parent = mesh.parent; parent; parent = parent.parent) if (!parent.visible || parent.userData.dynamicYard) return;
     const attributes = Object.keys(mesh.geometry.attributes).sort();
     if (attributes.some(key => !['position', 'normal', 'uv'].includes(key))) return;
     const p = new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld);

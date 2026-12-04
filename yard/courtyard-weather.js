@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { precipitationRoofs } from './roof-precipitation.js';
 import { pointInRing } from './navigation.js';
 import { weatherTexture, weatherFieldShader } from './weather-field.js';
+import { uralskGustGLSL } from './uralsk-courtyard.js';
 
 function randomSource() {
   let seed = 141017;
@@ -134,6 +135,7 @@ export function addCourtyardWeather(scene, layout, pavement) {
       varying float kind;
       const float tau=6.2831853;
       ${weatherFieldShader}
+      ${uralskGustGLSL}
       void main() {
         st=uv*2.-1.;
         vec2 drift=vec2(.16,.06)*seconds + vec2(sin(particle.x*18.+seconds*.68),cos(particle.y*11.+seconds*.45))*.64;
@@ -145,6 +147,9 @@ export function addCourtyardWeather(scene, layout, pavement) {
         if(pick>=c.r+c.g) kind=2.;
         if(pick>=c.r+c.g+c.b) kind=3.;
         if(pick>=dot(c,vec4(1.))) kind=4.;
+        float gust=uralskGust(xz,seconds);
+        // Brief, fine showers travel through the warm fronts. Snow keeps its own fall.
+        if(kind>=2. && fract(particle.x*19.81+particle.y*11.37)<gust*.14) kind=0.;
         float rate=.81, opacity=.71;
         vec2 size=vec2(.022,.40);
         vec3 color=vec3(.35,.66,.90);
@@ -173,7 +178,10 @@ export function addCourtyardWeather(scene, layout, pavement) {
         float y=altitude+max(roofY,cameraPosition.y-4.5)+size.y*.5;
         vec4 view=viewMatrix*vec4(xz.x,y,xz.y,1.);
         vec2 corner=position.xy*size;
-        if(kind==0.) corner.x+=corner.y*.26;
+        if(kind==0.) {
+          vec3 windView=mat3(viewMatrix)*vec3(-.83,0.,-.36);
+          corner+=windView.xy*corner.y*(.16+.75*gust);
+        }
         else if(kind!=5.) {
           float a=particle.x*tau+twist;
           corner=mat2(cos(a),sin(a),-sin(a),cos(a))*corner;

@@ -14,6 +14,7 @@ import { facadeSpec, openingsForFacade } from "./models.js?v=refinement-20261009
 import { addHruDetails } from "./hru-details.js";
 import { addRoadDetails } from "./road-details.js";
 import { addCourtyardTrees, addLandscaping } from "./landscaping.js";
+import { addUralskCourtyard } from './uralsk-courtyard.js';
 import { addCourtyardClouds } from "./clouds.js";
 import { addCourtyardFurniture } from './courtyard-furniture.js';
 import { createRoofPigeons } from './roof-pigeons.js';
@@ -443,6 +444,7 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
   addPlayground(scene, materials, layout.playground);
   addCourtyardFurniture(scene, materials, layout.obstacles);
   addCourtyardTrees(scene, materials, (layout.circles || []).filter(item => item.id.startsWith('tree-')));
+  addUralskCourtyard(scene, layout, materials);
   // Offline depth textures are loaded explicitly by main.js after geometry construction.
 
   scene.add(new THREE.AmbientLight(fixedSun.ambientColor || 0xfff6ea, fixedSun.ambientIntensity));

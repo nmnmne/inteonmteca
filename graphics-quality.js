@@ -32,7 +32,8 @@
   };
   const visible = () => started && !departed && !document.hidden;
   const milkdropRendering = () => root.dataset.milkdropRendering === 'true';
-  const heavy = () => milkdropRendering()
+  const liveYard = () => document.body?.dataset?.yardBackdrop === 'live' && document.body.classList.contains('room-console-home');
+  const heavy = () => milkdropRendering() || liveYard()
     || (mobile && ['mobile-scatter', 'acid', 'recursion'].includes(window.inteonHomeEffects?.active))
     || root.dataset.ambientPhase !== 'frozen' && !window.inteonHomeEffects?.ambientPaused;
   const cancelWork = () => {
@@ -126,7 +127,7 @@
       if (!improved) next = trial.from;
       reason = improved ? 'detail-probe-improved' : 'detail-probe-no-gain';
       cleanSamples = 0; trial = null;
-    } else if (firstSample && milkdropRendering() && light.count < 12 && activeFps < 48 && level > 1) {
+    } else if (firstSample && (milkdropRendering() || liveYard()) && light.count < 12 && activeFps < 48 && level > 1) {
       // A shader already playing at startup can make a regular, overloaded
       // 30 FPS look like the native display cadence. Try cheaper pixels for
       // one measurement; restore the detail if the display was simply capped.
@@ -222,6 +223,7 @@
     beginSample();
   };
   let currentScene = window.inteonHomeEffects?.active ?? null;
+  window.addEventListener('inteon-yard-activity', onSceneChange);
   window.addEventListener('inteon-effects-change', () => {
     const scene = window.inteonHomeEffects?.active ?? null;
     if (scene === currentScene) return;

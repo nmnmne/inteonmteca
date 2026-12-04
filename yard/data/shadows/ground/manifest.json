@@ -18,8 +18,8 @@
       ],
       "file": "ground-00.png",
       "mobileFile": "ground-00-mobile.png",
-      "sha256": "1bf36c089c5d9e7ac661873285b362aa6313edac49108572efd6b3a5e5f78b1b",
-      "mobileSha256": "cf54f29869ce8eaa71f2fe264d33d7a904e7f3ab7aae5c25c36b8abb1f5b97f3"
+      "sha256": "76f972abb05d0450a123551efede823bc2e4dffe2ad33a00563e1d95963775e0",
+      "mobileSha256": "35886e28b9d0afea1c0eb8c3618b31aff5e3bf53bddf6c97cc2f20f627be9e73"
     },
     {
       "presetIndex": 1,
@@ -36,8 +36,8 @@
       ],
       "file": "ground-01.png",
       "mobileFile": "ground-01-mobile.png",
-      "sha256": "072ba68d5729458c58064da398c0358312f4c42f04ef9c94a82dd29fceb01224",
-      "mobileSha256": "986fbef87dd406e0234a6e2c56dea0ce3c639cb76a95e9d61b9b6df9a22b2c91"
+      "sha256": "2b76adbbe8ac83735ffb8e83e4fcbc836b249cdfb81d5cb22d4fbacf193b544c",
+      "mobileSha256": "c305482a8da24f036b8bc9f6db941465b2e8cb95dd08dc672a3b188ded4c791f"
     },
     {
       "presetIndex": 2,
@@ -54,8 +54,8 @@
       ],
       "file": "ground-02.png",
       "mobileFile": "ground-02-mobile.png",
-      "sha256": "57d214a41a0cffc6e8c1035ca3378ea67f700c1918cd2cd13071de76e1ddd356",
-      "mobileSha256": "b03a288b9c10ea44867fce1f40ea8e8a09621f93252fe2ae52de402b268127eb"
+      "sha256": "c6ee4d017bb95d0c07e00b95e3f6e1ca14539be9dee071747a8d6ab7a619a285",
+      "mobileSha256": "a5e3a6ea51a1424a6f4563a780c16c42b1f77980d6ff7daf60eacf116a356b76"
     },
     {
       "presetIndex": 3,
@@ -72,8 +72,8 @@
       ],
       "file": "ground-03.png",
       "mobileFile": "ground-03-mobile.png",
-      "sha256": "0ed242f6a7adb884a70c57e045aee75a09e0aee4ce8d8bae2453efb8d2087b57",
-      "mobileSha256": "734f854355434bf3f9231208af646f0b79dcdb72dd1b351cbbb65ced47e50215"
+      "sha256": "ba2f0c0b9b899bfa91ff9c6d0ed0fd5456dcd3e1780b94fe671ce6e4a830163a",
+      "mobileSha256": "6f179a53cfa2527a469759f728e21e53bf9a3900fc7e6d40fa6b8141c53164cf"
     },
     {
       "presetIndex": 4,
@@ -90,8 +90,8 @@
       ],
       "file": "ground-04.png",
       "mobileFile": "ground-04-mobile.png",
-      "sha256": "bf0d24b9417a4e9d72ddab609601bd6d29ec9da1d88ec20fb379b485fb64caba",
-      "mobileSha256": "6d6a9cd88e1e3033542ca7a34849818236757b73e554e4b011dd80aa66245ae7"
+      "sha256": "a457fb9727e73886542962488538232e3bbe1eda427a1199186dfd697cb6af51",
+      "mobileSha256": "be25c5d9dd382900d26f7761148510de5f58d8a4654434ad4e7a3bb45522b626"
     },
     {
       "presetIndex": 5,
@@ -108,8 +108,8 @@
       ],
       "file": "ground-05.png",
       "mobileFile": "ground-05-mobile.png",
-      "sha256": "8889a056ad69d222b4847f4d78a352d58c086706de4fff7e4c2f87c5ca6df092",
-      "mobileSha256": "7a241cf05620817d1eebcd85daeaf7abe61829c18a7ad2361dc3d02fc81366af"
+      "sha256": "af365d6820a3e8d9c67c0bb54bafd5e8ec17b81ad5b7ddb82db21884823b1f88",
+      "mobileSha256": "e18b1e619b9f71ce2b66a21b935ca2a2a52f03af15225dca3dfac8b0526ae1fa"
     },
     {
       "presetIndex": 6,
@@ -126,8 +126,8 @@
       ],
       "file": "ground-06.png",
       "mobileFile": "ground-06-mobile.png",
-      "sha256": "641f8786ba8d584537269afaa18cb0a13d0df3218e3df8431f16d423ac247b01",
-      "mobileSha256": "9d69a1a0dbcac01e7beb354dfbf9438855112feb5684a72fab8ae51aeaa4883c"
+      "sha256": "4648eb7dfd0baa4e5af9cccdb7074ccf5fb959e5cf535d739e564b042e1bfb85",
+      "mobileSha256": "6b6ba5abf1aeabd7dab0b9d91e2f508bc235499a094e6becc59d0b740dfde32a"
     },
     {
       "presetIndex": 7,
@@ -144,8 +144,8 @@
       ],
       "file": "ground-07.png",
       "mobileFile": "ground-07-mobile.png",
-      "sha256": "f542ff9226ee9d203a7ab4775fcbecbffecf2d8eef340143e07df8a3173a5114",
-      "mobileSha256": "42a5568e82d51aaaab5c16a3ca3a6f10acc90b4a000889a22c48f6a3ced40fc0"
+      "sha256": "86c7680069f4c4eee1e4be369d1d23e6b0be17fbd4a02681e182ad3bb5b09265",
+      "mobileSha256": "8353ee68e0e7ae7f93935822f8779e0a7b68a533645ea902882192dca2797821"
     },
     {
       "presetIndex": 8,
@@ -162,8 +162,8 @@
       ],
       "file": "ground-08.png",
       "mobileFile": "ground-08-mobile.png",
-      "sha256": "7313c5d874c0e7de69f1979e0bd2b996c71058f996e0c77ce1a62d1bafca77d5",
-      "mobileSha256": "2890edfe87a7b233861ad299f4c4b3b85c4a113587e780d62db0689cd5fe4f02"
+      "sha256": "cac52209cb71d3d803b3f8a87273470b505fecebfd58726f2590c32b99de7670",
+      "mobileSha256": "81487a94c8519042d9a9a175aa339940105e25f7af1a9644285d4bc150ebebbc"
     },
     {
       "presetIndex": 9,
@@ -180,8 +180,8 @@
       ],
       "file": "ground-09.png",
       "mobileFile": "ground-09-mobile.png",
-      "sha256": "7632d54966b8f42acf7dfcc6a2d197bbe31865ec420ba5ef09168c50c60bb075",
-      "mobileSha256": "5f9f922295cc22bfd66a9755dcca85e1b8639424a5d52c4368e027a20967e9bf"
+      "sha256": "479af2511b017591af2c96edd2ce21fd442d111b79edb12b92f622f23c263b13",
+      "mobileSha256": "93765d72661bf7205cb901fb576d0b081ba413662bb49b39c77ca804b08396b2"
     },
     {
       "presetIndex": 10,
@@ -198,8 +198,8 @@
       ],
       "file": "ground-10.png",
       "mobileFile": "ground-10-mobile.png",
-      "sha256": "6d7000019a9908cf2726d1d44e60a30369e0dd9dd4d5e88ae1d1cc4df374e783",
-      "mobileSha256": "c29c908cd6f703f47ed0d8cf0a7c36af196494528d1e5ffbf520137305419bc9"
+      "sha256": "304bc760f6aacf050b6df71af2fce2c48d8c63ec3b6ac181ca20a882612be371",
+      "mobileSha256": "c63495ee83f8452edcee8b8d767167cabaa4649f7a95a51d9cf2b600ee57eb07"
     },
     {
       "presetIndex": 11,
@@ -216,8 +216,8 @@
       ],
       "file": "ground-11.png",
       "mobileFile": "ground-11-mobile.png",
-      "sha256": "d2d345acd35c3559385030a72083eda5ebe029bd0a19770b96a45bec7f029315",
-      "mobileSha256": "780e038f2fe6c9432f23308d953da60479afbe31e8b84a68bd70d7a5c7ce0d46"
+      "sha256": "a483f9468db1897008c04f8e0fe33761f096dbf14be4b99795a9eb454e076a5c",
+      "mobileSha256": "531966b35bc48be0a33777ae38c0d9a6ec1a2b6c797e2171b85c42c24d2eac44"
     }
   ]
 }

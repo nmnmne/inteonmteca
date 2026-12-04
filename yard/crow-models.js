@@ -765,7 +765,8 @@ export function createCrowModels(wallContact = null, count = 12) {
       const fan=clamp(.20+(landing ? .56 : .04)*air+Math.abs(bird.bank)*.5+(pose?.tail || 0)
         +manner.tail+(trick?.tail || 0)+.22*signalNod,0,1);
       motions.setXYZW(i,spread[i],amplitude[i],bird.wingPhase,air);
-      strides.setXYZW(i,gait,(gaze ? glance : (1-air)*glance)+manner.glance+(trick?.glance || 0),dip,fan);
+      const streetGlance = free && !reducedMotion && !trick && !bird.authorityFocus ? (bird.streetLook || 0) : 0;
+      strides.setXYZW(i,gait,(gaze ? glance : (1-air)*glance)+manner.glance+(trick?.glance || 0)+streetGlance,dip,fan);
       wingTips.setX(i,clamp((gaze?.wingTip || 0)+nod*(i%2 ? -.18 : .18),-1,1)*(1-air));
       const dive=trick ? Math.max(0,trick.dip) : 0;
       const height=bird.y+(pose?.hop || 0)+.195*(look.size-1)*(1-air)+manner.rise+.022*chuckle-.42*dive;
