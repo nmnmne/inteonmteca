@@ -126,6 +126,9 @@ export function createRoofPigeons(perches = []) {
   const pose = new THREE.InstancedBufferAttribute(new Float32Array(perches.length*4),4);
   pose.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('pigeonPose',pose);
+  const balance = new THREE.InstancedBufferAttribute(new Float32Array(perches.length*2),2);
+  balance.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('pigeonBalance',balance);
   const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.86});
   material.onBeforeCompile = shader => {
     const turn = `vec3 pigeonTurn(vec3 v) {
@@ -133,12 +136,18 @@ export function createRoofPigeons(perches = []) {
       v.xz = vec2(pigeonPose.x*v.x - pigeonPose.y*v.z, pigeonPose.y*v.x + pigeonPose.x*v.z);
       return v;
     }`;
-    shader.vertexShader = 'attribute vec4 pigeonPose; attribute vec2 pigeonJoint; varying float pigeonNeck;\n'+turn+'\n'+shader.vertexShader
+    shader.vertexShader = 'attribute vec4 pigeonPose; attribute vec2 pigeonJoint, pigeonBalance; varying float pigeonNeck;\n'+turn+'\n'+shader.vertexShader
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-        objectNormal = mix(objectNormal,pigeonTurn(objectNormal),pigeonJoint.x);`)
+        objectNormal = mix(objectNormal,pigeonTurn(objectNormal),pigeonJoint.x);
+        float lean = smoothstep(.014,.064,position.y);
+        vec2 tilt = lean*pigeonBalance;
+        objectNormal += vec3(-tilt.y*objectNormal.y, tilt.y*objectNormal.x-tilt.x*objectNormal.z, tilt.x*objectNormal.y);`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vec3 hinge = vec3(0.,.132,-.057);
         transformed = mix(transformed,hinge+pigeonTurn(transformed-hinge),pigeonJoint.x);
+        // Small body rotations about the ankles. Keep the toes on the roof.
+        vec3 limb = transformed-vec3(0.,.008,.007);
+        transformed += vec3(-tilt.y*limb.y, tilt.y*limb.x-tilt.x*limb.z, tilt.x*limb.y);
         pigeonNeck = pigeonJoint.y;`);
     shader.fragmentShader = 'varying float pigeonNeck;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
@@ -175,13 +184,22 @@ export function createRoofPigeons(perches = []) {
       const i=visible[slot];
       const t=elapsed*(.73+i%5*.091)+i*4.73;
       // Long looks between short turns; an occasional peck comes in a pair.
-      const yaw=.55*Math.tanh(2.8*Math.sin(t*.65))+.06*Math.sin(t*1.39);
+      const scan=.55*Math.tanh(2.8*Math.sin(t*.65))+.06*Math.sin(t*1.39);
       const beat=t%12.7;
-      const dip=Math.max(0,1-Math.abs(beat-1.2)/.34)+.76*Math.max(0,1-Math.abs(beat-2.0)/.34);
-      const pitch=.043*Math.sin(t*1.58)-.61*dip*dip;
+      const dip=THREE.MathUtils.smoothstep(beat,.90,1.14)*(1-THREE.MathUtils.smoothstep(beat,1.17,1.60))
+        + .76*THREE.MathUtils.smoothstep(beat,1.76,1.98)*(1-THREE.MathUtils.smoothstep(beat,2.01,2.42));
+      // The breast follows the peck and recovers later than the head. Between
+      // pecks the bird shifts its weight to one foot and preens the near shoulder.
+      const preen=THREE.MathUtils.smoothstep(beat,5.6,6.4)*(1-THREE.MathUtils.smoothstep(beat,7.8,8.35));
+      const side=i%2 ? -1 : 1;
+      const yaw=scan*(1-preen)+side*preen*(1.60+.12*Math.sin(10*t));
+      const pitch=.043*Math.sin(t*1.58)-.74*dip-.41*preen;
+      const settle=THREE.MathUtils.smoothstep(beat,1.05,1.20)*(1-THREE.MathUtils.smoothstep(beat,1.36,1.72))
+        + .76*THREE.MathUtils.smoothstep(beat,1.86,2.04)*(1-THREE.MathUtils.smoothstep(beat,2.13,2.52));
+      balance.setXY(slot,-.24*settle+.027*Math.sin(t*2.7),side*.12*preen+.028*Math.sin(t*.81));
       pose.setXYZW(slot,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
     }
-    pose.needsUpdate=true;
+    pose.needsUpdate=balance.needsUpdate=true;
   }
   setHeadPoses();
   const frustum = new THREE.Frustum(), projection = new THREE.Matrix4();

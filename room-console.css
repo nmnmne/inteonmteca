@@ -325,11 +325,25 @@ html[data-theme] body.room-console-home .room-colophon .topline {
   background: linear-gradient(126deg,transparent 11%,rgba(var(--glint),.1) 26%,transparent 45% 71%,rgba(var(--glint),.06) 80%,transparent 88%);
   border-color: rgba(var(--glint),.3); box-shadow: none;
 }
-.room-console .dd-jog-face::before {
-  inset: 0; background: repeating-conic-gradient(from -.5deg,rgba(var(--glint),.81) 0deg .8deg,transparent 1.1deg 30deg);
-  mask-image: radial-gradient(closest-side,transparent 94%,#000 95% 98%,transparent 99%);
+.room-console .dd-jog-rim {
+  inset: 0;
+  background:
+    conic-gradient(from -2deg,rgba(var(--glint),.96) 0deg 4deg,transparent 4.5deg 178deg,rgba(var(--glint),.55) 178.5deg 180deg,transparent 180.5deg),
+    repeating-conic-gradient(from -.5deg,rgba(var(--glint),.62) 0deg 1deg,transparent 1.4deg 15deg);
+  mask-image: radial-gradient(closest-side,transparent 90%,#000 91% 98%,transparent 99%);
 }
+.room-console .dd-jog-face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+  box-shadow: inset 1px 3px 4px rgba(var(--shade),.65), inset -1px -1px 1px rgba(var(--glint),.4);
+  background: linear-gradient(130deg,transparent 22%,rgba(var(--glint),.12) 40%,transparent 55%);
+}
+.room-console .dd-dragging .dd-jog-face::after { opacity: 1; }
 .room-console .dd-platter { inset: 26%; background: transparent; border: 0; box-shadow: none; }
+.room-console .dd-platter::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: conic-gradient(from -55deg,transparent,rgba(var(--dd-channels),.38) 46deg,rgba(var(--dd-channels),.7) 54deg,transparent 55deg);
+  mask-image: radial-gradient(closest-side,transparent 94%,#000 95% 99%,transparent);
+}
 .room-console .dd-jog-display {
   inset: 31%; border: 1px solid rgba(var(--dd-channels),.4);
   background: linear-gradient(147deg,rgba(var(--pigment),.61),rgba(var(--shade),.83)); box-shadow: none;
@@ -371,6 +385,14 @@ html[data-theme] body.room-console-home .room-colophon .topline {
   54% { --console-cap-cut: 9%; }
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .room-console .dd-jog-face::after { transition: opacity 170ms ease-out; }
+  .room-console .dd-dragging .dd-jog-face::after { transition-duration: 30ms; }
+  #studio :is(.dd-transport button,.dd-pad,.dd-loop-length button)::before {
+    transition: translate 140ms cubic-bezier(.15,.83,.3,1.15), scale 140ms ease-out;
+  }
+  #studio :is(.dd-transport button,.dd-pad,.dd-loop-length button):enabled:active::before {
+    translate: 0 1.5px; scale: .975; transition-duration: 25ms;
+  }
   .room-console :is(.dd-wheel-settings,.mixer-panel,.console-tools) { --face-phase: -5s; }
   .room-console :is(button,.dial-control):nth-child(even) { --face-phase: -1s; }
   .room-console :is(button,.dial-control):nth-child(3n) { --face-phase: -7s; }

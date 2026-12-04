@@ -19,7 +19,24 @@ export function addCourtyardClouds(scene) {
   const material = new THREE.MeshBasicMaterial({
     map, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
   });
-  const geometry = new THREE.PlaneGeometry(1, 1);
+  const cloudSeconds = {value: 0};
+  material.onBeforeCompile = shader => {
+    shader.uniforms.cloudSeconds = cloudSeconds;
+    shader.vertexShader = 'uniform float cloudSeconds;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+      vec3 bank = instanceMatrix[3].xyz;
+      float phase = dot(bank.xz, vec2(.021, .034));
+      // Upper lobes shear downwind while the denser base holds its shape.
+      float crown = smoothstep(.12, .94, uv.y);
+      float billow = sin(uv.x * 7. + phase + cloudSeconds * .083);
+      float drift = 11. * sin(cloudSeconds * .027 + bank.y * .012)
+                  + 4. * sin(cloudSeconds * .041 + phase);
+      vec2 sideways = instanceMatrix[0].xz;
+      float along = dot(vec2(.91, .41), sideways) / dot(sideways, sideways);
+      transformed.x += along * (drift + crown * (2.7 * billow + 1.8));
+      transformed.y += crown * (.019 * billow + .008 * sin(uv.x * 12. - phase - cloudSeconds * .052));`);
+  };
+  const geometry = new THREE.PlaneGeometry(1, 1, 10, 4);
   const clouds = new THREE.InstancedMesh(geometry, material, banks.length);
   const puff = new THREE.Object3D();
   banks.forEach(([azimuth, distance, altitude, width, height, mirrored], index) => {
@@ -34,7 +51,9 @@ export function addCourtyardClouds(scene) {
   clouds.renderOrder = -10;
   clouds.userData.bakedShadowCaster = false;
   clouds.userData.bakedShadowReceiver = false;
+  const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   clouds.onBeforeRender = () => {
+    cloudSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
     const daylight = 1 - (scene.userData.virtuality || 0);
     material.opacity = 0.94 * daylight;
     if (scene.userData.solarLighting) material.color.copy(scene.userData.solarLighting.cloudColor);

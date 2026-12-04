@@ -232,13 +232,14 @@ function person(clothes) {
       [.506,.090,.013,.059,.071]]);
     g.surface(0);
     const shoeColor=new THREE.Color(boot), sole=shoeColor.clone().multiplyScalar(.64);
-    const shoe=(color,rows)=>g.loft(shin,color,rows.map(r=>section(...r)),14,(v,a)=>{
+    const foot=s<0?10:11;
+    const shoe=(color,rows)=>g.loft(foot,color,rows.map(r=>section(...r)),14,(v,a)=>{
       v.x-=s*.008*Math.max(0,Math.sin(a));const tone=.90+.10*Math.sin(a);v.r=v.g=v.b=tone;
     });
     shoe(sole,[[.015,.098,.047,.061,.122],[.025,.098,.050,.064,.125],[.044,.098,.049,.064,.124]]);
     shoe(boot,[[.038,.098,.046,.063,.122],[.055,.098,.045,.063,.123],[.073,.098,.035,.060,.112],
       [.091,.098,.024,.055,.091],[.115,.098,-.006,.052,.059],[.159,.098,-.017,.050,.051]]);
-    for(let i=0;i<3;i++) g.limb(shin,sole,[s*.098-.020,.094-i*.004,.077+i*.010],[s*.098+.019,.095-i*.004,.074+i*.010],.0025);
+    for(let i=0;i<3;i++) g.limb(foot,sole,[s*.098-.020,.094-i*.004,.077+i*.010],[s*.098+.019,.095-i*.004,.074+i*.010],.0025);
     g.surface(1);
     if(hoodie) g.limb(0,0xa6a39b,[s*.049,1.424,.069],[s*.048,1.301,.116],.0025);
     else if(style!=='scarf'){
@@ -283,13 +284,13 @@ function animal(cat) {
       const z=front?.263:-.266, joint=10+(front?0:2)+(side<0?0:1);
       g.oval(joint,fur,side*.116,.391,z,.063,.131,.086);
       g.limb(joint,fur,[side*.119,.39,z],[side*.12,.21,z+(front?-.009:.055)],.047);
-      g.limb(joint,chest,[side*.12,.215,z+(front?-.009:.055)],[side*.122,.059,z+.018],.039);
-      g.oval(joint,chest,side*.122,.045,z+.054,.049,.043,.076);
+      g.limb(joint+6,chest,[side*.12,.215,z+(front?-.009:.055)],[side*.122,.059,z+.018],.039);
+      g.oval(joint+10,chest,side*.122,.045,z+.054,.049,.043,.076);
     }
   }
   const root=[0,.513,-.36], elbow=[.052,cat?.678:.48,-.61], tip=[.12,cat?.92:.57,cat?-.67:-.83];
   g.limb(14,fur,root,elbow,cat?.041:.061);
-  g.limb(14,dark,elbow,tip,cat?.032:.044);
+  g.limb(15,dark,elbow,tip,cat?.032:.044);
   return g.finish();
 }
 
@@ -343,7 +344,7 @@ function makeFacePigment() {
 }
 
 // Rigid pieces meet at anatomical pivots; positions and lighting normals use
-// the same rotations. The four floats vary per instance, independent of RAF.
+// the same rotations. Leg angles are solved once per visible instance.
 function articulatedMaterial(isAnimal) {
   const material=new THREE.MeshLambertMaterial({vertexColors:true});
   if(!isAnimal) material.facePigment=makeFacePigment();
@@ -351,14 +352,19 @@ function articulatedMaterial(isAnimal) {
     if(joint==1.0) {
       pitch(p,n,vec3(0.,.56,.31),motion.w);
       turn(p,n,vec3(0.,.56,.31),motion.z);
-    } else if(joint>=10. && joint<14.) {
-      float front=step(joint,11.);
-      float signLeg=(joint==10. || joint==13.) ? -1. : 1.;
-      pitch(p,n,vec3(0.,.425,mix(-.266,.263,front)),signLeg*motion.x*.48);
-    } else if(joint==14.) {
+    } else if(joint==14. || joint==15.) {
+      if(joint==15.) turn(p,n,vec3(.052,0.,-.61),.18*motion.y+.16*motion.x);
       turn(p,n,vec3(0.,.513,-.36),motion.y*.43);
+    } else if(joint>=10.) {
+      float leg=joint>=20.?joint-20.:joint>=16.?joint-16.:joint-10.;
+      vec4 pair=leg<2.?frontLegs:hindLegs;
+      vec2 angles=mod(leg,2.)<.5?pair.xy:pair.zw;
+      float z=leg<2.?.263:-.266;
+      if(joint>=20.) pitch(p,n,vec3(0.,.059,z+.018),-angles.x-angles.y);
+      if(joint>=16.) pitch(p,n,vec3(0.,.215,z+(leg<2.?-.009:.055)),angles.y);
+      pitch(p,n,vec3(0.,.425,z),angles.x);
     }
-    p.y+=abs(motion.x)*.023;
+    p.y+=motion.y*.004*smoothstep(.35,.68,p.y);
   ` : `
     if(joint==1.) {
       pitch(p,n,vec3(0.,1.49,0.),motion.w);
@@ -370,17 +376,23 @@ function articulatedMaterial(isAnimal) {
         if(joint>=4.) pitch(p,n,vec3(side*.235,1.12,-.018),-.20-.17*max(0.,-swing)+side*.08*motion.y);
         pitch(p,n,vec3(side*.194,1.39,0.),swing*.45+side*.10+.055*motion.y);
       } else {
-        if(joint>=8.) pitch(p,n,vec3(side*.096,.49,.013),.66*max(swing,0.));
-        pitch(p,n,vec3(side*.086,.91,0.),-swing*.46);
+        vec2 angles=side<0.?frontLegs.xy:frontLegs.zw;
+        if(joint>=10.) pitch(p,n,vec3(side*.098,.13,-.017),-angles.x-angles.y);
+        if(joint>=8.) pitch(p,n,vec3(side*.096,.49,.013),angles.y);
+        pitch(p,n,vec3(side*.086,.91,0.),angles.x);
       }
     }
-    p.y+=abs(motion.x)*.027+motion.y*.005*smoothstep(.85,1.45,p.y);
-    p.x+=.011*motion.y*smoothstep(.2,1.4,p.y);
+    float upperBody=smoothstep(.84,1.44,p.y);
+    turn(p,n,vec3(0.,.92,0.),-.095*motion.x*upperBody);
+    p.y+=motion.y*.005*upperBody;
+    p.x+=(.018*motion.x+.005*motion.y)*smoothstep(.15,.96,p.y);
   `;
   material.onBeforeCompile=shader=>{
     shader.vertexShader=`
       attribute float joint;
       attribute vec4 motion;
+      attribute vec4 frontLegs;
+      ${isAnimal ? 'attribute vec4 hindLegs;' : ''}
       void pitch(inout vec3 p,inout vec3 n,vec3 pivot,float angle) {
         float c=cos(angle),s=sin(angle); mat2 rot=mat2(c,s,-s,c);
         p.yz=pivot.yz+rot*(p.yz-pivot.yz); n.yz=rot*n.yz;
@@ -428,6 +440,34 @@ function articulatedMaterial(isAnimal) {
   };
   material.customProgramCacheKey=()=>isAnimal?'ural-animal-walk':'ural-human-walk';
   return material;
+}
+
+// During stance the ankle travels backwards at sidewalk speed. During swing
+// it clears the ground and returns to the next heel strike with matching speed.
+function legDimensions(hipHeight,kneeHeight,ankleHeight,kneeZ,ankleZ,bend) {
+  return {
+    height:hipHeight-ankleHeight, ankleZ, bend,
+    thigh:Math.hypot(hipHeight-kneeHeight,kneeZ), shin:Math.hypot(kneeHeight-ankleHeight,ankleZ-kneeZ),
+    restHip:Math.atan2(kneeZ,hipHeight-kneeHeight), restShin:Math.atan2(ankleZ-kneeZ,kneeHeight-ankleHeight),
+  };
+}
+const personLeg=legDimensions(.91,.49,.13,.013,-.017,1);
+const foreleg=legDimensions(.425,.215,.059,-.009,.018,-1);
+const hindleg=legDimensions(.425,.215,.059,.055,.018,1);
+
+function plantFoot(angles,index,leg,phase,stride,contact,lift,pelvis,gait) {
+  const cycle=phase%1, swing=Math.max(0,(cycle-contact)/(1-contact));
+  const recovery=swing*swing*(3-2*swing);
+  const z=leg.ankleZ+stride*(contact*.5-cycle+recovery)*gait;
+  const height=leg.height+pelvis-lift*16*swing*swing*(1-swing)*(1-swing)*gait;
+  const reach=THREE.MathUtils.clamp(Math.hypot(z,height),Math.abs(leg.thigh-leg.shin)+.0001,leg.thigh+leg.shin);
+  const aim=Math.atan2(z,height);
+  const thighCos=(leg.thigh**2+reach**2-leg.shin**2)/(2*leg.thigh*reach);
+  const shinCos=(leg.shin**2+reach**2-leg.thigh**2)/(2*leg.shin*reach);
+  const hip=leg.restHip-aim-leg.bend*Math.acos(THREE.MathUtils.clamp(thighCos,-1,1));
+  const shin=leg.restShin-aim+leg.bend*Math.acos(THREE.MathUtils.clamp(shinCos,-1,1));
+  angles[index]=hip;
+  angles[index+1]=shin-hip;
 }
 
 function sidewalkRuns(layout) {
@@ -479,8 +519,13 @@ export function createYardNeighbours(scene,layout) {
     const capacity=28;
     const mesh=new THREE.InstancedMesh(geometry,index<5?humanMaterial:animalMaterial,capacity);
     mesh.name=index<5?'courtyard-pedestrians':index===5?'courtyard-dogs':'courtyard-cats';
-    const motion=new THREE.InstancedBufferAttribute(new Float32Array(capacity*4),4);
-    motion.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute('motion',motion);
+    function poseAttribute(name) {
+      const attr=new THREE.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute(name,attr);
+      return attr;
+    }
+    const motion=poseAttribute('motion'),frontLegs=poseAttribute('frontLegs');
+    const hindLegs=index>=5?poseAttribute('hindLegs'):null;
     let dye;
     if(index<5) {
       dye=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3).fill(1),3);
@@ -488,7 +533,7 @@ export function createYardNeighbours(scene,layout) {
     }
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.count=0;mesh.frustumCulled=false; group.add(mesh);
-    return {mesh,motion,dye};
+    return {mesh,motion,frontLegs,hindLegs,dye};
   });
   let humans=0;
   function add(run,profile,ox,oz) {
@@ -508,7 +553,7 @@ export function createYardNeighbours(scene,layout) {
       build:human?.94+.12*(Math.sin(variant*5.7+profile*9.3)*.5+.5):1,
       x:ox+run.x+run.tx*position,z:oz+run.z+run.tz*position,y:scale*(human?1.52:.65),
       position,sign,pause:random()*2,turnCooldown:0,untilRest:5+random()*12,speed:(human?.75:profile===5?.79:.41)+random()*.42,
-      heading:Math.atan2(sign*run.tx,sign*run.tz),phase:random()*tau,head:0,tilt:0,
+      heading:Math.atan2(sign*run.tx,sign*run.tz),phase:random()*tau,head:0,tilt:0,gait:0,
       observant:human && humans++%3!==2,looking:false});
   }
   const choose=list=>list[Math.floor(random()*list.length)];
@@ -537,6 +582,7 @@ export function createYardNeighbours(scene,layout) {
   contact.name='neighbour-contact-shadows'; contact.frustumCulled=false; contact.count=0;
   contact.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(contact);
   const dummy=new THREE.Object3D(),frustum=new THREE.Frustum(),projection=new THREE.Matrix4(),bounds=new THREE.Sphere();
+  const angles=new Float32Array(4);
   let clock=0;
   function update(dt,camera,level=5) {
     dt=Math.min(.12,Math.max(0,dt||0)); clock+=dt;
@@ -576,8 +622,14 @@ export function createYardNeighbours(scene,layout) {
         actor.untilRest=4+random()*12; walking=false;
       }
       const turning=walking && Math.abs(wrap(routeYaw-actor.heading))>1.04;
+      const room=actor.sign>0?run.length-actor.position:actor.position;
+      const pace=walking && !turning ? Math.min(1,.22+room/scale,.22+actor.untilRest/.45) : 0;
+      actor.gait+=(pace-actor.gait)*(1-Math.exp(-dt*(walking?5:9)));
+      const stride=human?1.02:profile===5?.57:.48;
       if(walking && !turning) {
-        actor.position+=dt*actor.speed*actor.sign;
+        const advance=Math.min(room,dt*actor.speed*actor.gait);
+        actor.position+=advance*actor.sign;
+        actor.phase=(actor.phase+tau*advance/(stride*scale*Math.sqrt(actor.build)))%tau;
         actor.untilRest-=dt;
         if(actor.position<=0 || actor.position>=run.length) {
           actor.position=THREE.MathUtils.clamp(actor.position,0,run.length);
@@ -587,8 +639,6 @@ export function createYardNeighbours(scene,layout) {
       const targetYaw=!actor.looking?routeYaw:walking?routeYaw+THREE.MathUtils.clamp(wrap(facing-routeYaw),-.60,.60):facing;
       actor.heading+=wrap(targetYaw-actor.heading)*(1-Math.exp(-4.2*dt));
       actor.x=actor.ox+run.x+run.tx*actor.position; actor.z=actor.oz+run.z+run.tz*actor.position;
-      const effort=walking && !turning ? 1 : .045;
-      actor.phase+=dt*(human?5.8:8.1)*actor.speed*effort;
       // Off-camera neighbours retain their own routes and timings.
       if(!actor.visible) continue;
       const targetHead=actor.looking?THREE.MathUtils.clamp(wrap(facing-actor.heading),-1.14,1.14):
@@ -598,17 +648,36 @@ export function createYardNeighbours(scene,layout) {
       const ease=1-Math.exp(-5*dt);
       actor.head+=wrap(targetHead-actor.head)*ease;
       actor.tilt+=(THREE.MathUtils.clamp(aim,-.54,.56)-actor.tilt)*ease;
-      const {mesh,motion,dye}=batches[profile],instance=mesh.count++;
-      dummy.position.set(actor.x,.048,actor.z); dummy.rotation.set(0,actor.heading,0);
+      const {mesh,motion,frontLegs,hindLegs,dye}=batches[profile],instance=mesh.count++;
+      const cycle=actor.phase/tau, gait=actor.gait;
+      const stance=human?.58:.62;
+      const extension=.5+.5*Math.cos((cycle-stance*.5)*tau*2);
+      const pelvis=-(human?.075-.056*extension:.052-.034*extension)*gait;
+      const leg=human?personLeg:foreleg, lift=human?.115:.078;
+      plantFoot(angles,0,leg,cycle,stride,stance,lift,pelvis,gait);
+      plantFoot(angles,2,leg,cycle+.5,stride,stance,lift,pelvis,gait);
+      frontLegs.setXYZW(instance,angles[0],angles[1],angles[2],angles[3]);
+      if(hindLegs) {
+        const lag=profile===5?.55:.71;
+        plantFoot(angles,0,hindleg,cycle+lag,stride,stance,lift,pelvis,gait);
+        plantFoot(angles,2,hindleg,cycle+lag+.5,stride,stance,lift,pelvis,gait);
+        hindLegs.setXYZW(instance,angles[0],angles[1],angles[2],angles[3]);
+      }
+      dummy.position.set(actor.x,.048+pelvis*scale,actor.z); dummy.rotation.set(0,actor.heading,0);
       dummy.scale.set(scale*actor.build,scale,scale*Math.sqrt(actor.build));dummy.updateMatrix();mesh.setMatrixAt(instance,dummy.matrix);
       if(dye) dye.setXYZ(instance,actor.garmentDye.r,actor.garmentDye.g,actor.garmentDye.b);
       dummy.position.y=.050; dummy.scale.set((human?.61:.56)*scale,1,(human?.49:1.04)*scale);
       dummy.updateMatrix();contact.setMatrixAt(contact.count++,dummy.matrix);
-      motion.setXYZW(instance,Math.sin(actor.phase)*effort,Math.sin(clock*(human?1.58:3.3)+actor.profile),actor.head,actor.tilt);
+      const swing=Math.sin(actor.phase-tau*stance*.5)*gait;
+      motion.setXYZW(instance,swing,Math.sin(clock*(human?1.58:3.3)+scale*18+profile),actor.head,actor.tilt);
     }
-    for(const {mesh,motion,dye} of batches) {
+    for(const {mesh,motion,frontLegs,hindLegs,dye} of batches) {
       mesh.visible=mesh.count>0;
-      if(mesh.visible) {mesh.instanceMatrix.needsUpdate=true;motion.needsUpdate=true;if(dye)dye.needsUpdate=true;}
+      if(mesh.visible) {
+        mesh.instanceMatrix.needsUpdate=motion.needsUpdate=frontLegs.needsUpdate=true;
+        if(hindLegs) hindLegs.needsUpdate=true;
+        if(dye) dye.needsUpdate=true;
+      }
     }
     contact.visible=contact.count>0; contact.instanceMatrix.needsUpdate=contact.visible;
   }

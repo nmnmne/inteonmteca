@@ -54,6 +54,9 @@ body[data-dj-mode=compact]:is([data-yard-window=dj],[data-yard-window=desktop]) 
   width: 40px; height: 37px; border: 1px solid #f7f0e94a; border-radius: 8px;
   background: linear-gradient(#646163,#454448); color: #fff9f4; box-shadow: inset 0 1px #fff2;
 }
+.compact-display .compact-play.is-playing {
+  color: #e9fff0; border-color: #b7e9c2a8; box-shadow: inset 0 1px #effff14d, inset 0 -2px 6px #93d1a329;
+}
 .compact-display button:not(:disabled):hover { background-color: #e6dedb17; }
 .compact-display button:disabled { opacity: .45; }
 .yard-dj-compact :is(button,canvas):focus-visible, .compact-track:focus-within {
@@ -149,6 +152,16 @@ body[data-dj-mode=compact]:is([data-yard-window=dj],[data-yard-window=desktop]) 
 .yard-dj-compact[data-faded] .compact-mini-fullscreen { display: none; }
 .yard-dj-compact[data-faded] .compact-recall { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .yard-dj-compact[data-ultra]:not([data-faded]) .compact-mini { animation: compact-recall-in .2s ease-out; }
-  @keyframes compact-recall-in { from { opacity: 0; } to { opacity: 1; } }
+  .compact-transport button, .compact-decks button {
+    transition: transform 140ms cubic-bezier(.15,.83,.3,1.2), box-shadow 120ms, border-color 120ms;
+  }
+  .compact-transport button:enabled:active, .compact-decks button:enabled:active {
+    transform: translateY(1px) scale(.96); transition-duration: 25ms;
+  }
+  .yard-dj-compact[data-ultra]:not([data-faded]) .compact-mini { animation: compact-recall-in 260ms both; }
+  @keyframes compact-recall-in {
+    from { opacity: 0; transform: translateY(-5px) scale(.96); animation-timing-function: ease-out; }
+    70% { opacity: 1; transform: translateY(.6px) scale(1.005); }
+    to { opacity: 1; transform: none; }
+  }
 }

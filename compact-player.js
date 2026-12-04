@@ -251,6 +251,7 @@
     play.disabled = !state.track;
     const action = (state.playing ? 'Приостановить деку ' : 'Воспроизвести деку ') + side;
     if (play.getAttribute('aria-label') !== action) {
+      play.classList.toggle('is-playing', Boolean(state.playing));
       play.setAttribute('aria-label', action);
       play.title = action;
       play.innerHTML = icon(state.playing ? 'pause' : 'play');

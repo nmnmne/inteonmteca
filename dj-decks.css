@@ -195,8 +195,8 @@
     conic-gradient(from -38deg,#263036,#3c474d 12%,#2b343b 25%,#20282e 46%,#354149 69%,#20292e 83%,#263036);
   box-shadow: inset 0 1px 2px #e6eeec88, inset 0 -2px 2px #0c1418, 0 0 0 2px #11191d;
 }
-.dd-jog-face::before {
-  content: ""; position: absolute; inset: 2%; border-radius: inherit;
+.dd-jog-rim {
+  position: absolute; inset: 2%; border-radius: inherit;
   background: repeating-conic-gradient(from 20deg,#111b20 0deg,#3f4d54 2deg,#182328 5deg 22deg,#627075 24deg,transparent 26deg 60deg);
   mask-image: radial-gradient(closest-side,transparent 88%,#000 90% 95%,transparent 97%);
 }
@@ -388,6 +388,10 @@
 .dd-beats { display: flex; gap: 3px; }
 .dd-beats i { width: clamp(6px,1.6cqw,16px); height: 5px; background: #35454d; border-radius: 1px; }
 .dd-beats i.is-current { background: var(--dd-accent); box-shadow: 0 0 4px rgba(var(--dd-channels),.45); }
+@media (prefers-reduced-motion: no-preference) {
+  .dd-beats i { transition: background-color 140ms ease-out, box-shadow 140ms ease-out; }
+  .dd-beats i.is-current { transition-duration: 18ms; }
+}
 .dd-transport { flex-direction: column; align-self: end; justify-content: end; gap: clamp(5px,1.2dvh,14px); padding: 0 0 4px; }
 .dd-transport .dd-sync { width: 100%; padding: 0 3px; }
 .dd-wheel-settings { justify-content: space-between; gap: 6px; padding: 4px clamp(6px,1.5cqw,20px) 7px; }

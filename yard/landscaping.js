@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { distanceToSegment } from './navigation.js';
+import { uralskGustGLSL } from './weather-field.js';
 
 function seeded(seed) {
   return () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
@@ -243,11 +244,16 @@ function addLawnTufts(scene, lawns, patches) {
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.grassWind = grassWind;
-    shader.vertexShader = 'uniform float grassWind;\n' + shader.vertexShader;
+    shader.vertexShader = 'uniform float grassWind;\n' + uralskGustGLSL + '\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec2 root = instanceMatrix[3].xz;
-      float breeze = sin(dot(root, vec2(.16, .23)) + grassWind * 1.24);
-      transformed.x += uv.y * (.019 * breeze + .006 * sin(root.x * .69 + grassWind * 2.1));`);
+      float gust = uralskGust(root,grassWind);
+      float flutter = sin(dot(root, vec2(.16, .23)) + grassWind * .67);
+      float bend = uv.y * (.008 + .047*gust + .012*flutter);
+      vec2 wind = vec2(.91,.41);
+      transformed.x += bend * dot(wind,normalize(instanceMatrix[0].xz));
+      transformed.z += bend * dot(wind,normalize(instanceMatrix[2].xz));
+      transformed.y -= uv.y * (.012*gust + .004*flutter*flutter);`);
     // Lighting follows the upward-facing crown on either side of the tuft.
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal *= faceDirection;');

@@ -465,15 +465,29 @@
     channels.forEach((id) =>
       $('#channel-' + id.toLowerCase() + ' .monitor-btn').setAttribute('aria-pressed', String(s[id].monitor)),
     );
+    const now = performance.now();
+    const running = s.A.playing || s.B.playing || s.A.scratching || s.B.scratching || s.recording;
     let max = 0;
-    for (const side of ['left', 'right']) {
+    for (const meter of masterMeters) {
+      const {side, lamps} = meter;
       const peak = s.meters[side];
       max = Math.max(max, peak);
-      const db = 20 * Math.log10(Math.max(0.000001, peak));
-      const n = Math.max(0, Math.min(24, Math.round(((db + 54) * 24) / 54)));
-      document
-        .querySelectorAll('#' + side + '-meter b')
-        .forEach((led, i) => led.classList.toggle('lit', i < n));
+      const db = running ? Math.max(-54, 20 * Math.log10(Math.max(.000001, peak))) : -54;
+      const elapsed = (now - meter.lastPaint) / 1000;
+      // Immediate attack, 36 dB/s release and an independent 420 ms peak hold.
+      meter.level = running ? Math.max(db, meter.level - 36 * elapsed) : db;
+      const decay = Math.max(0, now - Math.max(meter.lastPaint, meter.holdUntil)) / 1000;
+      meter.peak = running ? Math.max(-54, meter.peak - 24 * decay) : db;
+      if (db >= meter.peak) {
+        meter.peak = db;
+        meter.holdUntil = now + 420;
+      }
+      meter.lastPaint = now;
+      const lit = Math.round((meter.level + 54) * lamps.length / 54);
+      const held = Math.round((meter.peak + 54) * lamps.length / 54) - 1;
+      for (let i = 0; i < lamps.length; i++) {
+        lamps[i].classList.toggle('lit', i < lit || i === held);
+      }
     }
     $('#master-db').textContent = max > 0.002 ? (20 * Math.log10(max)).toFixed(1) + ' dB' : '−∞ dB';
     $('#cross').value = String(Math.round(s.cross * 100));
@@ -829,7 +843,11 @@
     const side = event.target.closest('#deck-a, #deck-b')?.id.slice(-1).toUpperCase();
     importFiles(files, deckBrowsers.get(side) || activeBrowser());
   });
-  for (const side of ['left', 'right']) $('#' + side + '-meter').innerHTML = '<b></b>'.repeat(24);
+  const masterMeters = ['left', 'right'].map(side => {
+    const bar = $('#' + side + '-meter');
+    bar.innerHTML = '<b></b>'.repeat(24);
+    return {side, lamps: Array.from(bar.children), level: -54, peak: -54, lastPaint: 0, holdUntil: 0};
+  });
   window.addEventListener('dj-load', ({detail: {id}}) => {
     window.DJDecks.render(id, engine.snapshot()[id]);
   });

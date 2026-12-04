@@ -1,12 +1,12 @@
 import * as THREE from './vendor/three.module.js';
-import {weatherFieldShader, weatherTexture, surfaceWeatherShader} from './weather-field.js';
+import {weatherFieldShader, weatherTexture, surfaceWeatherShader, waterRippleShader} from './weather-field.js';
 
 // Roof UVs are in metres along the material strips. The basin field follows
 // those strips, while the precipitation field stays in courtyard coordinates.
 const roofSurface = `
   varying vec4 roofWorld;
   varying vec2 roofMetres;
-  uniform float roofSeconds, roofCanPool;
+  uniform float roofSeconds, roofMotionSeconds, roofCanPool;
   uniform vec3 roofSkyColor;
   ${weatherFieldShader}
   ${surfaceWeatherShader}
@@ -22,27 +22,19 @@ const roofSurface = `
     return mix(mix(roofHash(cell),roofHash(cell+vec2(1,0)),f.x),
                mix(roofHash(cell+vec2(0,1)),roofHash(cell+vec2(1)),f.x),f.y);
   }
-  vec2 roofRipple(vec2 p, float seconds) {
-    vec2 cell = floor(p);
-    vec2 center = .32+.36*vec2(roofHash(cell),roofHash(cell+17.));
-    vec2 delta = fract(p)-center;
-    float d = length(delta), age = fract(seconds*1.19+roofHash(cell+9.));
-    float width = max(.028, fwidth(d));
-    float deltaRadius = (d-age*.30)/width;
-    float ring = deltaRadius * exp(-deltaRadius*deltaRadius) * (1.-age);
-    return delta / max(d,.001) * ring * (1.-smoothstep(.04,.16,width));
-  }`;
+  ${waterRippleShader}`;
 
 export function addRoofWetness(scene, palette, motion = matchMedia('(prefers-reduced-motion: reduce)')) {
   const weatherMap = {value:weatherTexture(THREE)};
   const seconds = {get value() { return motion.matches ? 0 : scene.userData.grassWind?.value || 0; }};
+  const motionSeconds = {get value() { return motion.matches ? 0 : performance.now() / 1000; }};
   const sky = {value:scene.background};
   for (const [kind, material] of Object.entries(palette)) {
     const previous = material.onBeforeCompile;
     const originalKey = material.customProgramCacheKey();
     material.onBeforeCompile = function(shader, renderer) {
       previous.call(this,shader,renderer);
-      Object.assign(shader.uniforms, {weatherMap, roofSeconds:seconds, roofSkyColor:sky,
+      Object.assign(shader.uniforms, {weatherMap, roofSeconds:seconds, roofMotionSeconds:motionSeconds, roofSkyColor:sky,
         roofCanPool:{value:kind === 'parapet' ? 0 : 1}});
       shader.vertexShader = 'varying vec4 roofWorld; varying vec2 roofMetres;\n' + shader.vertexShader.replace(
         '#include <begin_vertex>', `#include <begin_vertex>
@@ -66,7 +58,7 @@ export function addRoofWetness(scene, palette, motion = matchMedia('(prefers-red
             roofPool=roofCanPool*step(.99999,roofWorld.w)*smoothstep(.09,.38,stored.x)
                      *smoothstep(-.028,.032,fill)*(1.-roofSnow);
             if (roofPool*climate.r>.015)
-              roofRipples=roofRipple(roofWorld.xz*2.2,roofSeconds)*(roofPool*climate.r);
+              roofRipples=dropWave(roofWorld.xz*2.2,roofMotionSeconds)*(roofPool*climate.r);
             diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.54,.60),max(roofFilm,roofPool));
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.73,.78)*(.92+.08*relief),roofSnow*.88);
           }`)

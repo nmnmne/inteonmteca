@@ -80,7 +80,7 @@ body.room-console-home[data-yard-window=dj][data-dj-mode=compact]::after { conte
 }
 .yard-system-panel, .yard-app-dock {
   position: fixed; z-index: 38; box-sizing: border-box; color-scheme: dark;
-  transition: opacity .24s ease, translate .24s ease;
+  transition: opacity .18s ease-out, translate .33s cubic-bezier(.18,.84,.30,1);
 }
 .yard-system-panel {
   inset: 0 0 auto; min-height: calc(34px + env(safe-area-inset-top)); display: grid;
@@ -126,6 +126,9 @@ body:is([data-yard-window=desktop],[data-yard-window=engrus]) #yard-map-sources 
 }
 
 #yard-desktop-shell[data-idle=true] :is(.yard-restore,.yard-system-panel,.yard-app-dock) { opacity: 0; pointer-events: none; }
+#yard-desktop-shell[data-idle=true] :is(.yard-system-panel,.yard-app-dock) {
+  transition: opacity .21s ease-in, translate .26s cubic-bezier(.48,.04,.80,.49);
+}
 #yard-desktop-shell[data-idle=true] .yard-system-panel { translate: 0 -100%; }
 #yard-desktop-shell[data-idle=true] .yard-app-dock { translate: calc(-100% - 12px) 0; }
 
@@ -181,5 +184,6 @@ body:is([data-yard-window=desktop],[data-yard-window=engrus]) #yard-map-sources 
   #studio .console-nav .import-btn { padding-inline: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yard-restore, .yard-system-panel, .yard-app-dock { transition: none; }
+  .yard-restore, .yard-system-panel, .yard-app-dock,
+  #yard-desktop-shell[data-idle=true] :is(.yard-system-panel,.yard-app-dock) { transition: none; }
 }

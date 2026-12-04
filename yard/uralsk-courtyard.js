@@ -2,12 +2,8 @@ import * as THREE from './vendor/three.module.js';
 import { pointInRing, distanceToSegment } from './navigation.js';
 import { facadeNormal } from './facade-frame.js';
 import { addCourtyardFurniture } from './courtyard-furniture.js';
-
-// The squall moves east along the block; foliage and falling rain share its front.
-export const uralskGustGLSL = `float uralskGust(vec2 p,float seconds){
-  float phase=seconds*.19-dot(p,vec2(.039,.017));
-  return smoothstep(-.18,.92,sin(phase))*(.55+.45*sin(phase*2.7+.35*sin(seconds*.7)));
-}`;
+import { uralskGustGLSL } from './weather-field.js';
+export { uralskGustGLSL };
 
 function seeded(seed) {
   return () => (seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296;

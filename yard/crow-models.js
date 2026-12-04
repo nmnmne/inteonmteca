@@ -296,6 +296,7 @@ varying vec3 plumageDetail;
 attribute vec3 crowFold, crowFoldNormal;
 attribute vec4 crowMotion;
 attribute vec4 crowStride;
+attribute vec4 crowFlight; // two nearby house IDs, bank trim, landing flare
 // Keep the complete rig within WebGL 2's minimum of sixteen vertex attributes.
 attribute vec4 crowWingTip; // salute, marking, marking strength, warm/cool undertone
 attribute vec4 crowLook; // wing span, tail length, bill length, grey of the mantle
@@ -331,9 +332,13 @@ vec2 crowRotate(vec2 v,float angle) {
 }
 void poseCrow(inout vec3 p, inout vec3 n){
   float open=crowMotion.x, power=crowMotion.y, phase=crowMotion.z, air=crowMotion.w;
+  float bank=crowFlight.z, flare=crowFlight.w;
   if(crowPart>1.5 && crowPart<2.5){
     float side=sign(p.x), span=abs(p.x);
     float salute=max(0.,side*crowWingTip.x);
+    // Load the outside wing and shorten the inside stroke through a turn.
+    float inside=side*bank;
+    phase+=.24*inside;
     float beat=sin(phase);
     // Wrist and primary tips lag the upper arm. The upstroke sweeps aft
     // and narrows the hand, then the whole wing opens for the power stroke.
@@ -360,11 +365,11 @@ void poseCrow(inout vec3 p, inout vec3 n){
       float flex=layer<.8 ? .022 : layer<.9 ? .012 : .005;
       p.y+=tip*tip*flex*power*sin(phase-.45-span*2.7);
     }
-    float sweep=power*hand*(.13+.36*returnStroke);
+    float sweep=hand*(power*(.13+.36*returnStroke)+.24*max(0.,inside)-.16*flare);
     vec2 wrist=vec2(side*.30,-.055);
     p.xz=wrist+crowRotate(p.xz-wrist,side*sweep);
     n.xz=crowRotate(n.xz,side*sweep);
-    float arm=mix(.095+power*(.17+.72*beat),.72,salute);
+    float arm=mix(.095+power*(.17+(.72-.14*inside)*beat)+.19*flare,.72,salute);
     vec2 elbow=vec2(side*.065,.054);
     float bend=mix(power*hand*(.38*sin(phase-.95)-.21*returnStroke),.20*hand,salute);
     p.xy=elbow+crowRotate(p.xy-elbow,side*arm);
@@ -396,14 +401,19 @@ void poseCrow(inout vec3 p, inout vec3 n){
     p.x*=1.+fan*.78;
     p.y+=reach*(.014*crowStride.w+.014*power*air*sin(phase-.7));
     p.z-=abs(p.x)*fan*.23;
+    vec2 rump=vec2(0.,base);
+    p.xz=rump+crowRotate(p.xz-rump,.23*bank*reach);
+    n.xz=crowRotate(n.xz,.23*bank*reach);
+    p.y-=.036*flare*reach;
   }else if(crowPart>2.5){
     float stride=(crowPart<3.5?1.:-1.)*crowStride.x;
-    float swing=-1.39*air+stride*(1.-air)*.49;
+    float tuck=air*(1.-flare);
+    float swing=-1.39*tuck+.50*flare+stride*(1.-air)*.49;
     vec2 hip=vec2(-.052,.018);
     p.yz=hip+crowRotate(p.yz-hip,swing);
-    p.y+=.017*air + max(0.,stride)*.016*(1.-air);
+    p.y+=.017*tuck + max(0.,stride)*.016*(1.-air);
     // Toes straighten into the slipstream as the feet tuck up.
-    p.x=mix(p.x,sign(p.x)*.041,air*.69);
+    p.x=mix(p.x,sign(p.x)*.041,tuck*.69);
     n.yz=crowRotate(n.yz,swing);
   }
 }
@@ -418,9 +428,9 @@ function addWallContactShader(shader, wallContact, clock) {
     varying vec3 crowWorld;
     varying vec2 featherPanel;
   `;
-  shader.vertexShader = 'attribute vec2 crowWallIds;\n'+varyings+shader.vertexShader.replace(
+  shader.vertexShader = varyings+shader.vertexShader.replace(
     '#include <project_vertex>', `#include <project_vertex>
-    crowHouseIds = crowWallIds;
+    crowHouseIds = crowFlight.xy;
     crowWorld = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
     featherPanel = position.xz + position.y * vec2(.43,.91);`);
 
@@ -519,16 +529,17 @@ function createLeaderPrimaries() {
   geometry.setAttribute('quill',new THREE.Float32BufferAttribute(quills,2));
   const material=new THREE.ShaderMaterial({
     vertexColors:true, side:THREE.DoubleSide, depthWrite:false,
-    uniforms:{lift:{value:0},phase:{value:0},light:{value:1}},
-    vertexShader:`uniform float lift,phase; attribute vec2 quill; varying vec3 feather;
+    uniforms:{lift:{value:0},phase:{value:0},bank:{value:0},light:{value:1}},
+    vertexShader:`uniform float lift,phase,bank; attribute vec2 quill; varying vec3 feather;
       void main(){
         float aspect=min(1.25,projectionMatrix[0][0]/projectionMatrix[1][1]);
         float side=sign(position.x);
         float flex=quill.y*quill.y, lag=sin(phase-.50-.95*quill.x);
         float spread=cos(phase-.17)*flex*(quill.x-.48);
         float reach=(abs(position.x)-1.+.055*spread-.026*lag*flex)*aspect;
-        float height=position.y-.14*(1.-lift)+.083*spread-.039*lag*flex;
-        gl_Position=vec4(side*(1.+reach+.34*(1.-lift)),height,-.996,1.);
+        float load=side*bank*lift;
+        float height=position.y-.14*(1.-lift)+.083*spread-.039*lag*flex-.105*load;
+        gl_Position=vec4(side*(1.+reach+.34*(1.-lift)+.045*load),height,-.996,1.);
         feather=color*(1.+.20*lag*flex);
       }`,
     fragmentShader:`uniform float light; varying vec3 feather;
@@ -557,10 +568,9 @@ export function createCrowModels(wallContact = null, count = 12) {
   geometry.setAttribute('crowMotion',motions);
   geometry.setAttribute('crowStride',strides);
   geometry.setAttribute('crowWingTip',wingTips);
-  const wallIds = wallContact?.buildings.length
-    ? new THREE.InstancedBufferAttribute(new Float32Array(2*count).fill(-1),2).setUsage(THREE.DynamicDrawUsage)
-    : null;
-  if (wallIds) geometry.setAttribute('crowWallIds',wallIds);
+  const flightPose=new THREE.InstancedBufferAttribute(new Float32Array(4*count),4).setUsage(THREE.DynamicDrawUsage);
+  const nearWalls=Boolean(wallContact?.buildings.length);
+  geometry.setAttribute('crowFlight',flightPose);
   const contactClock = {value:0};
   const lowLight={value:new THREE.Vector2()};
   const plumage=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,shininess:16,specular:0x29343c});
@@ -616,9 +626,9 @@ export function createCrowModels(wallContact = null, count = 12) {
         vec3 moon = vec3(.62,.80,1.05)*(.31+1.44*sheen)*crowLowLight.x;
         vec3 virtualSky = vec3(.67,1.60,1.82)*(.38+2.70*sheen)*crowLowLight.y;
         totalEmissiveRadiance += vColor.rgb*(vec3(.14)+moon+virtualSky);`);
-    if (wallIds) addWallContactShader(shader,wallContact,contactClock);
+    if (nearWalls) addWallContactShader(shader,wallContact,contactClock);
   };
-  plumage.customProgramCacheKey = () => wallIds
+  plumage.customProgramCacheKey = () => nearWalls
     ? 'crow-wall-'+wallContact.edges.length+'-'+wallContact.buildings.length+'-'+wallContact.maxEdges
     : 'crow-plumage';
   const birds=new THREE.InstancedMesh(geometry,plumage,count);
@@ -695,6 +705,7 @@ export function createCrowModels(wallContact = null, count = 12) {
     if(primaries.visible) {
       primaries.material.uniforms.lift.value=lift;
       primaries.material.uniforms.phase.value=leader.wingPhase;
+      primaries.material.uniforms.bank.value=clamp(-(leader.bank || 0)*1.6,-1,1);
       primaries.material.uniforms.light.value=.36+.80*clamp(daylight,0,1);
     }
     birds.count=shadows.count=Math.min(count,Math.max(0,members.length-1));
@@ -702,7 +713,8 @@ export function createCrowModels(wallContact = null, count = 12) {
       const bird=members[i+1];
       const profile=bird.personality || crowPersonality(bird.id);
       const {look,habits}=profile;
-      if (identities[i]!==profile) {
+      const newBird=identities[i]!==profile;
+      if (newBird) {
         identities[i]=profile;
         looks.setXYZW(i,look.wingSpan,look.tail,look.beak,look.tint);
         wingTips.setZ(i,look.markStrength);
@@ -720,8 +732,19 @@ export function createCrowModels(wallContact = null, count = 12) {
       const signalLight=free && elapsed-(bird.musicReplyAt ?? -Infinity) > .40 ? crowAuthorityPulse(bird,nowMs) : 0;
       const signalNod=reducedMotion ? 0 : signalLight;
       wingTips.setY(i,marks.indexOf(look.mark)+.25*signalLight);
+      // Extend the legs only on final approach. A bird descending high above
+      // the roofs keeps its feet tucked. The response carries through touchdown.
+      const descent=Math.max(0,-(bird.vy || 0));
+      const approach=THREE.MathUtils.smoothstep(descent,.10,1.8)
+        * (1-THREE.MathUtils.smoothstep(bird.y,.58,2.4));
+      const targetFlare=approach*THREE.MathUtils.smoothstep(air,.015,.24);
+      const trim=clamp(-bird.bank*1.6,-1,1)*air;
+      const previousFlare=flightPose.getW(i), previousTrim=flightPose.getZ(i);
+      const flare=reducedMotion ? 0 : previousFlare+((newBird ? 1 : response)*(targetFlare-previousFlare));
+      flightPose.setZ(i,reducedMotion ? 0 : previousTrim+(newBird ? 1 : response)*(trim-previousTrim));
+      flightPose.setW(i,flare);
       const opening=flight ? (trick ? .74+.26*trick.wings : 1)
-        : bird.mode==='takeoff' ? Math.max(.38,air) : Math.max(air,pose?.wings || 0,manner.wing,.52*signalNod);
+        : bird.mode==='takeoff' ? Math.max(.38,air) : Math.max(air,.88*flare,pose?.wings || 0,manner.wing,.52*signalNod);
       const beat=bird.mode==='glide'?.035:1;
       spread[i]+=(opening-spread[i])*response;
       amplitude[i]+=(beat-amplitude[i])*response;
@@ -763,7 +786,7 @@ export function createCrowModels(wallContact = null, count = 12) {
       dip+=manner.dip+(trick?.dip || 0)+.48*signalNod-.25*nod-.25*chuckle;
       const landing=bird.mode==='land';
       const fan=clamp(.20+(landing ? .56 : .04)*air+Math.abs(bird.bank)*.5+(pose?.tail || 0)
-        +manner.tail+(trick?.tail || 0)+.22*signalNod,0,1);
+        +manner.tail+(trick?.tail || 0)+.22*signalNod+.32*flare,0,1);
       motions.setXYZW(i,spread[i],amplitude[i],bird.wingPhase,air);
       const streetGlance = free && !reducedMotion && !trick && !bird.authorityFocus ? (bird.streetLook || 0) : 0;
       strides.setXYZW(i,gait,(gaze ? glance : (1-air)*glance)+manner.glance+(trick?.glance || 0)+streetGlance,dip,fan);
@@ -771,8 +794,8 @@ export function createCrowModels(wallContact = null, count = 12) {
       const dive=trick ? Math.max(0,trick.dip) : 0;
       const height=bird.y+(pose?.hop || 0)+.195*(look.size-1)*(1-air)+manner.rise+.022*chuckle-.42*dive;
       transform.position.set(bird.x,height+Math.abs(gait)*.008*(1-air),bird.z);
-      if (wallIds) wallContact.resolve(bird.x,transform.position.y,bird.z,wallIds.array,2*i);
-      const pitch=air*((landing ? .12 : 0)+clamp(bird.vy || 0,-4,5)*.034+.023*amplitude[i]*Math.sin(bird.wingPhase-.7));
+      if (nearWalls) wallContact.resolve(bird.x,transform.position.y,bird.z,flightPose.array,4*i);
+      const pitch=air*((landing ? .12 : 0)+clamp(bird.vy || 0,-4,5)*.034+.023*amplitude[i]*Math.sin(bird.wingPhase-.7))+.22*flare;
       transform.rotation.set(pitch-manner.pitch-.55*dive,-bird.yaw,bird.bank+manner.roll+(trick?.roll || 0),'YXZ');
       transform.scale.setScalar(look.size);
       transform.updateMatrix(); birds.setMatrixAt(i,transform.matrix);
@@ -797,8 +820,8 @@ export function createCrowModels(wallContact = null, count = 12) {
     initialized=true;
     wingTips.needsUpdate=true;
     motions.needsUpdate=strides.needsUpdate=birds.instanceMatrix.needsUpdate=shadows.instanceMatrix.needsUpdate=true;
-    if (wallIds) {
-      wallIds.needsUpdate=true;
+    flightPose.needsUpdate=true;
+    if (nearWalls) {
       contactClock.value = (contactClock.value+Math.max(0,dt))%1000;
     }
     const dusk=1-clamp(daylight,0,1), wire=clamp(digital,0,1);

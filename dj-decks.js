@@ -110,7 +110,7 @@
         <div class="dd-wheel-column">
           <div class="dd-wheel-mount">
             <div class="dd-jog" tabindex="0" role="slider" aria-label="Скретч на деке ${id}" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="${jogHints.scratch}">
-              <div class="dd-jog-face" aria-hidden="true"></div>
+              <div class="dd-jog-face" aria-hidden="true"><i class="dd-jog-rim"></i></div>
               <div class="dd-platter" aria-hidden="true"><i class="dd-position-light"></i></div>
               <div class="dd-jog-display" aria-hidden="true"><span class="dd-jog-channel">${id}</span><strong class="dd-jog-readout">00:00</strong><span class="dd-jog-mode">Скретч</span></div>
             </div>
@@ -213,7 +213,17 @@
     });
     let gesture = null;
     let keyFrame = 0;
-    function releaseWheel() {
+    const rim = find('.dd-jog-rim');
+    let rimAngle = 0, rimCoast = null;
+    function stopRim() {
+      if (!rimCoast) return;
+      const position = new DOMMatrixReadOnly(getComputedStyle(rim).transform);
+      rimAngle = Math.atan2(position.b, position.a) * 180 / Math.PI;
+      rim.style.transform = 'rotate(' + rimAngle + 'deg)';
+      rimCoast.cancel();
+      rimCoast = null;
+    }
+    function releaseWheel(coast = false) {
       const active = gesture;
       if (!active) return;
       gesture = null;
@@ -222,12 +232,26 @@
         active.control.releasePointerCapture(active.pointer);
       root.classList.remove('dd-dragging', 'dd-scratching');
       if (currentState().loadVersion !== active.loadVersion) return;
+      if (coast === true && active.speedDegMs && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // A free jog loses speed to bearing friction. Only its physical rim
+        // coasts; the source-time marker stays locked to the audio transport.
+        const distance = active.speedDegMs * 75 * Math.exp(-(performance.now() - active.lastMove) / 40);
+        if (Math.abs(distance) > .5) {
+          const start = rimAngle;
+          rimAngle += distance;
+          rim.style.transform = 'rotate(' + rimAngle + 'deg)';
+          rimCoast = rim.animate([{transform: 'rotate(' + start + 'deg)'}, {transform: rim.style.transform}],
+            {duration: 150, easing: 'cubic-bezier(.33,.67,.67,1)'});
+          rimCoast.onfinish = () => { rimCoast = null; };
+        }
+      }
       if (active.mode === 'scratch') engine().endScratch(id);
       if (active.mode === 'bend') engine().setBend(id, 0);
     }
     deck.releaseWheel = releaseWheel;
     function grab(input) {
       if (input.mode === 'scratch' && !engine().beginScratch(id)) return false;
+      stopRim();
       gesture = input;
       root.classList.add('dd-dragging');
       root.classList.toggle('dd-scratching', input.mode === 'scratch');
@@ -255,6 +279,9 @@
       deck.spin = 0;
       useRange(8);
       setJogMode('scratch');
+      stopRim();
+      rimAngle = 0;
+      rim.style.transform = '';
       setZoom(1);
     };
     function wheelStep(g, point) {
@@ -297,7 +324,7 @@
         if (mode === 'scratch' && Math.hypot(x, y) > touchRadius) mode = 'bend';
         control.focus({ preventScroll: true });
         const input = { control, loadVersion: currentState().loadVersion, pointer: event.pointerId, mode,
-          cx, cy, x, y, radius, axis: '', total: 0 };
+          cx, cy, x, y, radius, axis: '', total: 0, lastMove: performance.now() };
         if (!grab(input)) return;
         control.setPointerCapture(event.pointerId);
       });
@@ -310,6 +337,12 @@
         for (const point of event.getCoalescedEvents?.() || []) step += wheelStep(g, point);
         step += wheelStep(g, event);
         if (!step) return;
+        const now = performance.now();
+        const degrees = step * 180 / Math.PI;
+        g.speedDegMs = bound(degrees / Math.max(8, now - g.lastMove), -.8, .8);
+        g.lastMove = now;
+        rimAngle = (rimAngle + degrees) % 360;
+        rim.style.transform = 'rotate(' + rimAngle + 'deg)';
         if (event.shiftKey) step /= 8;
         const seconds = step * revolution / fullTurn;
         if (g.mode === 'scratch') engine().moveScratch(id, seconds);
@@ -330,7 +363,7 @@
         control.addEventListener(type, event => {
           if (gesture?.pointer !== event.pointerId || gesture.control !== control) return;
           if (type === 'pointerup') moveWheel(event);
-          releaseWheel();
+          releaseWheel(type === 'pointerup');
         });
       }
     }
@@ -454,6 +487,7 @@
       resize.disconnect();
       clearTimeout(deck.timer);
       releaseWheel();
+      stopRim();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', releaseWheel);
       window.removeEventListener('pagehide', releaseWheel);

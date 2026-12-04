@@ -11,7 +11,13 @@ body.is-interlude .scene-digits { opacity: 1; }
 body.scene-dawn .scene-digits { opacity: 0; transition-duration: 12s; }
 .scene-digit { position: absolute; left: var(--digit-x); top: 0; font: 400 var(--digit-size) Consolas, ui-monospace, monospace; color: #c3cc8c; opacity: 0; animation: scene-number-drift var(--digit-time) linear var(--digit-delay) infinite; }
 .scene-digit:nth-child(3n) { color: #c59b6e; }
-@keyframes scene-number-drift { 0% { transform: translate(0, 100vh) rotate(-8deg); opacity: 0; } 16%, 72% { opacity: .5; } 100% { transform: translate(12vw, -8vh) rotate(16deg); opacity: 0; } }
+@keyframes scene-number-drift {
+  0%   { transform: translate(0, 102vh) rotate(2deg) rotateY(0deg); opacity: 0; }
+  22%  { transform: translate(calc(var(--digit-drift)*.22 + var(--digit-sway)), 78vh) rotate(var(--digit-tilt)) rotateY(26deg); opacity: var(--digit-opacity); }
+  48%  { transform: translate(calc(var(--digit-drift)*.48), 49vh) rotate(-4deg) rotateY(7deg); }
+  73%  { transform: translate(calc(var(--digit-drift)*.73 - var(--digit-sway)), 22vh) rotate(calc(var(--digit-tilt)*-.65)) rotateY(-32deg); opacity: var(--digit-opacity); }
+  100% { transform: translate(var(--digit-drift), -8vh) rotate(5deg) rotateY(0deg); opacity: 0; }
+}
 
 body.is-interlude :is(.hero-intro, .listening-intro, .catalog-heading, .text, .auth-hint, .street-return, .chat-hint, .theme-hint, .room-resident) { opacity: 0 !important; pointer-events: none; transition: opacity 2.5s ease; }
 body.is-interlude::before, body.is-interlude::after { opacity: 0; }

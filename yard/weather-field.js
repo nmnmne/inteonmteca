@@ -2,6 +2,12 @@ const size = 128, cells = 5, periodMetres = 70;
 const seasons = ['rain', 'snow', 'spring', 'summer', 'autumn'];
 const modulo = (x, n) => ((x % n) + n) % n;
 
+// Sample the same passing squall on foliage, falling particles and open water.
+export const uralskGustGLSL = `float uralskGust(vec2 p,float seconds){
+  float phase=seconds*.19-dot(p,vec2(.039,.017));
+  return smoothstep(-.18,.92,sin(phase))*(.55+.45*sin(phase*2.7+.35*sin(seconds*.7)));
+}`;
+
 // A small seamless survey of climate islands. A blurred Voronoi edge lets the
 // two neighbouring kinds of precipitation coexist across a few metres.
 function bakeField() {
@@ -54,9 +60,10 @@ export const weatherFieldShader = `
 // roofs and lawns see the same rain, but keep their own drainage patterns.
 export const surfaceWeatherShader = `
   vec2 surfaceWeatherAt(vec2 p, float seconds, vec4 climate) {
-    vec2 previous = .46 * weatherAt(p, seconds - 5.).rg
-                  + .34 * weatherAt(p, seconds - 14.).rg
-                  + .20 * weatherAt(p, seconds - 29.).rg;
+    // The courtyard clock runs backward; larger phase values are in the past.
+    vec2 previous = .46 * weatherAt(p, seconds + 5.).rg
+                  + .34 * weatherAt(p, seconds + 14.).rg
+                  + .20 * weatherAt(p, seconds + 29.).rg;
     float warm = 1. - climate.g;
     float melt = previous.g * warm * (.20 + .32 * climate.b + .20 * climate.r);
     float water = (.36 * climate.r + .64 * previous.r + melt)
@@ -64,6 +71,23 @@ export const surfaceWeatherShader = `
     float snow = (.38 * climate.g + .62 * previous.g)
                * (1. - .48 * climate.a - .32 * climate.r);
     return clamp(vec2(water, snow), 0., 1.);
+  }`;
+
+export const waterRippleShader = `
+  vec2 dropWave(vec2 cell, float t) {
+    vec2 id = floor(cell);
+    float seed = fract(dot(fract(id * vec2(.1031,.1137)), id.yx + 19.19));
+    float cycle = t * (.66 + .67 * seed) + seed * 12.31;
+    float age = fract(cycle);
+    // Jitter the impact between showers; each packet dies inside its cell.
+    vec2 impact = .5 + .21 * (fract(seed * vec2(7.7,13.3) + floor(cycle) * vec2(.38197,.61803)) - .5);
+    vec2 offset = fract(cell) - impact;
+    float r = length(offset);
+    float front = r - (.022 + .30 * age);
+    float packet = (1. - smoothstep(.015,.070,abs(front))) * sin(104. * front);
+    float strength = smoothstep(0.,.08,age) * (1.-age) * (1.-age);
+    float resolved = 1. - smoothstep(.035,.14,max(fwidth(cell.x),fwidth(cell.y)));
+    return offset / max(r,.016) * packet * strength * resolved;
   }`;
 
 // Sample the same RGBA field and bilinear filtering as the GPU. The implicit

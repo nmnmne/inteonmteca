@@ -70,10 +70,12 @@ const chambers=[
 ];
 function chamberBlocks(chamber) {
   const blocks=[];
-  function beam(x,y,z,hx,hy,hz,trim=false) {
+  function beam(x,y,z,hx,hy,hz,trim=false,angle=0) {
     const points=new Float64Array(16*4);
+    const ca=Math.cos(angle),sa=Math.sin(angle);
     for (let i=0;i<16;i++) {
-      const u=x+((i&1)?hx:-hx), v=y+((i&2)?hy:-hy), s=z+((i&4)?hz:-hz), q=(i&8)?1:-1;
+      const dx=(i&1)?hx:-hx, dy=(i&2)?hy:-hy;
+      const u=x+ca*dx-sa*dy, v=y+sa*dx+ca*dy, s=z+((i&4)?hz:-hz), q=(i&8)?1:-1;
       points.set([u+chamber.slant*q, v+.17*q, s+.40*q, .53*u+.34*(v-1.55)+.39*s+1.52*q],4*i);
     }
     blocks.push({points,chamber,ink:new THREE.Color(trim?0x9b886e:chamber.ink),
@@ -98,6 +100,16 @@ function chamberBlocks(chamber) {
   }
   beam(0,(h+2.3)/2,-1.57,r,(h-2.3)/2,.10);
   beam(0,2.32,-1.44,width+.05,.045,.035,true);
+  // Two open octagonal frames occupy different depths of the same W slab.
+  // As the slice travels, a corner becomes a plane and the far frame emerges.
+  for (const [z,radius,twist] of [[-.83,1.29,0],[.83,1.42,Math.PI/8]]) {
+    for (let i=0;i<8;i++) {
+      const normal=(i+.5)*Math.PI/4+twist;
+      const inset=radius*Math.cos(Math.PI/8);
+      beam(inset*Math.cos(normal),h*.49+inset*Math.sin(normal),z,
+        radius*Math.sin(Math.PI/8),.034,.065,true,normal+Math.PI/2);
+    }
+  }
   return blocks;
 }
 

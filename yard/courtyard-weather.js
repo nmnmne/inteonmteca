@@ -1,8 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { precipitationRoofs } from './roof-precipitation.js';
 import { pointInRing } from './navigation.js';
-import { weatherTexture, weatherFieldShader } from './weather-field.js';
-import { uralskGustGLSL } from './uralsk-courtyard.js';
+import { weatherTexture, weatherFieldShader, uralskGustGLSL } from './weather-field.js';
 
 function randomSource() {
   let seed = 141017;
@@ -121,13 +120,13 @@ export function addCourtyardWeather(scene, layout, pavement) {
   geometry.instanceCount=count;
   if (pavement) shadePavement(pavement, scene.userData.grassWind || {value:0}, motion);
   const roof = precipitationRoofs(layout);
-  const uniforms={seconds:{value:0},visibility:{value:1},twilight:{value:0},weatherMap:{value:weatherTexture(THREE)},
+  const uniforms={seconds:{value:0},motionSeconds:{value:0},visibility:{value:1},twilight:{value:0},weatherMap:{value:weatherTexture(THREE)},
     roofHeights:{value:roof.texture},roofBounds:{value:roof.bounds},roofHeightScale:{value:roof.scale}};
   const material = new THREE.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`
       attribute vec4 particle;
-      uniform float seconds, visibility, twilight, roofHeightScale;
+      uniform float seconds, motionSeconds, visibility, twilight, roofHeightScale;
       uniform sampler2D roofHeights;
       uniform vec4 roofBounds;
       varying vec2 st;
@@ -138,7 +137,9 @@ export function addCourtyardWeather(scene, layout, pavement) {
       ${uralskGustGLSL}
       void main() {
         st=uv*2.-1.;
-        vec2 drift=vec2(.16,.06)*seconds + vec2(sin(particle.x*18.+seconds*.68),cos(particle.y*11.+seconds*.45))*.64;
+        // Fronts follow the courtyard clock. Gravity runs forward at real speed.
+        vec2 wind=vec2(.91,.41), across=vec2(-wind.y,wind.x);
+        vec2 drift=wind*motionSeconds*.68;
         vec2 xz=mod(particle.xy*48.+drift-cameraPosition.xz+24.,48.)-24.+cameraPosition.xz;
         vec4 c=weatherAt(xz,seconds);
         float pick=particle.w;
@@ -150,28 +151,46 @@ export function addCourtyardWeather(scene, layout, pavement) {
         float gust=uralskGust(xz,seconds);
         // Brief, fine showers travel through the warm fronts. Snow keeps its own fall.
         if(kind>=2. && fract(particle.x*19.81+particle.y*11.37)<gust*.14) kind=0.;
-        float rate=.81, opacity=.71;
-        vec2 size=vec2(.022,.40);
+        float rate=.69+.27*particle.y, opacity=.71;
+        vec2 size=vec2(.018+.008*particle.z,.24+.17*particle.y);
         vec3 color=vec3(.35,.66,.90);
-        float twist=0.;
+        float twist=0., roll=0.;
+        float phase=particle.x*tau + particle.z*13.;
         if(kind==1.) {
-          rate=.081; size=vec2(.051+.065*particle.z);
-          color=vec3(.82,.93,1.); opacity=.90; twist=seconds*.63;
+          rate=.055+.052*particle.y; size=vec2(.051+.065*particle.z);
+          color=vec3(.82,.93,1.); opacity=.90;
+          twist=motionSeconds*(.49+particle.x); roll=phase+twist;
         } else if(kind==2.) {
-          rate=.051; size=vec2(.105,.068);
+          rate=.041+.025*particle.y; size=vec2(.105,.068);
           color=mix(vec3(.85,.32,.46),vec3(1.,.86,.80),particle.z);
-          opacity=.91; twist=seconds*(.65+particle.x);
+          opacity=.91; roll=phase+motionSeconds*(1.15+particle.x);
+          twist=.85*sin(roll)+.45*sin(roll*.56);
           if(particle.z>.976){kind=5.;size=vec2(3.6,.75);color=vec3(.72,.85,.78);opacity=.095;}
         } else if(kind==3.) {
           rate=-.024; size=vec2(.048+.035*particle.z);
           color=mix(vec3(1.,.57,.085),vec3(1.,.86,.37),particle.y);
-          opacity=.35+.43*pow(.5+.5*sin(seconds*1.7+particle.z*30.),2.);
+          opacity=.35+.43*pow(.5+.5*sin(motionSeconds*1.7+phase),2.);
         } else if(kind==4.) {
-          rate=.057; size=vec2(.14,.072); opacity=.92;
+          rate=.052+.041*particle.y; size=vec2(.14,.072); opacity=.92;
           color=mix(vec3(.55,.16,.043),vec3(1.,.52,.105),particle.z);
-          twist=seconds*(1.+particle.x);
+          roll=phase+motionSeconds*(1.8+1.3*particle.x);
+          twist=.94*sin(roll)+.55*sin(.61*roll);
         }
-        float altitude=fract(particle.z-seconds*rate)*10.5;
+        float fall=fract(particle.z-motionSeconds*rate);
+        float altitude=fall*10.5;
+        float downwind=.48+2.25*gust;
+        if(kind==0.) {
+          xz += wind*(1.-fall)*downwind;
+        } else {
+          float eddy=phase+motionSeconds*(.63+.45*particle.y);
+          xz+=across*(sin(eddy)*(.21+.53*gust)) + wind*(.31*cos(eddy*.73)+(1.-fall)*downwind);
+          if(kind==2. || kind==4.) {
+            xz+=across*.32*sin(roll);
+            altitude+=.12*sin(2.*roll);
+            size.y*=.22+.78*abs(cos(roll));
+            color*=.78+.22*cos(roll);
+          }
+        }
         if(kind>=2.) altitude*=.61;
         if(kind==5.) altitude=.55+particle.y*1.13;
         float roofY=texture2D(roofHeights,(xz-roofBounds.xy)*roofBounds.zw).r*roofHeightScale;
@@ -179,8 +198,10 @@ export function addCourtyardWeather(scene, layout, pavement) {
         vec4 view=viewMatrix*vec4(xz.x,y,xz.y,1.);
         vec2 corner=position.xy*size;
         if(kind==0.) {
-          vec3 windView=mat3(viewMatrix)*vec3(-.83,0.,-.36);
-          corner+=windView.xy*corner.y*(.16+.75*gust);
+          float speed=.68+rate*downwind;
+          vec3 streak=mat3(viewMatrix)*normalize(vec3(-wind.x*speed,10.5*rate,-wind.y*speed));
+          vec2 crossSection=vec2(streak.y,-streak.x)/max(.001,length(streak.xy));
+          corner=crossSection*corner.x+streak.xy*corner.y;
         }
         else if(kind!=5.) {
           float a=particle.x*tau+twist;
@@ -188,7 +209,9 @@ export function addCourtyardWeather(scene, layout, pavement) {
         }
         view.xy+=corner; gl_Position=projectionMatrix*view;
         float fade=1.-smoothstep(17.,24.,length(xz-cameraPosition.xz));
-        ink=vec4(color*mix(1.,.48,twilight),opacity*fade*visibility);
+        // Fade at the top and foot of each fall before recycling the drop.
+        float edge=kind==5. ? 1. : smoothstep(0.,.04,fall)*(1.-smoothstep(.93,1.,fall));
+        ink=vec4(color*mix(1.,.48,twilight),opacity*fade*edge*visibility);
       }`,
     fragmentShader:`
       varying vec2 st; varying vec4 ink; varying float kind;
@@ -210,6 +233,7 @@ export function addCourtyardWeather(scene, layout, pavement) {
   weather.userData.bakedShadowCaster=false;
   weather.onBeforeRender=()=>{
     uniforms.seconds.value=motion.matches ? 0 : scene.userData.grassWind?.value || 0;
+    uniforms.motionSeconds.value=motion.matches ? 0 : performance.now()/1000;
     uniforms.twilight.value=scene.userData.windowNight?.value || 0;
     uniforms.visibility.value=1-(scene.userData.virtuality || 0);
   };

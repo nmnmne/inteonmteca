@@ -39,7 +39,17 @@
     digits.dataset.graphicsLevel = String(level);
     for (let i = 0; i < digitCount; i++) {
       const digit = document.createElement('span'); digit.className = 'scene-digit'; digit.textContent = String(Math.floor(Math.random() * 10));
-      digit.style.cssText = `--digit-x:${Math.random()*100}%;--digit-size:${10+Math.random()*15}px;--digit-time:${11+Math.random()*15}s;--digit-delay:${-Math.random()*24}s`;
+      const depth = Math.random(), duration = 27 - 14 * depth + Math.random() * 3;
+      const drift = (Math.random() - .36) * (8 + 14 * depth);
+      digit.style.cssText = `
+        --digit-x: ${Math.random()*100}%;
+        --digit-size: ${10+depth*15}px;
+        --digit-time: ${duration}s;
+        --digit-delay: ${-Math.random()*duration}s;
+        --digit-drift: ${drift}vw;
+        --digit-sway: ${(Math.random()-.5)*(2+depth*6)}vw;
+        --digit-tilt: ${8+depth*23}deg;
+        --digit-opacity: ${.24+depth*.37};`;
       digits.append(digit);
     }
     body.append(curtain, digits);

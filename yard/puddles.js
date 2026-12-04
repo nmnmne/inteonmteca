@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { weatherTexture, weatherFieldShader, surfaceWeatherShader } from './weather-field.js';
+import { weatherTexture, weatherFieldShader, surfaceWeatherShader, waterRippleShader, uralskGustGLSL } from './weather-field.js';
 import { groundBasinGeometry } from './ground-basins.js';
 
 // The grayscale shoreline and probe lookup use the same X/Z bounds as the
@@ -9,7 +9,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
   const uniforms = {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
     weatherMap: { value: weatherTexture(THREE) }, shores: { value: null }, probes: { value: null }, panorama: { value: null },
-    atlasGrid: { value: new THREE.Vector2() }, seconds: { value: 0 }, daylight: { value: 1 },
+    atlasGrid: { value: new THREE.Vector2() }, seconds: { value: 0 }, motionSeconds: { value: 0 }, daylight: { value: 1 },
     reflectionTint: { value: new THREE.Color(0xffffff) },
     nightPanorama: { value:null }, nightMix: { value:0 },
   };
@@ -38,7 +38,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
       #include <shadowmask_pars_fragment>
       uniform sampler2D shores, probes, panorama, nightPanorama;
       uniform vec2 atlasGrid;
-      uniform float seconds, daylight;
+      uniform float seconds, motionSeconds, daylight;
       uniform vec3 reflectionTint;
       uniform float nightMix;
       varying vec2 mapUV, basin;
@@ -46,6 +46,8 @@ export function addPuddles(scene, layout, onReady = () => {}) {
       const float pi = 3.14159265;
       ${weatherFieldShader}
       ${surfaceWeatherShader}
+      ${uralskGustGLSL}
+      ${waterRippleShader}
       vec3 radiance(float index, vec2 direction) {
         vec2 tile = vec2(mod(index, atlasGrid.x), floor(index / atlasGrid.x));
         // Keep linear filtering inside this probe's 512 by 128 texel tile.
@@ -92,15 +94,23 @@ export function addPuddles(scene, layout, onReady = () => {}) {
         if (wet > .009) {
           // Barely disturb the reflection; shallow puddles reveal aggregate
           // underfoot and pick up the sky most strongly at a grazing angle.
-          vec2 slope = vec2(sin(dot(p, vec2(4.1, 1.8)) + seconds * 0.48),
-                            sin(dot(p, vec2(-2.4, 3.7)) - seconds * 0.38));
-          float rain = climate.r;
-          vec2 cell = p*2.8, ripple = fract(cell)-.5;
-          float age = fract(seconds*1.22 + fract(sin(dot(floor(cell), vec2(17.13,43.37)))*341.531));
-          float ring = length(ripple)-age*.49;
-          slope += ripple * (rain*26.) * exp(-210.*ring*ring) * cos(41.*ring) * (1.-age);
           float detail = 1.0 - smoothstep(7.0, 35.0, distance(cameraPosition, surface));
-          vec3 normal = normalize(vec3(slope.x * 0.003 * detail, 1.0, slope.y * 0.004 * detail));
+          vec2 slope = vec2(0.);
+          if (detail > 0.) {
+            vec2 wind = vec2(.91,.41), across = vec2(-wind.y,wind.x);
+            float gust = uralskGust(p,seconds);
+            float crosswind = dot(p,across);
+            float crest = sin(dot(p,wind)*9.1 - motionSeconds*3.1 + .65*sin(crosswind*1.8));
+            slope = wind * crest * (.002 + gust*.009)
+                  + across * .002 * sin(crosswind*5.7 - motionSeconds*1.8);
+            if (climate.r > .01) {
+              vec2 rings = dropWave(p*2.3,motionSeconds);
+              if (nearDetail > 0.) rings += nearDetail*.65*dropWave(p*3.2+vec2(.31,.67),motionSeconds+.39);
+              slope += climate.r * .043 * rings;
+            }
+            slope *= detail * smoothstep(0.,.24,wet);
+          }
+          vec3 normal = normalize(vec3(slope.x, 1., slope.y));
           vec3 ray = reflect(-toEye, normal);
           vec2 direction = vec2(atan(ray.z, ray.x) / (2.0 * pi) + 0.5,
                                 acos(clamp(ray.y, 0.0, 1.0)) / (pi * 0.5));
@@ -184,6 +194,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
   });
   return seconds => {
     uniforms.seconds.value = motion?.matches ? 0 : seconds;
+    uniforms.motionSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
     uniforms.daylight.value = 1 - (scene.userData.virtuality || 0);
     if (scene.userData.solarLighting) uniforms.reflectionTint.value.copy(scene.userData.solarLighting.reflectionTint);
     if (!disposed) selectLight();

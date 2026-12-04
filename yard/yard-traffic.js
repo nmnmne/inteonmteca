@@ -258,7 +258,9 @@ function makeCar(scene,bmw) {
                      + vec3(.022,.035,.048)*paintMask*grazing;
       #include <opaque_fragment>`);
   };
-  const shell=new THREE.Mesh(p.geometry(),opaque); shell.name=id+'-coachwork'; group.add(shell);
+  const chassis=new THREE.Group(), contactFrame=new THREE.Group();
+  group.add(chassis,contactFrame);
+  const shell=new THREE.Mesh(p.geometry(),opaque); shell.name=id+'-coachwork'; chassis.add(shell);
   const windscreen=new THREE.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.30,shininess:95,depthWrite:false,side:THREE.DoubleSide});
   windscreen.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -271,25 +273,37 @@ function makeCar(scene,bmw) {
       #include <opaque_fragment>`);
   };
   const windows=new THREE.Mesh(gl.geometry(),windscreen);
-  windows.name=id+'-glass'; group.add(windows);
-  const lampsMesh=new THREE.Mesh(lamps.geometry(),new THREE.MeshBasicMaterial({vertexColors:true}));
-  lampsMesh.name=id+'-running-lights'; group.add(lampsMesh);
+  windows.name=id+'-glass'; chassis.add(windows);
+  const brakeLight={value:0}, lampMaterial=new THREE.MeshBasicMaterial({vertexColors:true});
+  lampMaterial.onBeforeCompile=shader=>{
+    shader.uniforms.brakeLight=brakeLight;
+    shader.vertexShader='uniform float brakeLight;\n'+shader.vertexShader.replace('#include <color_vertex>',`
+      #include <color_vertex>
+      if(color.r>4.*color.g) vColor.rgb*=mix(.45,1.65,brakeLight);`);
+  };
+  const lampsMesh=new THREE.Mesh(lamps.geometry(),lampMaterial);
+  lampsMesh.name=id+'-running-lights'; chassis.add(lampsMesh);
   head.add(new THREE.SphereGeometry(.119,10,7),bmw?0xb78265:0xc79573);
   head.add(new THREE.SphereGeometry(.1195,10,5,0,Math.PI*2,0,1.34),0x2a211e);
   head.box(bmw?0xb07960:0xc49476,0,-.013,.111,.044,.052,.04);
   const driver=new THREE.Mesh(head.geometry(),opaque);
-  driver.name=id+'-driver'; driver.position.set(.37,1.09,-.15); group.add(driver);
+  driver.name=id+'-driver'; driver.position.set(.37,1.09,-.15); chassis.add(driver);
   const wheels=new THREE.InstancedMesh(wheelGeometry(bmw),opaque,4);
   wheels.name=id+'-wheels'; wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // Bounding volume includes wheel travel and steering across their four slots.
   wheels.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.35,0),2.5);
-  group.add(wheels);
-  const spray=makeSpray(w-.052,rear+.67); spray.name=id+'-road-spray'; group.add(spray);
-  const shadow=contactShadow(w*1.24,(front-rear)*.60);shadow.name=id+'-contact-shadow'; group.add(shadow);
-  return {id,group,wheels,driver,spray,frontAxle:front-.66,rearAxle:rear+.67,track:w-.052};
+  contactFrame.add(wheels);
+  const spray=makeSpray(w-.052,rear+.67); spray.name=id+'-road-spray'; contactFrame.add(spray);
+  const shadow=contactShadow(w*1.24,(front-rear)*.60);shadow.name=id+'-contact-shadow'; contactFrame.add(shadow);
+  return {id,group,chassis,contactFrame,brakeLight,wheels,driver,spray,frontAxle:front-.66,rearAxle:rear+.67,track:w-.052};
 }
 
 const radiusAt = (a,b,c) => Math.min(2.4,.28*distance(a,b),.28*distance(b,c));
+
+// Both axles cross the same shallow irregularities in the asphalt.
+function roadHeight(x,z) {
+  return .011*Math.sin(.82*x+.45*z)+.005*Math.sin(1.62*z-.27*x);
+}
 
 function sampleRoute(car, output) {
   const {prev,from,to,next,progress}=car, length=distance(from,to);
@@ -369,7 +383,8 @@ export function createYardTraffic(scene,layout,random=Math.random) {
     const car=makeCar(group,Boolean(index)), from=streets.reduce((a,b)=>distance(a,start)<distance(b,start)?a:b);
     const to=from.links[index % from.links.length];
     Object.assign(car,{from,to,prev:from.links.find(n=>n!==to),progress:Math.min(1.5,distance(from,to)*.3),sample:{},visits:new Map(),
-      mileage:0, speed:index?8.3:7.3,lane:.72,roll:0,slide:0,glance:0,rest:index+2,look:0});
+      mileage:0,speed:index?8.3:7.3,velocity:index?8.3:7.3,lane:.72,roll:0,slide:0,steer:0,
+      glance:0,rest:index+2,look:0});
     car.next=choose(to,from,car);
     cars.push(car);
     actors.push({id:car.id,kind:'car',position:car.group.position});
@@ -395,27 +410,52 @@ export function createYardTraffic(scene,layout,random=Math.random) {
       const peerDist=car.group.position.distanceTo(other.group.position);
       const meeting=clamp((24-peerDist)/11,0,1);
       car.lane+=(.72+.42*meeting-car.lane)*(1-Math.exp(-step*3.5));
-      let speed=car.speed*(1-.29*Math.abs(car.slide));
+      const remaining=distance(car.from,car.to)-car.progress;
+      const corner=Math.abs(turnAngle(heading(car.from,car.to),heading(car.to,car.next)));
+      const approach=clamp(1-remaining/(3+car.velocity*.9),0,1);
+      let speed=car.speed*(1-.45*approach*Math.min(corner,1.4)-.26*Math.abs(car.slide));
       if(car.from===other.from && car.to===other.to && other.progress>=car.progress) {
         speed*=clamp((other.progress-car.progress-4.7)/5,0,1);
       }
       if(car===waiting) speed=0;
-      const advance=step*speed;
+      const previousSpeed=car.velocity;
+      // Yield reservations can stop a car immediately. Rejoining traffic takes
+      // traction, while the chassis continues settling after a sudden stop.
+      car.velocity=Math.min(speed,car.velocity+step*2.7);
+      const acceleration=step>0?clamp((car.velocity-previousSpeed)/step,-7,3):0;
+      const advance=step*car.velocity;
       car.progress+=advance; car.mileage+=advance;
       while(car.progress>=distance(car.from,car.to)) {
         car.progress-=distance(car.from,car.to); car.prev=car.from; car.from=car.to;
         car.visits.set(car.from,car.mileage); car.to=car.next; car.next=choose(car.to,car.from,car);
       }
+      const previousYaw=car.sample.yaw;
       sampleRoute(car,car.sample);
       const {x,z,yaw,drift}=car.sample, near=camera?.position;
-      car.slide+=(drift*(1-.86*meeting)-car.slide)*(1-Math.exp(-step*11)); car.roll=(car.roll+advance/.315)%(2*Math.PI);
-      car.group.position.set(x,.04,z); car.group.rotation.set(0,yaw+car.slide,0);
+      const travel=previousYaw===undefined?0:Math.hypot(x-car.group.position.x,z-car.group.position.z);
+      const curvature=travel>.001?turnAngle(previousYaw,yaw)/travel:0;
+      car.slide+=(drift*(1-.86*meeting)-car.slide)*(1-Math.exp(-step*11));
+      car.roll=(car.roll+travel/.315)%(2*Math.PI);
+      car.group.position.set(x,.04,z);
+      car.group.rotation.y=yaw+car.slide;
       const distance2=near?(x-near.x)**2+(z-near.z)**2:0;
       car.group.visible=distance2<(level<=3?155:235)**2;
       if(!car.group.visible) continue;
-      car.group.rotation.z=car.slide*.025;
-      car.spray.visible=level>2 && distance2<65*65 && Math.abs(car.slide)>.11;
-      if(car.spray.visible) car.spray.material.opacity=Math.min(.85,1.55*Math.abs(car.slide));
+      const response=1-Math.exp(-step*7), wheelbase=car.frontAxle-car.rearAxle;
+      const sx=Math.sin(car.group.rotation.y),sz=Math.cos(car.group.rotation.y);
+      const frontHeight=roadHeight(x+sx*car.frontAxle,z+sz*car.frontAxle);
+      const rearHeight=roadHeight(x+sx*car.rearAxle,z+sz*car.rearAxle);
+      const lean=clamp(curvature*car.velocity**2*.008,-.064,.064);
+      car.group.rotation.z+=(lean-car.group.rotation.z)*response;
+      car.contactFrame.rotation.z=-car.group.rotation.z;
+      car.chassis.position.y+=((rearHeight+frontHeight)*.5-car.chassis.position.y)*response;
+      const pitch=(rearHeight-frontHeight)/wheelbase-acceleration*.008;
+      car.chassis.rotation.x+=(pitch-car.chassis.rotation.x)*response;
+      car.brakeLight.value+=((speed<previousSpeed-.01 || car===waiting?1:0)-car.brakeLight.value)*(1-Math.exp(-step*13));
+      const steering=clamp(curvature*wheelbase,-.64,.64);
+      car.steer+=(steering-car.steer)*(1-Math.exp(-step*11));
+      car.spray.visible=level>2 && distance2<65*65 && car.velocity>1 && Math.abs(car.slide)>.11;
+      if(car.spray.visible) car.spray.material.opacity=Math.min(.85,1.55*Math.abs(car.slide))*Math.min(1,car.velocity/4);
       car.rest-=step;
       if(car.rest<=0) {car.glance=1.2+random()*1.7;car.rest=4+random()*5;}
       car.glance=Math.max(0,car.glance-step);
@@ -424,9 +464,10 @@ export function createYardTraffic(scene,layout,random=Math.random) {
       car.look+=(gaze-car.look)*(1-Math.exp(-step*5)); car.driver.rotation.y=car.look;
       car.driver.updateMatrix();
       for(let i=0;i<4;i++) {
-        const front=i>=2;
-        dummy.position.set((i%2?1:-1)*car.track,.319,front?car.frontAxle:car.rearAxle);
-        dummy.rotation.set(0,front?-car.slide*.7:0,0);dummy.rotateX(car.roll);
+        const front=i>=2, lateral=(i%2?1:-1)*car.track;
+        dummy.position.set(lateral,.319+(front?frontHeight:rearHeight),front?car.frontAxle:car.rearAxle);
+        const steer=front?Math.atan2(car.steer,1-lateral*car.steer/wheelbase)-car.slide:0;
+        dummy.rotation.set(0,steer,0);dummy.rotateX(car.roll);
         dummy.updateMatrix();car.wheels.setMatrixAt(i,dummy.matrix);
       }
       car.wheels.instanceMatrix.needsUpdate=true;

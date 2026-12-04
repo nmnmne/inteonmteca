@@ -59,8 +59,8 @@ def check(browser, base, width, height):
       const first=new Map(glyphs[0].map(([pixel,...rgb])=>[pixel,rgb]));
       const lighter=glyphs[1].filter(([p,...rgb])=>
         first.has(p) && first.get(p).reduce((sum,c,i)=>sum+Math.abs(c-rgb[i]),0)>24).length;
-      function wingPixels(reduced,phase=Math.PI/2) {
-        models.update([{...leader,mode:'flap',wingPhase:phase,airborne:1}],.1,0,1,null,null,reduced);
+      function wingPixels(reduced,phase=Math.PI/2,bank=0) {
+        models.update([{...leader,mode:'flap',wingPhase:phase,airborne:1,bank}],.1,0,1,null,null,reduced);
         draw();
         let count=0,center=0,left=0,right=0,edgeMoment=0;
         for(let i=3;i<pixels.length;i+=4) {
@@ -75,6 +75,14 @@ def check(browser, base, width, height):
       }
       const wings=wingPixels(false), resting=wingPixels(true);
       const rising=wingPixels(false,1.0), falling=wingPixels(false,Math.PI-1.0);
+      const bankLeft=wingPixels(false,Math.PI/2,.45), bankRight=wingPixels(false,Math.PI/2,-.45);
+      const flight=mesh.geometry.getAttribute('crowFlight');
+      function approach(height,reduced=false) {
+        const landing={...bird,id:2,mode:'land',y:height,airborne:.6,vy:-2,bank:.24};
+        models.update([leader,landing],1,0,1,null,null,reduced);
+        return [flight.getZ(0),flight.getW(0)];
+      }
+      const high=approach(5), close=approach(.64), still=approach(.64,true);
       // Inspect the wing from above. Real gaps between the splayed tips split
       // its outer silhouette into several separate runs on a single pixel column.
       camera.up.set(0,0,-1);camera.position.set(at.x,2.62,at.z);camera.lookAt(at.x,.2,at.z);
@@ -108,7 +116,8 @@ def check(browser, base, width, height):
       const changed=up.mask.reduce((sum,n,i)=>sum+(n!==down.mask[i]),0);
       const layers=Object.values(rows).map(row=>row.size);
       const attributes=renderer.getContext().getParameter(renderer.getContext().MAX_VERTEX_ATTRIBS);
-      const result={ink,signatures:signatures.size,lighter,wings,resting,attributes,layers,
+      const result={ink,signatures:signatures.size,lighter,wings,resting,attributes,layers,high,close,still,
+        bankContrast: (bankLeft.left-bankLeft.right)*(bankRight.left-bankRight.right),
         fingers:glide.fingers,strokeChange:changed,flexed:rising.count>0 && falling.count>0 && rising.edgeMoment!==falling.edgeMoment};
       target.dispose();models.dispose();renderer.dispose();
       return result;
@@ -120,6 +129,9 @@ def check(browser, base, width, height):
     assert result["resting"]["count"] == 0, result
     assert result["layers"] == [10, 8, 10] and result["fingers"] >= 3, result
     assert result["strokeChange"] > 200 and result["flexed"], result
+    assert result["bankContrast"] < 0, "The silhouettes should trade sides on reversing the bank"
+    assert result["high"][1] < .01 and result["close"][1] > .9 and result["close"][0] < -.1, result
+    assert result["still"] == [0, 0], result
     print(f"{width}×{height}", result, flush=True)
     page.close()
 

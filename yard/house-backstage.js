@@ -47,12 +47,12 @@ function galleryGeometry(house) {
   // Intersect each row with the *polygon*. A concave tower can contain several
   // disjoint spans on a row; never bridge the open courtyard between them.
   const along=local.map(([u])=>u), begin=Math.min(...along), end=Math.max(...along);
-  function girder(u,v1,v2,y1,y2) {
+  function girder(u,v1,v2,y1,y2,topOffset=0) {
     const corners=[[u-.09,v1],[u+.09,v1],[u+.09,v2],[u-.09,v2]];
     for(let j=0;j<4;j++) {
       const [a,b]=corners[j], [c,d]=corners[(j+1)%4];
-      face([world(a,y1,b),world(c,y1,d),world(c,y2,d),world(a,y2,b)],
-        [[b,y1],[d,y1],[d,y2],[b,y2]],2);
+      face([world(a,y1,b),world(c,y1,d),world(c,y2,d+topOffset),world(a,y2,b+topOffset)],
+        [[b,y1],[d,y1],[d+topOffset,y2],[b+topOffset,y2]],2);
     }
     face(corners.map(([a,b])=>world(a,y1,b)),corners,2);
   }
@@ -69,8 +69,11 @@ function galleryGeometry(house) {
       const inset=Math.min(1.5,span*.22), left=cuts[i]+inset, right=cuts[i+1]-inset;
       for(let f=0;f<floors;f++) {
         const base=f*storey, top=base+storey-.29;
-        girder(u,left,left+.14,base+.07,top);
-        girder(u,right-.14,right,base+.07,top);
+        const bevel=Math.min((right-left)*.21,storey*.27);
+        girder(u,left,left+.14,base+.07,top-bevel);
+        girder(u,right-.14,right,base+.07,top-bevel);
+        girder(u,left,left+.14,top-bevel,top,bevel);
+        girder(u,right-.14,right,top-bevel,top,-bevel);
         girder(u,left,right,top-.1,top+.07);
       }
     }
@@ -110,20 +113,32 @@ export function createHouseBackstage(house, clock, entryPulse, entryDraw={value:
         vec3 ink=mix(vec3(.037,.051,.066),vec3(.057,.074,.083),bounce);
         float route=0., apertureRim=0.;
         if(surface<.5){
-          float joints=max(stripe(metres.x,5.4,.055),stripe(metres.y,2.7,.055));
-          ink+=vec3(.012,.016,.018)*joints;
+          vec2 tile=metres/2.7, cell=floor(tile);
+          vec2 uv=fract(tile);
+          if(mod(cell.x+cell.y,2.)>.5) uv.x=1.-uv.x;
+          float diagonal=uv.x-uv.y;
+          float aa=max(.001,max(fwidth(tile.x),fwidth(tile.y)));
+          float resolved=1.-smoothstep(.04,.30,aa);
+          float facet=smoothstep(-aa,aa,diagonal);
+          vec3 panel=mix(vec3(.026,.053,.072),vec3(.082,.080,.119),facet);
+          ink=mix(ink,panel,resolved*.90);
+          float joints=max(stripe(metres.x,2.7,.018),stripe(metres.y,2.7,.018));
+          float seam=(1.-smoothstep(.004,.010+aa,abs(diagonal)))*resolved;
+          ink+=vec3(.04,.17,.18)*joints+vec3(.054,.085,.14)*seam;
           route=stripe(metres.y,5.4,.13);
         }else if(surface<1.5){
           vec2 panel=vec2(fract(metres.x/3.6)-.5,fract(metres.y/storey)-.54);
-          vec2 rim=abs(panel)-vec2(.25,.165);
-          float opening=length(max(rim,0.))+min(max(rim.x,rim.y),0.)-.04;
+          vec2 rim=abs(panel)-vec2(.30,.215);
+          float opening=max(max(rim.x,rim.y),(rim.x+rim.y+.072)*.7071);
           if(opening<0.) discard;
           if(entryDraw<1.) apertureRim=1.-smoothstep(0.,max(.008,1.4*fwidth(opening)),opening);
-          ink+=vec3(.035,.048,.052)*(1.-smoothstep(0.,.074,opening));
+          float bevel=1.-smoothstep(.004,.050,opening);
+          ink+=mix(vec3(.040,.16,.18),vec3(.17,.095,.22),step(rim.x,rim.y))*bevel;
           ink+=vec3(.009,.012,.014)*stripe(metres.y,.38,.036);
           route=stripe(metres.y-.33,storey,.11);
         }else{
-          ink=vec3(.073,.092,.105);
+          float plane=abs(normalize(cross(dFdx(world),dFdy(world))).y);
+          ink=mix(vec3(.076,.13,.15),vec3(.17,.14,.20),plane);
           route=.22+.58*max(stripe(world.y-.36,storey,.16),stripe(metres.x,2.7,.15));
         }
         float phase=(world.x*.68+world.z*.44+world.y*.9)/13.-seconds*.10;

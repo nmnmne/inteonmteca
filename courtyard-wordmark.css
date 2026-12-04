@@ -13,10 +13,12 @@ html[data-theme] body.spatial-room #courtyard-wordmark > #logo-wrap {
 #courtyard-wordmark::after {
   content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   mask: url('assets/logo-wordmark.svg') center / contain no-repeat;
-  background: linear-gradient(111deg, transparent 38%, #f3d1b299 47%, #e2eed7e8 49%, #bfddfd80 50%, transparent 56%)
-    150% 50% / 270% 100% no-repeat;
+  background: linear-gradient(111deg, transparent 38%, #f3d1b299 47%, #e2eed7e8 49%, #bfddfd80 50%, transparent 56%),
+    linear-gradient(102deg, transparent 28%, #d2e8ff40 47%, transparent 65%);
+  background-size: 270% 100%, 190% 100%;
+  background-repeat: no-repeat;
   mix-blend-mode: screen;
-  animation: courtyard-wordmark-glint 4.8s ease-in-out both;
+  animation: courtyard-wordmark-glint var(--appearance-duration, 7900ms) both;
 }
 #courtyard-wordmark:has([data-alternate-logo])::after { mask-image: url('assets/logo-handwriting.svg'); }
 #courtyard-wordmark:has(.is-acid, .is-screen-scattered)::after { opacity: 0; }
@@ -24,15 +26,18 @@ html[data-theme] body.spatial-room[data-courtyard-wordmark]:has(> #courtyard-wor
   display: block !important; pointer-events:none;
 }
 @keyframes courtyard-wordmark-appear {
-  0% { opacity: 0; scale: .89; }
-  13% { opacity: .96; }
-  45% { scale: 1; }
-  87% { opacity: .96; }
-  100% { opacity: 0; scale: 1.028; }
+  0% { opacity: 0; transform: perspective(760px) translateY(7px) rotateY(-11deg) rotateX(5deg) scale(.93); }
+  16% { opacity: .96; }
+  39% { transform: perspective(760px) translateY(-1px) rotateY(2.4deg) rotateX(-1deg) scale(1.005); }
+  61% { transform: perspective(760px) rotateY(-.7deg) scale(1); }
+  84% { opacity: .96; }
+  100% { opacity: 0; transform: perspective(760px) translateY(-4px) rotateY(5deg) scale(1.018); }
 }
 @keyframes courtyard-wordmark-glint {
-  0%, 12% { background-position: 150% 50%; }
-  85%, 100% { background-position: -50% 50%; }
+  0%, 8% { background-position: 150% 50%, 128% 50%; }
+  41% { background-position: -28% 50%, 26% 50%; }
+  63% { background-position: -19% 50%, 38% 50%; }
+  100% { background-position: -50% 50%, -40% 50%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #courtyard-wordmark, #courtyard-wordmark::after { animation: none !important; }
