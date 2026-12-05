@@ -1,126 +1,254 @@
-/* Project the MilkDrop presets over the scene, using the player's existing mix. */
+// Play MilkDrop from the site's existing audio mix. The gallery never owns transport.
 (() => {
   'use strict';
-  const canvas = document.getElementById('milkdrop-overlay');
+  let canvas = document.getElementById('milkdrop-overlay');
   const transport = window.DJEngine?.visuals || document.getElementById('album-player');
   const editor = window.InteonSoundControls?.editor();
-  if (!canvas || !transport || !editor || !window.InteonMilkDropRenderer) return;
+  if (!canvas || !transport || !editor) return;
 
-  const presets = ['tunnel', 'chrome'];
-  const preference = 'inteon.milkdrop.preset';
+  const key = 'inteon.milkdrop.preset';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const row = document.createElement('div');
-  row.className = 'sound-preset-row milkdrop-setting';
-  row.innerHTML = `<label for="milkdrop-preset">MilkDrop</label>
-    <select id="milkdrop-preset"><option value="off">Выключен</option>
-      <option value="tunnel">Неоновый тоннель</option><option value="chrome">Жидкий хром</option>
-    </select>`;
+  row.className = 'milkdrop-setting';
+  row.innerHTML = `<div class="sound-preset-row"><label for="milkdrop-preset">MilkDrop</label>
+    <select id="milkdrop-preset"><option value="off">Выключен</option><option value="auto">Автосмена</option></select></div>
+    <div class="milkdrop-transport"><button type="button" id="milkdrop-prev" aria-label="Предыдущий пресет" title="Предыдущий пресет">‹</button>
+    <output id="milkdrop-now" aria-live="polite"></output>
+    <button type="button" id="milkdrop-next" aria-label="Следующий пресет" title="Следующий пресет">›</button></div>`;
   editor.append(row);
-  const select = row.querySelector('select');
-  const valid = value => value === 'off' || presets.includes(value);
-  let choice;
-  try { choice = localStorage.getItem(preference); } catch {}
-  const selected = () => valid(choice) ? choice : 'off';
+  const select = row.querySelector('select'), status = row.querySelector('output');
+  const prev = row.querySelector('#milkdrop-prev'), next = row.querySelector('#milkdrop-next');
+  const cycleSeconds = 24;
+  let choice = null;
+  try { choice = localStorage.getItem(key); } catch {}
+  let bank = [], lite = false, history = [], position = -1;
+  let target = null, loaded = null, loading = null, engine = null;
+  let frame = 0, last = null, age = 0, departed = false, buffering = false;
+  let errorNote = '';
+  const failed = new Set();
 
-  let renderer = null, frame = 0, last = null, elapsed = 0;
-  let departed = false, lost = false, unavailable = false, buffering = false;
-  const bands = {bass: 0, mid: 0, treb: 0};
-  const averages = {bass: .45, mid: .32, treb: .20};
-  const scales = [.24, .32, .40, .49, .58, .67, .76, .84, .92, 1];
-  const pixels = [.16, .28, .46, .74, 1.15, 1.75, 2.65, 4, 6.5, 12];
-
-  function resize() {
-    const level = Math.min(10, Math.max(1, window.inteonGraphicsQuality?.level ?? 4)) - 1;
-    const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
-    const scale = Math.min(Math.min(window.devicePixelRatio || 1, 3) * scales[level],
-      Math.sqrt(pixels[level] * 1e6 / (width * height)));
-    const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
+  function mode() {
+    if (choice === 'ribbons' || choice === 'off') return 'off';
+    if (choice === 'auto' || bank.some(item => item.id === choice)) return choice;
+    return motion.matches ? 'off' : 'auto';
   }
 
-  function show(active) {
-    if (active === !canvas.hidden) return;
-    canvas.hidden = !active;
-    if (active) root.dataset.milkdropRendering = 'true';
+  function store(value) {
+    choice = value;
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  function controls() {
+    const value = mode();
+    select.value = value;
+    prev.disabled = next.disabled = value === 'off' || bank.length < 2;
+    const name = target ? [target.label, target.author].filter(Boolean).join(' · ') : '';
+    let text = errorNote || (value === 'off' ? '' : name);
+    if (lite && text && !errorNote) text += ' · Лёгкий режим';
+    if (status.textContent !== text) status.textContent = text;
+    status.title = text;
+    row.querySelector('.milkdrop-transport').hidden = value === 'off';
+  }
+
+  function visibility(on) {
+    canvas.hidden = !on;
+    if (on === (root.dataset.milkdropRendering === 'true')) return;
+    if (on) root.dataset.milkdropRendering = 'true';
     else delete root.dataset.milkdropRendering;
     window.dispatchEvent(new Event('inteon-milkdrop-activity'));
   }
 
-  function shouldDraw() {
-    return !departed && !document.hidden && !lost && !unavailable && !buffering &&
-      selected() !== 'off' && !transport.paused && !transport.ended;
+  function stopFrames() {
+    cancelAnimationFrame(frame); frame = 0; last = null; visibility(false);
   }
 
-  function fail() {
-    unavailable = true;
-    select.add(new Option('WebGL недоступен', 'unavailable'));
-    select.value = 'unavailable';
-    select.disabled = true;
-    renderer?.dispose(); renderer = null;
-    show(false);
+  function retireEngine() {
+    stopFrames();
+    if (engine) {
+      // A canvas cannot switch between WebGL 2 and Canvas 2D contexts.
+      const retired = canvas;
+      canvas = retired.cloneNode(false);
+      canvas.width = canvas.height = 1; delete canvas.dataset.preset;
+      retired.replaceWith(canvas);
+      engine.dispose(); engine = null;
+    }
+    loaded = loading = null;
   }
 
-  function normalizeBand(key, value, weight) {
-    averages[key] += (value - averages[key]) * weight;
-    const ratio = value / Math.max(.18, averages[key]);
-    return Math.min(2, ratio * ratio);
+  function resize() {
+    if (!engine) return;
+    const level = Math.min(10, Math.max(1, window.inteonGraphicsQuality?.level ?? 4)) - 1;
+    const scales = [.24,.32,.40,.49,.58,.67,.76,.84,.92,1];
+    const pixels = [.16,.28,.46,.74,1.15,1.75,2.65,4,6.5,12];
+    const width = Math.max(1, innerWidth), height = Math.max(1, innerHeight);
+    const scale = Math.min(Math.min(devicePixelRatio || 1,3)*scales[level],
+      Math.sqrt(pixels[level]*1e6/(width*height)));
+    engine.resize(Math.max(1,Math.round(width*scale)), Math.max(1,Math.round(height*scale)));
+  }
+
+  function setTarget(entry) {
+    target = entry; age = 0; errorNote = '';
+    controls();
+  }
+
+  function extendHistory() {
+    const round = bank.filter(entry => !failed.has(entry.id));
+    if (!round.length) return;
+    for (let i = round.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [round[i],round[j]] = [round[j],round[i]];
+    }
+    const opening = history.length ? -1 : round.findIndex(entry => entry.opening);
+    if (opening > 0) {
+      [round[0],round[opening]] = [round[opening],round[0]];
+    } else if (round.length > 1 && round[0] === history.at(-1)) {
+      [round[0],round[1]] = [round[1],round[0]];
+    }
+    history.push(...round);
+    if (position >= 2*bank.length) {
+      history.splice(0,bank.length); position -= bank.length;
+    }
+  }
+
+  function step(direction) {
+    if (!bank.length || mode() === 'off') return;
+    if (mode() === 'auto') {
+      if (direction < 0 && position <= 0) {
+        const previous = bank.filter(entry => entry !== target && !failed.has(entry.id));
+        if (!previous.length) return;
+        history.unshift(previous[Math.floor(Math.random()*previous.length)]); position = 1;
+      }
+      if (position+direction >= history.length) extendHistory();
+      position += direction;
+      setTarget(history[position]);
+    } else {
+      const available = bank.filter(entry => !failed.has(entry.id));
+      if (!available.length) return;
+      const i = available.indexOf(target);
+      const entry = available[(i + available.length + direction) % available.length];
+      store(entry.id); setTarget(entry);
+    }
+    sync();
+  }
+
+  function applyMode() {
+    history = []; position = -1;
+    if (mode() === 'auto' && bank.length) { extendHistory(); position = 0; }
+    setTarget(mode() === 'auto' ? history[position] : bank.find(entry => entry.id === mode()));
+    sync();
+  }
+
+  function installBank(entries) {
+    bank = entries; failed.clear();
+    while (select.options.length > 2) select.remove(2);
+    for (const entry of bank) select.add(new Option(entry.label,entry.id));
+    applyMode();
+  }
+
+  function fail(error, entry) {
+    console.warn('MilkDrop:', error?.message || error);
+    if (!lite && error?.kind === 'preset' && entry && !failed.has(entry.id)) {
+      loaded = loading = null;
+      stopFrames();
+      failed.add(entry.id);
+      if (failed.size < bank.length) {
+        if (mode() === 'auto') {
+          const previouslyShown = history.slice(0, position).filter(item => !failed.has(item.id)).length;
+          history = history.filter(item => !failed.has(item.id));
+          position = previouslyShown - 1; step(1);
+        } else {
+          errorNote = 'Пресет не загрузился. Выберите другой.'; controls();
+        }
+        return;
+      }
+    }
+    retireEngine();
+    if (!lite) {
+      lite = true;
+      installBank(window.InteonMilkDropLite.catalog);
+    } else {
+      target = null; errorNote = 'Визуализация недоступна на этом устройстве.'; controls();
+    }
+  }
+
+  function playing() {
+    return target && !failed.has(target.id) && !departed && !document.hidden &&
+      !buffering && mode() !== 'off' && !transport.paused && !transport.ended;
   }
 
   function draw(now) {
     frame = 0;
-    if (!shouldDraw()) { last = null; show(false); return; }
-    const dt = last === null ? 0 : Math.min(.08, (now - last) / 1000);
-    last = now; elapsed += dt;
-    const audio = window.inteonAudioBands.read(), weight = 1 - Math.exp(-dt / 2.8);
-    bands.bass = normalizeBand('bass', audio.bass, weight);
-    bands.mid = normalizeBand('mid', audio.mid, weight);
-    bands.treb = normalizeBand('treb', audio.high, weight);
-    if (!renderer.render(presets.indexOf(selected()), elapsed, dt, bands)) {
-      // The loss event is dispatched after the draw which noticed it.
-      if (!renderer || !canvas.getContext('webgl')?.isContextLost()) fail();
-      return;
-    }
-    show(true);
-    frame = requestAnimationFrame(draw);
-  }
-
-  function sync() {
-    if (!unavailable) select.value = selected();
-    if (!shouldDraw()) {
-      cancelAnimationFrame(frame); frame = 0; last = null; show(false);
-      if (selected() === 'off') { renderer?.dispose(); renderer = null; }
-      return;
-    }
-    if (!renderer) {
-      resize();
-      renderer = window.InteonMilkDropRenderer.create(canvas);
-      if (!renderer) { fail(); return; }
+    if (!playing()) { stopFrames(); return; }
+    const dt = last === null ? 0 : Math.max(0, (now-last)/1000);
+    last = now;
+    if (loaded) {
+      try {
+        if (engine.render(dt)) {
+          canvas.dataset.preset = loaded.id; visibility(true);
+          if (mode() === 'auto' && loaded === target) {
+            age += dt;
+            if (age >= cycleSeconds) { step(1); return; }
+          }
+        }
+      } catch (error) { fail(error,loaded); return; }
     }
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
+  function sync() {
+    if (!playing()) {
+      if (mode() === 'off') retireEngine(); else stopFrames();
+      return;
+    }
+    if (!engine) {
+      try {
+        engine = (lite ? window.InteonMilkDropLite : window.InteonMilkDropEngine).create(canvas);
+        resize();
+      } catch (error) { fail(error); return; }
+    }
+    if (loading !== target && (loading || loaded !== target)) {
+      const owner = engine, wanted = target;
+      loading = wanted;
+      owner.setPreset(wanted, loaded ? 2 : 0).then(applied => {
+        if (owner !== engine || loading !== wanted) return;
+        loading = null;
+        if (!applied) return;
+        loaded = wanted; age = 0;
+        sync();
+      }).catch(error => {
+        if (owner !== engine || loading !== wanted) return;
+        loading = null; fail(error,wanted);
+      });
+    }
+    if (!frame && loaded) frame = requestAnimationFrame(draw);
+  }
+
   select.addEventListener('change', () => {
-    if (!valid(select.value)) return;
-    choice = select.value;
-    try { localStorage.setItem(preference, choice); } catch {}
-    sync();
+    store(select.value);
+    failed.delete(choice);
+    applyMode();
   });
-  window.addEventListener('storage', event => {
-    if (event.key === preference || event.key === null) { choice = event.newValue; sync(); }
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  window.addEventListener('storage', e => {
+    if (e.key === key || e.key === null) { choice = e.newValue; applyMode(); }
   });
+  motion.addEventListener('change', () => { if (!choice) applyMode(); });
   transport.addEventListener('playing', () => { buffering = false; sync(); });
   transport.addEventListener('waiting', () => { buffering = true; sync(); });
-  for (const event of ['pause', 'ended', 'emptied']) transport.addEventListener(event, sync);
-  document.addEventListener('visibilitychange', sync);
+  for (const event of ['pause','ended','emptied']) transport.addEventListener(event,sync);
+  document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide', () => { departed = true; sync(); });
   window.addEventListener('pageshow', () => { departed = false; sync(); });
-  const resizeIfActive = () => { if (renderer) resize(); };
-  window.addEventListener('resize', resizeIfActive);
-  window.addEventListener('inteon-quality-change', resizeIfActive);
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); lost = true; renderer = null; sync();
-  });
-  canvas.addEventListener('webglcontextrestored', () => { lost = false; sync(); });
-  sync();
+  window.addEventListener('resize',resize);
+  window.addEventListener('inteon-quality-change',resize);
+  controls();
+  const catalogRequest = new AbortController();
+  const deadline = setTimeout(() => catalogRequest.abort(), 15000);
+  fetch('/assets/milkdrop/catalog.v1.json', {signal: catalogRequest.signal})
+    .then(response => { if (!response.ok) throw new Error('Каталог MilkDrop недоступен'); return response.json(); })
+    .then(entries => { if (!entries.length) throw new Error('Каталог MilkDrop пуст'); installBank(entries); })
+    .catch(error => fail(error))
+    .finally(() => clearTimeout(deadline));
 })();

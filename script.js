@@ -697,7 +697,7 @@ const getAudioNode = (audio, context = sharedAudioContext) => {
     else analyser.connect(master);
     // Redirect the playing media element only once the entire output path is ready.
     context.createMediaElementSource(audio).connect(analyser);
-    const node = { context, analyser, data: new Uint8Array(analyser.frequencyBinCount) };
+    const node = { context, analyser, master, data: new Uint8Array(analyser.frequencyBinCount) };
     audioNodes.set(audio, node);
     return node;
   } catch {
@@ -769,7 +769,9 @@ window.inteonAudioBands = (() => {
     }
     return weight ? sum / weight : 0;
   };
-  return Object.freeze({read() {
+  return Object.freeze({source() {
+    return window.DJEngine?.visuals.analysis?.analyser || activeAudioNode?.master || null;
+  }, read() {
     audioEnergy();
     const music = window.DJEngine?.visuals || player;
     const node = music?.analysis || activeAudioNode || (immersiveState.analyser ? {analyser: immersiveState.analyser, data: immersiveState.data} : null);

@@ -1,0 +1,34 @@
+Butterchurn 2.6.7 — Jordan Berg. MIT. See LICENSE-butterchurn.txt.
+https://github.com/jberg/butterchurn
+
+Presets from butterchurn-presets 2.4.7. See LICENSE-presets.txt.
+https://github.com/jberg/butterchurn-presets
+
+Preset credits (original titles):
+
+star-ornament — Zylot - Star Ornament
+ghost-city — martin - ghost city
+cubetrace — Eo.S. + Phat - cubetrace - v2
+reaction-diffusion — Geiss - Reaction Diffusion 2
+alien-pond — Flexi - alien fish pond
+tile-reflections — martin - reflections on black tiles
+mandala — Phat+fiShbRaiN+Eo.S_Mandala_Chasers_remix
+sea — martin - stormy sea (2010 update)
+glass — Eo.S. + Zylot - skylight (Stained Glass Majesty mix)
+cauldron — Geiss - Cauldron - painterly 2 (saturation remix)
+spiral — Krash + Illusion - Spiral Movement
+cocoon — martin - bombyx mori
+fruit-machine — martin - fruit machine
+balloon — TonyMilkdrop - Leonardo Da Vinci's Balloon [Flexi - merry-go-round + techstyle]
+wiring — Martin - acid wiring
+songflower — Aderrasi - Songflower (Moss Posy)
+synthesis — Flexi, fishbrain, Geiss + Martin - tokamak witchery
+mandelbox — martin - mandelbox explorer - high speed demo version
+nebula — TonyMilkdrop - Magellan's Nebula [Flexi - you enter first + multiverse]
+lanterns — Eo.S. - glowsticks v2 05 and proton lights (+Krash′s beat code) _Phat_remix02b
+arrows — Martin - liquid arrows
+turbulence — Martin - QBikal - Surface Turbulence IIb
+bridge — martin - The Bridge of Khazad-Dum
+fractal — Rovastar + Loadus + Geiss - FractalDrop (Triple Mix)
+chromatic — flexi + fishbrain - neon mindblob grafitti
+prism — martin + flexi - diamond cutter [prismaticvortex.com] - camille - i wish i wish i wish i was constrained

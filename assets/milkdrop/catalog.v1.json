@@ -1,0 +1,164 @@
+[
+  {
+    "id": "star-ornament",
+    "label": "Звёздный орнамент",
+    "author": "Zylot",
+    "url": "/assets/milkdrop/presets/star-ornament.json"
+  },
+  {
+    "id": "ghost-city",
+    "label": "Город-призрак",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/ghost-city.json",
+    "opening": true
+  },
+  {
+    "id": "cubetrace",
+    "label": "Кубические траектории",
+    "author": "Eo.S. + Phat",
+    "url": "/assets/milkdrop/presets/cubetrace.json",
+    "opening": true
+  },
+  {
+    "id": "reaction-diffusion",
+    "label": "Реакция и диффузия",
+    "author": "Geiss",
+    "url": "/assets/milkdrop/presets/reaction-diffusion.json"
+  },
+  {
+    "id": "alien-pond",
+    "label": "Инопланетный пруд",
+    "author": "Flexi",
+    "url": "/assets/milkdrop/presets/alien-pond.json"
+  },
+  {
+    "id": "tile-reflections",
+    "label": "Чёрная плитка",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/tile-reflections.json"
+  },
+  {
+    "id": "mandala",
+    "label": "Мандала",
+    "author": "Phat + fiShbRaiN + Eo.S.",
+    "url": "/assets/milkdrop/presets/mandala.json",
+    "opening": true
+  },
+  {
+    "id": "sea",
+    "label": "Штормовое море",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/sea.json"
+  },
+  {
+    "id": "glass",
+    "label": "Витраж",
+    "author": "Eo.S. + Zylot",
+    "url": "/assets/milkdrop/presets/glass.json",
+    "opening": true
+  },
+  {
+    "id": "cauldron",
+    "label": "Краски в котле",
+    "author": "Geiss",
+    "url": "/assets/milkdrop/presets/cauldron.json"
+  },
+  {
+    "id": "spiral",
+    "label": "Спиральное движение",
+    "author": "Krash + Illusion",
+    "url": "/assets/milkdrop/presets/spiral.json"
+  },
+  {
+    "id": "cocoon",
+    "label": "Шелкопряд",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/cocoon.json"
+  },
+  {
+    "id": "fruit-machine",
+    "label": "Игровой автомат",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/fruit-machine.json"
+  },
+  {
+    "id": "balloon",
+    "label": "Воздушный шар Леонардо",
+    "author": "TonyMilkdrop + Flexi",
+    "url": "/assets/milkdrop/presets/balloon.json"
+  },
+  {
+    "id": "wiring",
+    "label": "Кислотная проводка",
+    "author": "Martin",
+    "url": "/assets/milkdrop/presets/wiring.json",
+    "opening": true
+  },
+  {
+    "id": "songflower",
+    "label": "Цветок из мха",
+    "author": "Aderrasi",
+    "url": "/assets/milkdrop/presets/songflower.json"
+  },
+  {
+    "id": "synthesis",
+    "label": "Токамак",
+    "author": "Flexi, fishbrain, Geiss + Martin",
+    "url": "/assets/milkdrop/presets/synthesis.json"
+  },
+  {
+    "id": "mandelbox",
+    "label": "Куб Мандельброта",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/mandelbox.json"
+  },
+  {
+    "id": "nebula",
+    "label": "Туманность Магеллана",
+    "author": "TonyMilkdrop + Flexi",
+    "url": "/assets/milkdrop/presets/nebula.json"
+  },
+  {
+    "id": "lanterns",
+    "label": "Протонные огни",
+    "author": "Eo.S. + Krash + Phat",
+    "url": "/assets/milkdrop/presets/lanterns.json"
+  },
+  {
+    "id": "arrows",
+    "label": "Жидкие стрелы",
+    "author": "Martin",
+    "url": "/assets/milkdrop/presets/arrows.json",
+    "opening": true
+  },
+  {
+    "id": "turbulence",
+    "label": "Турбулентность",
+    "author": "Martin + QBikal",
+    "url": "/assets/milkdrop/presets/turbulence.json"
+  },
+  {
+    "id": "bridge",
+    "label": "Мост Казад-дума",
+    "author": "martin",
+    "url": "/assets/milkdrop/presets/bridge.json"
+  },
+  {
+    "id": "fractal",
+    "label": "Фрактальная капля",
+    "author": "Rovastar + Loadus + Geiss",
+    "url": "/assets/milkdrop/presets/fractal.json"
+  },
+  {
+    "id": "chromatic",
+    "label": "Неоновые граффити",
+    "author": "flexi + fishbrain",
+    "url": "/assets/milkdrop/presets/chromatic.json"
+  },
+  {
+    "id": "prism",
+    "label": "Огранка",
+    "author": "martin + flexi",
+    "url": "/assets/milkdrop/presets/prism.json"
+  }
+]

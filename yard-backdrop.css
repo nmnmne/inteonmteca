@@ -5,7 +5,16 @@ body.spatial-room[data-yard-backdrop] { isolation: isolate; }
   opacity: .84; mix-blend-mode: screen;
 }
 #milkdrop-overlay[hidden] { display: none; }
-.sound-editor .milkdrop-setting { border-top: 1px solid #536156; padding-top: 8px; }
+.sound-editor .milkdrop-setting { display: grid; gap: 6px; border-top: 1px solid #536156; padding-top: 9px; }
+.milkdrop-transport { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.milkdrop-transport[hidden] { display: none; }
+.milkdrop-transport button {
+  min-width: 40px; min-height: 36px; border: 1px solid #536156; border-radius: 5px;
+  background: #29312c; color: #ebf0e9; font: 22px/1 system-ui, sans-serif; cursor: pointer;
+}
+.milkdrop-transport button:is(:hover, :focus-visible) { border-color: #c2e98e; }
+.milkdrop-transport output { font: 13px/1.35 var(--sans, sans-serif); color: #d7e5d6; text-align: center; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .milkdrop-transport button { min-width: 44px; min-height: 44px; } }
 [data-yard-layer] {
   --yard-blur: clamp(3px, .4vw, 8px);
   position: fixed;
@@ -46,6 +55,10 @@ body.spatial-room[data-yard-backdrop] { isolation: isolate; }
   opacity: 1;
 }
 .room-console-home [data-yard-layer]::after { content: none; }
+/* Darken the scenery under the projected light so detail survives the daytime sky. */
+html[data-milkdrop-rendering="true"] [data-yard-layer]::after {
+  content: ""; background: linear-gradient(180deg, #090b186e, #04081145 60%, #090b186b);
+}
 @media (prefers-reduced-motion: reduce) {
   [data-yard-layer] canvas { transition: none; }
 }

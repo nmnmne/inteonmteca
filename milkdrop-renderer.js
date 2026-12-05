@@ -1,214 +1,120 @@
-// The presets have an empty MilkDrop warp pass. Their composite shaders
-// can draw directly to the canvas without a feedback framebuffer.
+// Lightweight audio-reactive scenes for devices without the WebGL 2 renderer.
 (() => {
-  const precision = `
-    #ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-    #else
-    precision mediump float;
-    #endif
-  `;
-  const vertexSource = precision + `
-    attribute vec2 position;
-    varying vec2 uv;
-    void main() {
-      uv = vec2(0.5 + 0.5 * position.x, 0.5 - 0.5 * position.y);
-      gl_Position = vec4(position, 0.0, 1.0);
-    }`;
+  'use strict';
+  const catalog = [
+    {id: 'lite-scope', label: 'Фосфорный осциллограф'},
+    {id: 'lite-relief', label: 'Рельеф изолиний'},
+    {id: 'lite-orbits', label: 'Орбитальная механика'},
+    {id: 'lite-vinyl', label: 'Канавки винила'},
+  ];
+  const tau = Math.PI * 2;
 
-  const fragmentHeader = precision + `
-    varying vec2 uv;
-    uniform vec3 bands;
-    uniform float phase, aspect;
-    uniform vec4 camera;
-    uniform sampler2D noiseLq;
-    float saturate(float value) { return clamp(value, 0.0, 1.0); }
-  `;
-  const afterhoursTunnel = `
-    void main() {
-      vec2 p = (uv - 0.5) * 2.0;
-      p.x *= aspect;
-      p -= camera.xy;
-      p = vec2(camera.z*p.x-camera.w*p.y, camera.w*p.x+camera.z*p.y);
-      vec3 axes = abs(vec3(p.y, 0.8660254*p.x+0.5*p.y, 0.8660254*p.x-0.5*p.y));
-      float radius = max(max(axes.x,axes.y),axes.z);
-      float minorAxis = min(min(axes.x,axes.y),axes.z);
-      float medianAxis = axes.x+axes.y+axes.z-radius-minorAxis;
-      float radiusSafe = max(radius,0.008);
-      float depth = -2.65*log2(radiusSafe);
-      float along = fract(depth+phase+0.5)-0.5;
-      float d = abs(along);
-      float hair = 1.0-smoothstep(0.008,0.027,d);
-      float halo = exp2(-18.0*d);
-      float twin = exp2(-95.0*abs(abs(along-0.07)-0.008));
-      float corner = (radius-medianAxis)/radiusSafe;
-      float rail = exp2(-85.0*corner);
-      float face = saturate(0.5+0.48*p.x/radiusSafe);
-      float fog = smoothstep(0.009,0.23,radius);
-      float floorLight = saturate(0.24+0.65*p.y/radiusSafe);
-      float colorMix = saturate(0.12+0.64*face+0.18*floorLight+0.10*(bands.y-0.7));
-      vec3 alloy = mix(vec3(1.0,0.063,0.27),vec3(1.0,0.40,0.072),colorMix);
-      float panel = 0.5+0.5*cos(6.28318*(along+0.22));
-      vec3 wall = vec3(0.024,0.011,0.037)+vec3(0.052,0.015,0.046)*panel*(0.3+0.7*face);
-      vec3 gates = alloy*(0.50*hair+0.31*halo+0.12*twin)*(0.88+0.13*bands.x);
-      gates += vec3(0.96,0.64,0.45)*hair*(0.075+0.17*rail+0.10*bands.z);
-      vec3 seams = vec3(0.15,0.10,0.29)*rail*(0.40+0.60*panel);
-      vec3 distanceGlow = vec3(0.42,0.115,0.085)*exp2(-7.5*radius);
-      gl_FragColor = vec4(wall+distanceGlow+(gates+seams)*fog,1.0);
-    }`;
-
-  const liquidChrome = `
-    void main() {
-      vec2 p = (uv - 0.5)*2.0;
-      p.x *= aspect;
-      float b = saturate(bands.x*0.69);
-      float m = saturate(bands.y*0.58);
-      float h = saturate(bands.z*0.65);
-      float a = dot(p,vec2(0.94,1.66))+phase;
-      float d = dot(p,vec2(-1.12,1.04))-0.67*phase;
-      float bend = 1.15+0.68*b;
-      float u = 2.75*p.x-1.22*p.y+bend*sin(a)+0.60*sin(d)-0.64*phase;
-      vec2 du = vec2(2.75,-1.22)+bend*cos(a)*vec2(0.94,1.66)+0.60*cos(d)*vec2(-1.12,1.04);
-      float v = dot(p,vec2(-0.67,2.34))+1.32*sin(a*0.71-d*0.48)+phase*0.47;
-      vec2 dv = vec2(-0.67,2.34)+1.32*cos(a*0.71-d*0.48)*vec2(1.205,0.679);
-      vec2 slope = 0.52*cos(u)*du+(0.25+0.09*m)*cos(v)*dv;
-      vec3 n = normalize(vec3(-slope,1.0));
-      vec3 r = reflect(vec3(0.0,0.0,-1.0),n);
-      float band = abs(r.y-0.22*r.x+0.10);
-      float broad = saturate(1.0-2.3*band);
-      float lip = saturate(1.0-17.0*abs(band-0.16));
-      float shoulder = saturate(0.60*r.x+0.66*r.z+0.14);
-      float copper = saturate(1.0-6.8*abs(r.x+0.33*r.z+0.41))*saturate(-1.8*r.y-0.18);
-      float grain = texture2D(noiseLq,vec2(u*0.21,v*3.9)).r;
-      float cavity = 0.74+0.26*sin(u);
-      vec3 col = vec3(0.021,0.027,0.033)+vec3(0.22,0.26,0.29)*shoulder*shoulder;
-      col += vec3(0.69,0.72,0.73)*broad*broad+vec3(0.31,0.32,0.31)*lip*lip;
-      col += vec3(0.61,0.25,0.12)*copper*copper*(0.62+0.38*h);
-      gl_FragColor = vec4(col*cavity*(0.945+0.09*grain),1.0);
-    }`;
-
-  function compile(gl, type, source) {
-    const shader = gl.createShader(type);
-    if (!shader) throw new Error('MilkDrop shader allocation failed');
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      const message = gl.getShaderInfoLog(shader);
-      gl.deleteShader(shader);
-      throw new Error(message || 'MilkDrop shader compilation failed');
-    }
-    return shader;
-  }
-
-  function buildProgram(gl, vertex, fragmentSource) {
-    const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentHeader + fragmentSource);
-    const program = gl.createProgram();
-    try {
-      if (!program) throw new Error('MilkDrop program allocation failed');
-      gl.attachShader(program, vertex);
-      gl.attachShader(program, fragment);
-      gl.bindAttribLocation(program, 0, 'position');
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(program) || 'MilkDrop program link failed');
+  function scope(ctx, time, bass, mid, high) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let trace = 5; trace >= 0; trace--) {
+      const t = time - trace * .072;
+      ctx.strokeStyle = trace ? 'rgba(27, 204, 139, .12)' : '#9dffd1';
+      ctx.lineWidth = trace ? .003 : .0021;
+      ctx.beginPath();
+      for (let i = 0; i <= 560; i++) {
+        const a = i / 560 * tau;
+        const x = .46 * Math.sin(2*a + t*.35) + .12 * mid * Math.sin(7*a + t);
+        const y = (.27 + .06*bass) * Math.sin(3*a - t*.19) + (.025 + .03*high) * Math.cos(11*a);
+        if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
       }
-      const uniform = name => gl.getUniformLocation(program, name);
-      return { program, phase: uniform('phase'), bands: uniform('bands'), aspect: uniform('aspect'), camera: uniform('camera') };
-    } catch (error) {
-      if (program) gl.deleteProgram(program);
-      throw error;
-    } finally {
-      gl.deleteShader(fragment);
+      ctx.stroke();
     }
   }
 
+  function relief(ctx, time, bass, mid) {
+    for (let row = 33; row >= 0; row--) {
+      const depth = 1 / (1 + row * .105);
+      ctx.beginPath();
+      for (let i = 0; i <= 125; i++) {
+        const x = (i - 62.5) * .034;
+        const z = row * .20 + time * .41;
+        const ridge = Math.sin(z + 1.8*x) + .41 * Math.cos(5.5*x - .67*z) + .17*Math.sin(10*x + z);
+        const y = -.24 + .74*depth - depth*(.12 + bass*.085)*ridge;
+        if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = 'hsl(' + (228 - depth*59 + mid*15) + ' 89% ' + (32 + depth*46) + '%)';
+      ctx.lineWidth = .0008 + depth*.002;
+      ctx.stroke();
+    }
+  }
+
+  function orbits(ctx, time, bass, mid, high) {
+    ctx.rotate(.19 + .14 * Math.sin(time*.12));
+    for (let i = 0; i < 13; i++) {
+      const r = .085 + i*.027;
+      const tilt = time*.09 + i*.345;
+      const flat = .15 + .44*(.5+.5*Math.sin(i*.65 + time*.18));
+      const phase = time*(.19 + .62/(1+i*.36)) + i*2.39;
+      ctx.save();
+      ctx.rotate(tilt);
+      ctx.strokeStyle = 'hsla(' + (23 + 1.8*i + high*6) + ',78%,66%,.55)';
+      ctx.lineWidth = .0015;
+      ctx.beginPath(); ctx.ellipse(0,0,r,r*flat,0,0,tau); ctx.stroke();
+      const x = r*Math.cos(phase), y = r*flat*Math.sin(phase);
+      ctx.fillStyle = i % 4 === 0 ? '#b9dbfb' : '#ffe3a2';
+      ctx.beginPath(); ctx.arc(x,y,.0028+.003*mid+.002*(i%3),0,tau); ctx.fill();
+      ctx.restore();
+    }
+    const glow = ctx.createRadialGradient(0,0,0,0,0,.052+bass*.018);
+    glow.addColorStop(0,'#fff6ce'); glow.addColorStop(.24,'#eba95f'); glow.addColorStop(1,'#ed933900');
+    ctx.fillStyle = glow; ctx.fillRect(-.08,-.08,.16,.16);
+  }
+
+  function vinyl(ctx, time, bass, mid, high) {
+    ctx.rotate(-.27);
+    ctx.scale(1.38,.83);
+    for (let i = 0; i < 64; i++) {
+      const r = .055 + i*.006;
+      ctx.beginPath();
+      for (let j = 0; j <= 112; j++) {
+        const a = j / 112 * tau;
+        const cut = Math.pow(.5+.5*Math.cos(a*2 - time*.25), 6);
+        const d = r + cut*(.003 + mid*.011)*Math.sin(7*a-i*.24-time*.7)
+                    + bass*.003*Math.cos(3*a+time*.31);
+        const x=d*Math.cos(a), y=d*Math.sin(a);
+        if (!j) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      const glint = .5+.5*Math.cos(i*.19 - time*.32);
+      ctx.strokeStyle = 'hsl(' + (276 + i*.87 + high*9) + ' ' + (40 + 39*glint) + '% ' + (22 + 52*glint) + '%)';
+      ctx.lineWidth = .0018;
+      ctx.stroke();
+    }
+  }
+
+  const scenes = [scope, relief, orbits, vinyl];
   function create(canvas) {
-    let gl;
-    try {
-      gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
-    } catch { return null; }
-    if (!gl) return null;
-
-    const presets = [];
-    let vertex, buffer, noise, disposed = false;
-    function dispose() {
-      if (disposed) return;
-      disposed = true;
-      gl.useProgram(null);
-      presets.forEach(({ program }) => gl.deleteProgram(program));
-      if (buffer) gl.deleteBuffer(buffer);
-      if (noise) gl.deleteTexture(noise);
-    }
-    try {
-      vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
-      for (const fragment of [afterhoursTunnel, liquidChrome]) {
-        presets.push(buildProgram(gl, vertex, fragment));
-      }
-      buffer = gl.createBuffer();
-      noise = gl.createTexture();
-      if (!buffer || !noise) throw new Error('MilkDrop GPU allocation failed');
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-      // MilkDrop's repeatable, linearly filtered sampler_noise_lq uses 256² texels.
-      const texels = new Uint8Array(256 * 256);
-      let seed = 817;
-      for (let i = 0; i < texels.length; i++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        texels[i] = seed >>> 24;
-      }
-      gl.bindTexture(gl.TEXTURE_2D, noise);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 256, 256, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, texels);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    } catch (error) {
-      if (!gl.isContextLost()) console.warn('MilkDrop:', error.message);
-      dispose();
-      return null;
-    } finally {
-      if (vertex) gl.deleteShader(vertex);
-    }
-
-    let current = -1, travel = 0, low = 0, mid = 0, high = 0;
-    let viewportWidth = 0, viewportHeight = 0;
-    function render(index, elapsed, delta, bands) {
-      const preset = presets[index];
-      if (disposed || !preset || gl.isContextLost()) return false;
-      if (current !== index) {
-        gl.useProgram(preset.program);
-        current = index;
-        travel = low = mid = high = 0;
-      }
-      const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
-      if (!width || !height) return false;
-      if (width !== viewportWidth || height !== viewportHeight) {
-        gl.viewport(0, 0, width, height);
-        viewportWidth = width;
-        viewportHeight = height;
-      }
-      gl.uniform1f(preset.aspect, width / height);
-      if (index === 1) {
-        gl.uniform3f(preset.bands, bands.bass, bands.mid, bands.treb);
-        gl.uniform1f(preset.phase, elapsed * 0.21);
-      } else {
-        const dt = Math.max(0, Math.min(0.07, delta));
-        const blend = 1 - Math.exp(-8 * dt);
-        low += (Math.max(0, Math.min(1.7, bands.bass)) - low) * blend;
-        mid += (Math.max(0, Math.min(1.7, bands.mid)) - mid) * blend;
-        high += (Math.max(0, Math.min(1.7, bands.treb)) - high) * blend;
-        gl.uniform3f(preset.bands, low, mid, high);
-        travel = (travel + dt * (0.36 + 0.78 * low)) % 12;
-        const sway = Math.sin(elapsed * 0.17), roll = 0.09 * sway;
-        gl.uniform4f(preset.camera, 0.10*sway + 0.04*Math.sin(elapsed*0.31), 0.042*Math.cos(elapsed*0.23), Math.cos(roll), Math.sin(roll));
-        gl.uniform1f(preset.phase, travel);
-      }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      return true;
-    }
-    return { render, dispose };
+    const ctx = canvas.getContext('2d', {alpha:false});
+    if (!ctx) throw new Error('Canvas 2D недоступен');
+    let scene = null, time = 0;
+    return {
+      async setPreset(entry) {
+        scene = scenes[catalog.findIndex(item => item.id === entry.id)];
+        time = 0;
+        return Boolean(scene);
+      },
+      resize(w, h) {
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+      },
+      render(delta) {
+        if (!scene) return false;
+        const bands = window.inteonAudioBands.read(), w = canvas.width, h = canvas.height;
+        time += Math.min(.12, delta) * (1 + bands.bass*.4);
+        ctx.fillStyle = '#070911'; ctx.fillRect(0,0,w,h);
+        ctx.save(); ctx.translate(w/2,h/2);
+        const size = Math.min(w*1.14,h);
+        ctx.scale(size,size);
+        try { scene(ctx,time,bands.bass,bands.mid,bands.high); }
+        finally { ctx.restore(); }
+        return true;
+      },
+      dispose() { scene = null; canvas.width = canvas.height = 1; },
+    };
   }
-
-  window.InteonMilkDropRenderer = { create };
+  window.InteonMilkDropLite = {catalog, create};
 })();
