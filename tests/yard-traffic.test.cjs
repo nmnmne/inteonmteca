@@ -47,3 +47,28 @@ test('two tuned cars circulate independently on the mapped drives and corner wit
   camera.position.set(1e5,100,1e5); traffic.update(.1,camera,1);
   assert.ok(cars.every(car=>!car.visible));
 });
+
+test('distant wheel silhouettes and left and right indicators follow the live drive',async()=>{
+  const {createYardTraffic}=await import('../yard/yard-traffic.js');
+  const THREE=await import('../yard/vendor/three.module.js');
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera();
+  const traffic=createYardTraffic(scene,layout,()=>.46);
+  const car=traffic.group.getObjectByName('vaz-2109');
+  const wheels=car.getObjectByName('vaz-2109-wheels');
+  camera.position.copy(car.position);
+  traffic.update(0,camera,3);
+  const near=wheels.geometry.index.count;
+  camera.position.x+=80;
+  traffic.update(0,camera,3);
+  assert.ok(wheels.geometry.index.count<near/3);
+  const shader={uniforms:{},vertexShader:'#include <color_vertex>'};
+  car.getObjectByName('vaz-2109-running-lights').material.onBeforeCompile(shader);
+  const seen=new Set(), lights=shader.uniforms.indicators.value;
+  for(let i=0;i<1800;i++) {
+    camera.position.copy(car.position);
+    traffic.update(.1,camera,3);
+    assert.ok(!(lights.x && lights.y));
+    seen.add(lights.x?'left':lights.y?'right':'off');
+  }
+  assert.deepEqual(seen,new Set(['left','right','off']));
+});

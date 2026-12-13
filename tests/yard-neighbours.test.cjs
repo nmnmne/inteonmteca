@@ -23,6 +23,21 @@ test('adults, youth, dogs and cats follow clear sidewalk runs throughout the blo
   assert.ok(actors.every(a=>isWalkable(layout,a.x-a.ox,a.z-a.oz,.32)));
 });
 
+test('distant coats and animals keep their joint poses when their full geometry comes into view',async()=>{
+  const {actors,camera,group,update}=await setup();
+  for (const kind of ['adult','dog','cat']) {
+    const actor=actors.find(a=>a.kind===kind);
+    const mesh=group.children[actor.profile], coarse=mesh.geometry;
+    camera.position.set(actor.x,.75,actor.z+2.5);
+    camera.lookAt(actor.x,actor.y*.7,actor.z);
+    update(0,camera,5);
+    assert.ok(mesh.visible && mesh.count>0);
+    assert.ok(coarse.index.count<mesh.geometry.index.count*.30);
+    assert.equal(coarse.attributes.frontLegs,mesh.geometry.attributes.frontLegs);
+    assert.equal(coarse.attributes.motion,mesh.geometry.attributes.motion);
+  }
+});
+
 test('at least half of people in view turn to face the camera without moving or steering the camera', async () => {
   const {actors,camera,update}=await setup();
   for (const person of actors.filter(a=>a.kind==='adult').slice(0,4)) {

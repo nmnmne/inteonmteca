@@ -20,9 +20,12 @@ export function addCourtyardClouds(scene) {
     map, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
   });
   const cloudSeconds = {value: 0};
+  const sunDirection = {value:new THREE.Vector3(.5,.8,.2)}, daylight = {value:1};
   material.onBeforeCompile = shader => {
     shader.uniforms.cloudSeconds = cloudSeconds;
-    shader.vertexShader = 'uniform float cloudSeconds;\n' + shader.vertexShader.replace(
+    shader.uniforms.cloudSun = sunDirection;
+    shader.uniforms.cloudDay = daylight;
+    shader.vertexShader = 'uniform float cloudSeconds; uniform vec3 cloudSun; varying vec2 cloudLight;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', `#include <begin_vertex>
       vec3 bank = instanceMatrix[3].xyz;
       float phase = dot(bank.xz, vec2(.021, .034));
@@ -32,9 +35,19 @@ export function addCourtyardClouds(scene) {
       float drift = 11. * sin(cloudSeconds * .027 + bank.y * .012)
                   + 4. * sin(cloudSeconds * .041 + phase);
       vec2 sideways = instanceMatrix[0].xz;
+      cloudLight = vec2(dot(normalize(sideways),cloudSun.xz), dot(normalize(bank),cloudSun));
       float along = dot(vec2(.91, .41), sideways) / dot(sideways, sideways);
       transformed.x += along * (drift + crown * (2.7 * billow + 1.8));
-      transformed.y += crown * (.019 * billow + .008 * sin(uv.x * 12. - phase - cloudSeconds * .052));`);
+      transformed.y += crown * (.022 * billow + .009 * sin(uv.x * 12. - phase - cloudSeconds * .052));
+      transformed.y += crown*(.08*sin(phase + uv.x*3.4) - .10);`);
+    shader.fragmentShader = 'varying vec2 cloudLight; uniform float cloudDay;\n' + shader.fragmentShader.replace(
+      '#include <map_fragment>', `#include <map_fragment>
+      float crest = smoothstep(.20,.87,vMapUv.y + (vMapUv.x-.5)*cloudLight.x*.40);
+      float fringe = 1.-smoothstep(.15,.83,sampledDiffuseColor.a);
+      float silver = (fringe+.16*crest)*smoothstep(.16,.98,cloudLight.y);
+      vec3 shade = mix(vec3(.57,.69,.83),vec3(1.04,1.015,.98),crest);
+      diffuseColor.rgb *= mix(vec3(1.),shade+vec3(.39,.30,.18)*silver,cloudDay);
+      diffuseColor.a *= mix(.92,1.,crest);`);
   };
   const geometry = new THREE.PlaneGeometry(1, 1, 10, 4);
   const clouds = new THREE.InstancedMesh(geometry, material, banks.length);
@@ -54,9 +67,13 @@ export function addCourtyardClouds(scene) {
   const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   clouds.onBeforeRender = () => {
     cloudSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
-    const daylight = 1 - (scene.userData.virtuality || 0);
-    material.opacity = 0.94 * daylight;
-    if (scene.userData.solarLighting) material.color.copy(scene.userData.solarLighting.cloudColor);
+    material.opacity = .94 * (1 - (scene.userData.virtuality || 0));
+    const light = scene.userData.solarLighting;
+    if (light) {
+      material.color.copy(light.cloudColor);
+      sunDirection.value.copy(light.direction);
+      daylight.value = light.daylight;
+    }
     else material.color.setRGB(0.83, 0.84, 0.87);
     material.color.lerp(scene.background, 0.17);
   };

@@ -64,9 +64,9 @@ export function sliceFourBox(vertices, plane, onFace, hits=new Float32Array(32*3
 }
 
 const chambers=[
-  {x:-.45,z:3.65,w:-2.75,width:2.62,height:3.05,slant:-.88,ink:0x526e74,edge:0x93b9b5},
-  {x:0,z:0,w:0,width:3.02,height:3.55,slant:.74,ink:0x606b80,edge:0xa4b9c8},
-  {x:.34,z:-3.65,w:2.75,width:2.75,height:3.28,slant:-.67,ink:0x716578,edge:0xb9adc6}
+  {x:-.45,z:3.65,w:-2.75,width:2.62,height:3.05,slant:-.88,ink:0x1c5658,edge:0x7cb3a8},
+  {x:0,z:0,w:0,width:3.02,height:3.55,slant:.74,ink:0x294457,edge:0x749eae},
+  {x:.34,z:-3.65,w:2.75,width:2.75,height:3.28,slant:-.67,ink:0x52384b,edge:0xb38aab}
 ];
 function chamberBlocks(chamber) {
   const blocks=[];
@@ -78,8 +78,15 @@ function chamberBlocks(chamber) {
       const u=x+ca*dx-sa*dy, v=y+sa*dx+ca*dy, s=z+((i&4)?hz:-hz), q=(i&8)?1:-1;
       points.set([u+chamber.slant*q, v+.17*q, s+.40*q, .53*u+.34*(v-1.55)+.39*s+1.52*q],4*i);
     }
-    blocks.push({points,chamber,ink:new THREE.Color(trim?0x9b886e:chamber.ink),
-      edge:new THREE.Color(trim?0xd1b591:chamber.edge)});
+    // The W normal varies, but these bounds in the three rotated axes stay
+    // valid throughout the flight. Most distant beams miss the cut entirely.
+    const bounds=[0,2,3].map(axis=>{
+      let low=Infinity,high=-Infinity;
+      for(let i=axis;i<64;i+=4) {low=Math.min(low,points[i]);high=Math.max(high,points[i]);}
+      return [(high+low)*.5,(high-low)*.5];
+    });
+    blocks.push({points,chamber,bounds,ink:new THREE.Color(trim?0xc88945:chamber.ink),
+      edge:new THREE.Color(trim?0xf5c591:chamber.edge)});
   }
   const r=chamber.width, h=chamber.height, depth=1.82;
   beam(0,.04,0,r,.065,depth);
@@ -126,10 +133,32 @@ function layer(capacity,lines,entryDraw) {
   // scene positions. Moving the W plane still changes the underlying section.
   material.onBeforeCompile=shader=>{
     shader.uniforms.entryDraw=entryDraw;
-    shader.vertexShader='varying vec3 sectionWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nsectionWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
-    shader.fragmentShader='varying vec3 sectionWorld; uniform float entryDraw;\n'+shader.fragmentShader.replace(
+    const varyings='varying vec3 sectionWorld;\n'+(lines?'':'varying vec3 toPendant;\n');
+    shader.vertexShader=varyings+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nsectionWorld=(modelMatrix*vec4(transformed,1.)).xyz;'+
+      (lines?'':'\ntoPendant=(modelMatrix*vec4(-.92,2.51,-.52,1.)).xyz-sectionWorld;'));
+    shader.fragmentShader=varyings+'uniform float entryDraw;\n'+shader.fragmentShader.replace(
       '#include <alphatest_fragment>',`#include <alphatest_fragment>
+      ${lines?'':`
+      vec3 eye=normalize(cameraPosition-sectionWorld);
+      vec3 normal=normalize(cross(dFdx(sectionWorld),dFdy(sectionWorld)));
+      normal=faceforward(normal,-eye,normal);
+      vec3 reflected=reflect(-eye,normal);
+      float grazing=1.-abs(dot(normal,eye));
+      float dist2=max(.01,dot(toPendant,toPendant));
+      vec3 lightDir=toPendant*inversesqrt(dist2);
+      float lit=max(0.,dot(lightDir,normal))/(1.+.42*dist2);
+      float highlight=pow(max(0.,dot(lightDir,reflected)),18.)/(1.+.22*dist2);
+      float brass=smoothstep(.075,.25,diffuseColor.r-diffuseColor.b);
+      float glassRim=grazing*grazing;
+      float strip=dot(reflected,normalize(vec3(.44,.67,-.59)));
+      float softbox=1./(1.+130.*(strip-.19)*(strip-.19));
+      float facing=.64+.30*normal.y+.17*normal.x;
+      diffuseColor.rgb*=facing+.8*lit;
+      diffuseColor.rgb+=mix(vec3(.095,.28,.27),vec3(.90,.47,.16),brass)*(.46*softbox+.32*glassRim);
+      diffuseColor.rgb+=vec3(.94,.57,.29)*highlight+vec3(.26,.17,.092)*lit;
+      diffuseColor.a*=mix(.72+.18*glassRim,.99,brass);
+      `}
       if(entryDraw < 1.){
         float metres=distance(sectionWorld,cameraPosition);
         float reach=metres/(metres+6.);
@@ -170,18 +199,26 @@ export function createSectionRooms() {
   const vertices=new Float64Array(64), hits=new Float32Array(96);
   const shades=[.76,.93,.66,1,.82,.94,.74,1.09];
   let lastW=NaN,lastAngle=NaN;
-  function update(w,rotation,visibility,draw=1) {
+  function update(w,rotation,visibility,draw=1,detail=7) {
     group.visible=visibility>.001;
     if (!group.visible) return;
     entryDraw.value=draw;
     faces.mesh.material.opacity=.82*visibility;
     rims.mesh.material.opacity=.78*visibility;
-    if (Math.abs(w-lastW)<.0001 && Math.abs(rotation-lastAngle)<.0001) return;
+    // At handheld resolution a sub-centimetre change in the W cut covers less
+    // than a pixel. Avoid rebuilding and uploading all of its polygons for it.
+    const tolerance=detail<=3 ? .006 : detail<=6 ? .0015 : .00035;
+    if (Math.abs(w-lastW)<tolerance && Math.abs(rotation-lastAngle)<tolerance*.6) return;
     lastW=w;lastAngle=rotation;
     const c=Math.cos(rotation),s=Math.sin(rotation);
     const tilt=.38*Math.sin(rotation), cz=Math.cos(tilt), sz=Math.sin(tilt);
+    const wx=cz*s,wz=sz,wq=cz*c,plane=4*w;
+    const ax=Math.abs(wx),az=Math.abs(wz),aq=Math.abs(wq);
     faces.begin();rims.begin();
-    for (const {points,chamber,ink,edge} of blocks) {
+    for (const {points,chamber,bounds,ink,edge} of blocks) {
+      const [xBound,zBound,qBound]=bounds;
+      const centre=chamber.w+wx*xBound[0]+wz*zBound[0]+wq*qBound[0];
+      if(Math.abs(plane-centre)>ax*xBound[1]+az*zBound[1]+aq*qBound[1]+1e-8) continue;
       for (let i=0;i<64;i+=4) {
         const x=points[i],z=points[i+2],q=points[i+3];
         const rw=s*x+c*q;
@@ -190,7 +227,7 @@ export function createSectionRooms() {
         vertices[i+2]=chamber.z+cz*z-sz*rw;
         vertices[i+3]=chamber.w+sz*z+cz*rw;
       }
-      sliceFourBox(vertices,4*w,(facet,loop,links,at)=>{
+      sliceFourBox(vertices,plane,(facet,loop,links,at)=>{
         for (let i=1;i<loop.length-1;i++) {
           faces.vertex(at,links[loop[0]],ink,shades[facet]);
           faces.vertex(at,links[loop[i]],ink,shades[facet]);

@@ -83,8 +83,16 @@ function paintedParts() {
   return {add,box,panel,geometry};
 }
 
-function wheelGeometry(bmw) {
+function wheelGeometry(bmw,distant=false) {
   const p=paintedParts(), rim=bmw ? 0xb9c2c6 : 0xb19777;
+  if(distant) {
+    p.add(new THREE.CylinderGeometry(.315,.315,.215,10),0x232326,0,0,0,0,0,Math.PI/2);
+    p.add(new THREE.CylinderGeometry(.205,.205,.226,10),0x666a6c,0,0,0,0,0,Math.PI/2);
+    for (const side of [-1,1]) for (let i=0;i<3;i++) {
+      p.box(rim,side*.117,0,0,.013,.32,.034,i*Math.PI/3);
+    }
+    return p.geometry();
+  }
   for(const [color,radius,width] of [[0x232326,.315,.215],[0x555962,.239,.221],[0x22262b,.215,.225],[0x8e9292,.16,.227]]) {
     p.add(new THREE.CylinderGeometry(radius,radius,width,20),color,0,0,0,0,0,Math.PI/2);
   }
@@ -222,6 +230,8 @@ function makeCar(scene,bmw) {
     p.box(0xcfd4d0,s*w*.68,.59,front+.018,w*.49,.14,.026);
     if (!bmw) lamps.box(0xf4dfb1,s*w*.67,.585,front+.054,w*.35,.055,.012);
     lamps.box(0xf64639,s*w*.60,.625,rear-.056,w*.39,.038,.012);
+    lamps.box(0xff9827,s*w*.845,.60,front+.058,.065,.057,.010);
+    lamps.box(0xff9827,s*w*.81,.60,rear-.060,.076,.057,.010);
     if (bmw) {
       for(const f of [.55,.76]) {
         p.add(new THREE.CylinderGeometry(.065,.065,.028,16),dark,s*w*f,.60,front+.037,Math.PI/2);
@@ -274,12 +284,14 @@ function makeCar(scene,bmw) {
   };
   const windows=new THREE.Mesh(gl.geometry(),windscreen);
   windows.name=id+'-glass'; chassis.add(windows);
-  const brakeLight={value:0}, lampMaterial=new THREE.MeshBasicMaterial({vertexColors:true});
+  const brakeLight={value:0}, indicators={value:new THREE.Vector2()}, lampMaterial=new THREE.MeshBasicMaterial({vertexColors:true});
   lampMaterial.onBeforeCompile=shader=>{
     shader.uniforms.brakeLight=brakeLight;
-    shader.vertexShader='uniform float brakeLight;\n'+shader.vertexShader.replace('#include <color_vertex>',`
+    shader.uniforms.indicators=indicators;
+    shader.vertexShader='uniform float brakeLight; uniform vec2 indicators;\n'+shader.vertexShader.replace('#include <color_vertex>',`
       #include <color_vertex>
-      if(color.r>4.*color.g) vColor.rgb*=mix(.45,1.65,brakeLight);`);
+      if(color.r>4.*color.g) vColor.rgb*=mix(.45,1.65,brakeLight);
+      else if(color.g>5.*color.b) vColor.rgb*=mix(.19,2.1,position.x<0.?indicators.x:indicators.y);`);
   };
   const lampsMesh=new THREE.Mesh(lamps.geometry(),lampMaterial);
   lampsMesh.name=id+'-running-lights'; chassis.add(lampsMesh);
@@ -289,13 +301,15 @@ function makeCar(scene,bmw) {
   const driver=new THREE.Mesh(head.geometry(),opaque);
   driver.name=id+'-driver'; driver.position.set(.37,1.09,-.15); chassis.add(driver);
   const wheels=new THREE.InstancedMesh(wheelGeometry(bmw),opaque,4);
+  const nearWheels=wheels.geometry, farWheels=wheelGeometry(bmw,true);
+  wheels.addEventListener('dispose',()=>(wheels.geometry===nearWheels?farWheels:nearWheels).dispose());
   wheels.name=id+'-wheels'; wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // Bounding volume includes wheel travel and steering across their four slots.
   wheels.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.35,0),2.5);
   contactFrame.add(wheels);
   const spray=makeSpray(w-.052,rear+.67); spray.name=id+'-road-spray'; contactFrame.add(spray);
   const shadow=contactShadow(w*1.24,(front-rear)*.60);shadow.name=id+'-contact-shadow'; contactFrame.add(shadow);
-  return {id,group,chassis,contactFrame,brakeLight,wheels,driver,spray,frontAxle:front-.66,rearAxle:rear+.67,track:w-.052};
+  return {id,group,chassis,contactFrame,brakeLight,indicators,wheels,nearWheels,farWheels,driver,spray,frontAxle:front-.66,rearAxle:rear+.67,track:w-.052};
 }
 
 const radiusAt = (a,b,c) => Math.min(2.4,.28*distance(a,b),.28*distance(b,c));
@@ -384,7 +398,7 @@ export function createYardTraffic(scene,layout,random=Math.random) {
     const to=from.links[index % from.links.length];
     Object.assign(car,{from,to,prev:from.links.find(n=>n!==to),progress:Math.min(1.5,distance(from,to)*.3),sample:{},visits:new Map(),
       mileage:0,speed:index?8.3:7.3,velocity:index?8.3:7.3,lane:.72,roll:0,slide:0,steer:0,
-      glance:0,rest:index+2,look:0});
+      glance:0,rest:index+2,look:0,signal:0,signalTime:0,signalHold:0});
     car.next=choose(to,from,car);
     cars.push(car);
     actors.push({id:car.id,kind:'car',position:car.group.position});
@@ -411,8 +425,17 @@ export function createYardTraffic(scene,layout,random=Math.random) {
       const meeting=clamp((24-peerDist)/11,0,1);
       car.lane+=(.72+.42*meeting-car.lane)*(1-Math.exp(-step*3.5));
       const remaining=distance(car.from,car.to)-car.progress;
-      const corner=Math.abs(turnAngle(heading(car.from,car.to),heading(car.to,car.next)));
+      const deflection=turnAngle(heading(car.from,car.to),heading(car.to,car.next)), corner=Math.abs(deflection);
       const approach=clamp(1-remaining/(3+car.velocity*.9),0,1);
+      if (corner>.51 && remaining<3.6+car.velocity*2) {
+        const side=Math.sign(deflection);
+        if(car.signal!==side) car.signalTime=0;
+        car.signal=side; car.signalHold=.72;
+      } else {
+        car.signalHold=Math.max(0,car.signalHold-step);
+        if(!car.signalHold) car.signal=0;
+      }
+      if (car.signal) car.signalTime=(car.signalTime+step)%.74;
       let speed=car.speed*(1-.45*approach*Math.min(corner,1.4)-.26*Math.abs(car.slide));
       if(car.from===other.from && car.to===other.to && other.progress>=car.progress) {
         speed*=clamp((other.progress-car.progress-4.7)/5,0,1);
@@ -441,6 +464,10 @@ export function createYardTraffic(scene,layout,random=Math.random) {
       const distance2=near?(x-near.x)**2+(z-near.z)**2:0;
       car.group.visible=distance2<(level<=3?155:235)**2;
       if(!car.group.visible) continue;
+      const wheelRange=(14+level*2.7)*(car.wheels.geometry===car.nearWheels?1.12:1);
+      car.wheels.geometry=distance2<wheelRange**2?car.nearWheels:car.farWheels;
+      const flash=car.signal && car.signalTime<.37?1:0;
+      car.indicators.value.set(car.signal<0?flash:0,car.signal>0?flash:0);
       const response=1-Math.exp(-step*7), wheelbase=car.frontAxle-car.rearAxle;
       const sx=Math.sin(car.group.rotation.y),sz=Math.cos(car.group.rotation.y);
       const frontHeight=roadHeight(x+sx*car.frontAxle,z+sz*car.frontAxle);

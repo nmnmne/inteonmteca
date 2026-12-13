@@ -36,6 +36,20 @@ function releaseScene(scene) {
   scene.clear();
 }
 
+// Submit the shaders in one batch while the time-of-day poster is still up.
+// Poll the renderer's programs so a lost context can cancel the wait before
+// the next driver query. The first draw remains a fallback on older drivers.
+async function prepareShaders(renderer, optics, scene, camera, signal) {
+  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  if (optics) optics.compile(scene, camera);
+  else renderer.compile(scene, camera);
+  const deadline = performance.now() + 2500;
+  while (performance.now() < deadline && renderer.info.programs.some(program => !program.isReady())) {
+    await new Promise(resolve => setTimeout(resolve, 16));
+    signal.throwIfAborted();
+  }
+}
+
 export function advanceYardCamera(walk, edgeEffect, camera, dt, visibleSeconds, reducedMotion) {
   const pose = walk.update(dt * edgeEffect.passagePace);
   camera.position.set(pose.x, pose.y, pose.z);
@@ -61,8 +75,39 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
   let renderer, yard, walk, flock, crowModels, camera, resizeObserver, ripplePuddles, solar, optics, graphicsLevel;
   let resident, crowAuthority, traffic, neighbours, streetAttention, setGardenQuality;
   let frame = 0, lastDraw = null, nextDraw = 0, nextDetail = 0, ready = false;
-  let visibleSeconds = 0;
-  let moreDetail = true;
+  let visibleSeconds = 0, maxBufferSize;
+  let moreDetail = true, detailTask = null;
+  const idle = typeof window.requestIdleCallback === 'function' && typeof window.cancelIdleCallback === 'function';
+
+  function cancelDetail() {
+    if (detailTask === null) return;
+    if (idle) window.cancelIdleCallback(detailTask);
+    else clearTimeout(detailTask);
+    detailTask = null;
+  }
+
+  function queueDetail() {
+    // Let the compositor present the completed frame before building meshes.
+    // A deadline keeps the nearest facade progressing on busy touch devices.
+    const expires = performance.now() + 160;
+    function build(deadline) {
+      detailTask = null;
+      if (document.hidden || lifetime.signal.aborted) return;
+      const remaining = expires - performance.now();
+      if (remaining > 0 && deadline && !deadline.didTimeout && deadline.timeRemaining() < 4) {
+        detailTask = window.requestIdleCallback(build, {timeout: Math.ceil(remaining)});
+        return;
+      }
+      try {
+        moreDetail = yard.loadNextDetail(walk.pose);
+        solar.refreshGeometry();
+        nextDetail = performance.now() + 800;
+      } catch (error) {
+        fail(error);
+      }
+    }
+    detailTask = idle ? window.requestIdleCallback(build, {timeout: 160}) : setTimeout(build, 0);
+  }
 
   function dispose() {
     if (lifetime.signal.aborted) return;
@@ -74,6 +119,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     document.removeEventListener('visibilitychange', visibilityChanged);
     canvas.removeEventListener('webglcontextlost', contextLost);
     cancelAnimationFrame(frame);
+    cancelDetail();
     resizeObserver?.disconnect();
     solar?.dispose();
     optics?.dispose();
@@ -103,11 +149,12 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     const height = Math.max(1, canvas.clientHeight);
     const mobile = compact.matches;
     const level = graphicsLevel = Math.max(1, Math.min(10, Math.round(Number(document.documentElement.dataset.graphicsLevel)) || (mobile ? 3 : 5)));
+    yard.scene.userData.graphicsLevel = level;
     solar?.setQuality(level, mobile);
     setGardenQuality?.(level);
     // Render directly on modest phones. The lens otherwise stores color and
     // depth offscreen and samples them again across the whole display.
-    if (mobile && level <= 3) {
+    if (level <= (mobile ? 3 : 2)) {
       optics?.dispose();
       optics = null;
     } else {
@@ -116,9 +163,11 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     // Share the existing quality meter with the mixer. Labels, hit targets and
     // waveforms keep their native resolution regardless of the 3D pixel budget.
     const budget = (mobile ? mobilePixels : desktopPixels)[level-1] * (clearView ? 1 : .37);
-    const maxScale = clearView && !mobile && level >= 8 ? [1.5, 2, 2.5][level-8] : clearView && level >= 4 ? 1.35 : 1;
+    const maxScale = clearView && level >= 8 ? (mobile ? [1.5, 1.75, 2] : [1.5, 2, 2.5])[level-8]
+      : clearView && level >= 4 ? 1.35 : 1;
     const displayScale = level >= 8 && !mobile && clearView ? maxScale : devicePixelRatio || 1;
-    const ratio = Math.min(displayScale, maxScale, Math.sqrt(budget / (width*height)));
+    const maxDimension = Math.min(renderer.capabilities.maxTextureSize, maxBufferSize);
+    const ratio = Math.min(displayScale, maxScale, Math.sqrt(budget / (width*height)), maxDimension / Math.max(width,height));
     if (canvas.width === Math.floor(width*ratio) && canvas.height === Math.floor(height*ratio) && camera.aspect === width/height) return;
     renderer.setDrawingBufferSize(width, height, ratio);
     optics?.reset();
@@ -133,6 +182,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
 
   function visibilityChanged() {
     cancelAnimationFrame(frame);
+    cancelDetail();
     frame = 0;
     lastDraw = null;
     optics?.reset();
@@ -146,6 +196,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     if (now + .25 >= nextDraw) {
       try {
         const elapsed = lastDraw === null ? 0 : (now - lastDraw) / 1000;
+        if (clearView) window.inteonGraphicsQuality?.observeYardFrame?.(elapsed * 1000);
         const dt = Math.min(elapsed, .15);
         lastDraw = now;
         nextDraw = nextDraw && now < nextDraw + frameMs ? nextDraw + frameMs : now + frameMs;
@@ -174,11 +225,8 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
           ready = true;
           nextDetail = now + 700;
           onReady?.();
-        } else if (moreDetail && now >= nextDetail) {
-          // Build only one nearby block at a time, leaving the mixer time between upgrades.
-          moreDetail = yard.loadNextDetail(pose);
-          nextDetail = now + 800;
-          solar.refreshGeometry();
+        } else if (moreDetail && detailTask === null && now >= nextDetail) {
+          queueDetail();
         }
       } catch (error) {
         fail(error);
@@ -196,6 +244,8 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     const layout = await response.json();
     lifetime.signal.throwIfAborted();
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: clearView && !compact.matches ? 'high-performance' : 'low-power' });
+    const gl = renderer.getContext();
+    maxBufferSize = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     camera = new THREE.PerspectiveCamera(64, 1, 0.1, 510);
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
@@ -226,6 +276,9 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     if (residentVisits) resident = createResidentLayers(yard.scene, canvas);
     ripplePuddles = addPuddles(yard.scene, layout);
     canvas.addEventListener('webglcontextlost', contextLost);
+    resize();
+    await prepareShaders(renderer, optics, yard.scene, camera, lifetime.signal);
+    lifetime.signal.throwIfAborted();
     resize();
     resizeObserver = new ResizeObserver(() => {
       if (!lifetime.signal.aborted) resize();

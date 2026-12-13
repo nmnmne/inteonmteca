@@ -48,3 +48,39 @@ test('the passive house crossing reveals a changing section on fixed storeys and
   visit(14,1.3,202);
   assert.equal(rooms().length,0);
 });
+
+test('pendants reuse one draw across storeys, follow quality changes and illuminate from their actual mounts',async t=>{
+  const T=await import('../yard/vendor/three.module.js');
+  const {createHouseSections,mapHouseSections}=await import('../yard/house-sections.js');
+  const {createHouseBackstage}=await import('../yard/house-backstage.js');
+  const house=layout.buildings.find(b=>b.id==='house-46-1'),site=mapHouseSections(house)[1];
+  const update=createHouseSections(),gallery=createHouseBackstage(house,{value:0},{value:new T.Vector4()});
+  const previous=globalThis.document, dataset={graphicsLevel:'8'};
+  globalThis.document={documentElement:{dataset}};
+  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
+  const draw=(y,reveal)=>update(gallery,house,site.x,y,site.z,1,8,reveal);
+  draw(1.4,1);
+  const fixture=gallery.getObjectByName('gallery-pendants'),uniforms=gallery.material.uniforms;
+  assert.ok(fixture.isInstancedMesh && fixture.count>=1);
+  const high=fixture.geometry.drawRange.count;
+  const matrix=new T.Matrix4(),origin=new T.Vector3();
+  function checkLight(){
+    fixture.getMatrixAt(0,matrix);origin.setFromMatrixPosition(matrix);
+    const lamp=uniforms.pendants.value[0];
+    assert.ok(origin.distanceTo(new T.Vector3(lamp.x,lamp.y,lamp.z))<.00001);
+    assert.ok(lamp.w>.95);
+  }
+  checkLight();
+  dataset.graphicsLevel='2';draw(7,1);
+  assert.equal(gallery.getObjectByName('gallery-pendants'),fixture);
+  assert.ok(fixture.geometry.drawRange.count<high);
+  assert.equal(uniforms.detail.value,2);
+  checkLight();assert.ok(origin.y>7);
+  draw(7,.12);
+  assert.equal(fixture.visible,false);
+  assert.ok(uniforms.pendants.value.every(lamp=>lamp.w===0));
+  draw(7,1);
+  update(null,null,0,0,0,0,8);
+  assert.equal(fixture.visible,false);
+  assert.ok(uniforms.pendants.value.every(lamp=>lamp.w===0));
+});

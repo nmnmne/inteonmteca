@@ -6,11 +6,11 @@ const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // Each silhouette is a single indexed mesh. Pieces carry a joint number so all
 // neighbours in the same clothing can walk and look around in one draw call.
-function makeTailor(human=false) {
+function makeTailor(human=false,distant=false) {
   const positions=[], normals=[], colors=[], joints=[], surfaces=[], indices=[];
   let surface=0;
-  const sphere = new THREE.SphereGeometry(1,human?8:10,human?5:7);
-  const tube = new THREE.CylinderGeometry(.82,1,1,human?6:9);
+  const sphere = new THREE.SphereGeometry(1,distant?6:human?8:10,distant?3:human?5:7);
+  const tube = new THREE.CylinderGeometry(.82,1,1,distant?4:human?6:9);
   const cone = new THREE.ConeGeometry(1,1,6);
   const block = new THREE.BoxGeometry(1,1,1);
   const transform = new THREE.Object3D(), normalMatrix = new THREE.Matrix3();
@@ -34,10 +34,12 @@ function makeTailor(human=false) {
     for (const index of shape.index.array) indices.push(first+index);
   }
   function piece(shape, joint, tint, x,y,z, w,h,d, tilt=0, roll=0) {
+    if (distant && Math.max(w,h,d)<.033) return;
     transform.position.set(x,y,z); transform.scale.set(w,h,d);
     transform.rotation.set(tilt,0,roll); add(shape,joint,tint);
   }
   function limb(joint,tint,a,b,radius,depth=1) {
+    if (distant && radius<.011) return;
     vec.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
     transform.scale.set(radius,vec.length(),radius*depth);
     transform.quaternion.setFromUnitVectors(up,vec.normalize());
@@ -47,13 +49,15 @@ function makeTailor(human=false) {
   // Elliptical sections give clothes a fitted shoulder, collar and hem.
   function loft(joint,tint,sections,segments=12,model) {
     const p=[], shades=[],faces=[];
-    for (let row=0; row<sections.length; row++) for (let i=0;i<segments;i++) {
+    if (distant) segments=Math.min(segments,6);
+    const rows=sections.map((_,i)=>i).filter(i=>!distant || i%3===0 || i===sections.length-1);
+    for (const row of rows) for (let i=0;i<segments;i++) {
       const [y,w,d,z=0,x=0]=sections[row], a=i/segments*tau;
       const v={x:x+Math.cos(a)*w,y,z:Math.sin(a)*d+z,r:1,g:1,b:1};
       if(model) model(v,a,row);
       p.push(v.x,v.y,v.z); shades.push(v.r,v.g,v.b);
     }
-    for (let row=0;row<sections.length-1;row++) for (let i=0;i<segments;i++) {
+    for (let row=0;row<rows.length-1;row++) for (let i=0;i<segments;i++) {
       const a=row*segments+i,b=row*segments+(i+1)%segments;
       faces.push(a,a+segments,b,b,a+segments,b+segments);
     }
@@ -158,8 +162,8 @@ function fabric(v,a,row) {
   v.r=shade; v.g=shade; v.b=shade;
 }
 
-function person(clothes) {
-  const g=makeTailor(true), {coat,trim,jeans,boot,skin,style}=clothes;
+function person(clothes,distant=false) {
+  const g=makeTailor(true,distant), {coat,trim,jeans,boot,skin,style}=clothes;
   const longer=style==='long', hoodie=style==='hood', hem=longer?.739:hoodie?.883:.914;
   const width=longer?.92:style==='scarf'?1.06:1;
   g.surface(2);
@@ -264,8 +268,8 @@ function person(clothes) {
   return g.finish();
 }
 
-function animal(cat) {
-  const g=makeTailor(), fur=cat?0x846b50:0x9a784f, dark=cat?0x493f35:0x514539;
+function animal(cat,distant=false) {
+  const g=makeTailor(false,distant), fur=cat?0x846b50:0x9a784f, dark=cat?0x493f35:0x514539;
   const chest=cat?0xad9479:0xbba385;
   g.oval(0,fur,0,.46,0,.183,.22,.46);
   g.oval(0,chest,0,.50,.29,.154,.218,.173,-.22);
@@ -514,14 +518,16 @@ export function createYardNeighbours(scene,layout) {
     Math.hypot(a.x-layout.spawn.x,a.z-layout.spawn.z)-Math.hypot(b.x-layout.spawn.x,b.z-layout.spawn.z));
   const streets=[...new Set(runs.map(r=>r.road))].map(id=>runs.filter(r=>r.road===id));
   const humanMaterial=articulatedMaterial(false),animalMaterial=articulatedMaterial(true);
-  const profiles=[...outfits.map(person),animal(false),animal(true)];
-  const batches=profiles.map((geometry,index)=>{
+  const batches=Array.from({length:outfits.length+2},(_,index)=>{
     const capacity=28;
-    const mesh=new THREE.InstancedMesh(geometry,index<5?humanMaterial:animalMaterial,capacity);
+    const makeGeometry=distant=>index<5?person(outfits[index],distant):animal(index===6,distant);
+    const distant=makeGeometry(true);
+    let full=null;
+    const mesh=new THREE.InstancedMesh(distant,index<5?humanMaterial:animalMaterial,capacity);
     mesh.name=index<5?'courtyard-pedestrians':index===5?'courtyard-dogs':'courtyard-cats';
     function poseAttribute(name) {
       const attr=new THREE.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(THREE.DynamicDrawUsage);
-      geometry.setAttribute(name,attr);
+      distant.setAttribute(name,attr);
       return attr;
     }
     const motion=poseAttribute('motion'),frontLegs=poseAttribute('frontLegs');
@@ -529,11 +535,24 @@ export function createYardNeighbours(scene,layout) {
     let dye;
     if(index<5) {
       dye=new THREE.InstancedBufferAttribute(new Float32Array(capacity*3).fill(1),3);
-      dye.setUsage(THREE.DynamicDrawUsage);geometry.setAttribute('garmentDye',dye);
+      dye.setUsage(THREE.DynamicDrawUsage);distant.setAttribute('garmentDye',dye);
     }
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.count=0;mesh.frustumCulled=false; group.add(mesh);
-    return {mesh,motion,frontLegs,hindLegs,dye};
+    function selectDetail(near) {
+      if (near && !full) {
+        full=makeGeometry(false);
+        for (const [name,attr] of Object.entries(distant.attributes)) {
+          if (attr.isInstancedBufferAttribute) full.setAttribute(name,attr);
+        }
+      }
+      mesh.geometry=near?full:distant;
+    }
+    mesh.addEventListener('dispose',()=>{
+      const inactive=mesh.geometry===full?distant:full;
+      inactive?.dispose();
+    });
+    return {mesh,motion,frontLegs,hindLegs,dye,distant,selectDetail,needsFull:false};
   });
   let humans=0;
   function add(run,profile,ox,oz) {
@@ -590,10 +609,17 @@ export function createYardNeighbours(scene,layout) {
     camera.updateWorldMatrix(true,false);
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const range=44+Math.min(10,Math.max(1,level))*5;
+    const detailRange=(5.5+level*1.25)*camera.projectionMatrix.elements[5];
+    for (const batch of batches) batch.needsFull=false;
     let visiblePeople=0, observers=0;
     for (const actor of actors) {
       bounds.center.set(actor.x,actor.y*.57,actor.z); bounds.radius=actor.scale;
-      actor.visible=bounds.center.distanceToSquared(eye)<=range*range && frustum.intersectsSphere(bounds);
+      const distance2=bounds.center.distanceToSquared(eye);
+      actor.visible=distance2<=range*range && frustum.intersectsSphere(bounds);
+      if (actor.visible) {
+        const batch=batches[actor.profile], hysteresis=batch.mesh.geometry!==batch.distant?1.16:1;
+        if (distance2<(detailRange*hysteresis*actor.scale)**2) batch.needsFull=true;
+      }
       actor.looking=actor.visible && actor.observant;
       if(actor.visible && actor.profile<5) {
         visiblePeople++;
@@ -671,9 +697,12 @@ export function createYardNeighbours(scene,layout) {
       const swing=Math.sin(actor.phase-tau*stance*.5)*gait;
       motion.setXYZW(instance,swing,Math.sin(clock*(human?1.58:3.3)+scale*18+profile),actor.head,actor.tilt);
     }
-    for(const {mesh,motion,frontLegs,hindLegs,dye} of batches) {
+    for(const {mesh,motion,frontLegs,hindLegs,dye,selectDetail,needsFull} of batches) {
       mesh.visible=mesh.count>0;
       if(mesh.visible) {
+        // A visible foreground neighbour retains the full silhouette for this
+        // clothing batch. Distant batches keep the very same joints and gait.
+        selectDetail(needsFull);
         mesh.instanceMatrix.needsUpdate=motion.needsUpdate=frontLegs.needsUpdate=true;
         if(hindLegs) hindLegs.needsUpdate=true;
         if(dye) dye.needsUpdate=true;

@@ -69,6 +69,10 @@ def exercise(browser, width, height, touch):
     assert page.locator(CANVAS).count() == 1
     assert page.locator(CANVAS).evaluate("canvas => !previousYardCanvas.isConnected && canvas !== previousYardCanvas")
     assert page.locator('.jog-refraction').count() == 0
+    # Waiting for the retry and a fresh GPU context can outlast the compact
+    # player's auto-hide countdown. Wake its controls before switching modes.
+    page.locator('#yard-dj-compact[data-ultra]').wait_for(state='attached')
+    page.mouse.click(100, 100)
     page.locator('#yard-dj-compact button[data-dj-mode="full"]').click()
     page.wait_for_function("document.querySelectorAll('.jog-refraction').length === 2")
     print(f'{width}x{height}: recovered after HTTP 503 and GPU loss; raster widths {widths}', flush=True)

@@ -160,34 +160,21 @@ function surface(data, material, height) {
 }
 
 function lawnMaterial() {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  const random = seeded(14026);
-  ctx.fillStyle = '#71824e';
-  ctx.fillRect(0,0,512,512);
-  // The dense short sward stays visible between clumps, even from across the yard.
-  for (let i=0;i<220;i++) {
-    const x=random()*512, y=random()*512, r=12+random()*48;
-    const color = ['103,130,69', '84,112,62', '150,144,95', '129,148,79'][i % 4];
-    for (const ox of [-512,0,512]) for (const oy of [-512,0,512]) {
-      const g=ctx.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);
-      g.addColorStop(0,`rgba(${color},.3)`); g.addColorStop(1,`rgba(${color},0)`);
-      ctx.fillStyle=g; ctx.fillRect(x+ox-r,y+oy-r,r*2,r*2);
-    }
-  }
-  const colors=['#8b9b60','#6a844e','#a4a773','#799659','#627746'];
-  for(let i=0;i<26000;i++) {
-    ctx.strokeStyle=colors[i%colors.length];
-    const x=random()*512,y=random()*512;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+random()*3-1.5,y-1-random()*3);ctx.stroke();
-  }
-  const map=new THREE.CanvasTexture(canvas);
-  map.colorSpace=THREE.SRGBColorSpace;
-  map.wrapS=map.wrapT=THREE.RepeatWrapping;
-  map.repeat.set(1/7,1/7);
-  map.anisotropy=4;
-  return new THREE.MeshLambertMaterial({map});
+  const map = new THREE.TextureLoader().load(new URL('./assets/surfaces/lawn-color.webp',import.meta.url).href);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(1/3.2,1/3.2);
+  map.anisotropy = 4;
+  const material = new THREE.MeshLambertMaterial({map});
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      // Read the same scan over a broader, rotated patch. Its mip-filtered soil
+      // variation breaks the tile repetition while blades retain their metre scale.
+      vec2 patchUV = mat2(.13,.08,-.08,.13)*vMapUv + vec2(.37,.21);
+      float cover = texture2D(map,patchUV).g;
+      diffuseColor.rgb *= mix(vec3(.81,.75,.70),vec3(1.05,1.14,1.06),smoothstep(.078,.22,cover));`);
+  };
+  return material;
 }
 
 function tuftTexture(random) {
@@ -255,8 +242,10 @@ function addLawnTufts(scene, lawns, patches) {
       transformed.z += bend * dot(wind,normalize(instanceMatrix[2].xz));
       transformed.y -= uv.y * (.012*gust + .004*flutter*flutter);`);
     // Lighting follows the upward-facing crown on either side of the tuft.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
-      '#include <normal_fragment_begin>\nnormal *= faceDirection;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        diffuseColor.rgb *= mix(vec3(.37,.42,.31),vec3(.90,.92,.78),smoothstep(.05,.94,vMapUv.y));`)
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal *= faceDirection;');
   };
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([

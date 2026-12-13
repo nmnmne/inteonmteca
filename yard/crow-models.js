@@ -24,7 +24,7 @@ function foldedWing([x,y,z]) {
     -.118 + .421*u + .61*chord];
 }
 
-function plumageGeometry() {
+function plumageGeometry(distant=false) {
   const vertices=[], folded=[], colors=[], parts=[], detail=[], smoothLofts=[];
   const shades = new Map();
   let featherCoordinates=null;
@@ -53,6 +53,10 @@ function plumageGeometry() {
   // head and breast share a skin, including when the bird turns its neck.
   function loft(rings, ink, part, sides) {
     const start=parts.length;
+    if (distant) {
+      rings=rings.filter((_,i)=>!(i%2) || i===rings.length-1);
+      sides=Math.min(sides,8);
+    }
     const points=rings.map(([z,top,bottom,width]) => Array.from({length:sides},(_,j)=>{
       const angle=j*2*Math.PI/sides;
       return [width*Math.sin(angle), (top+bottom+(top-bottom)*Math.cos(angle))*.5, z];
@@ -84,8 +88,8 @@ function plumageGeometry() {
     [-.247,.126,.089,.067,.034],[-.220,.125,.084,.071,.035]
   ];
   const billStart=parts.length;
-  const bill=billSections.map(([z,crown,gape,chin,w])=>{
-    const half=[
+  const bill=billSections.filter((_,i)=>!distant || i===0 || i===2 || i===5).map(([z,crown,gape,chin,w])=>{
+    const half=distant ? [[0,crown],[w,gape],[0,chin]] : [
       [0,crown],[w*.58,gape+(crown-gape)*.81],[w*.89,gape+(crown-gape)*.44],
       [w,gape+.001],[w*.994,gape-.001], [w*.91,gape+(chin-gape)*.43],
       [w*.61,gape+(chin-gape)*.83],[0,chin]
@@ -118,6 +122,7 @@ function plumageGeometry() {
     }
   }
   for (const side of [-1,1]) {
+    if (distant) break;
     sideCap(side,.060,.116,-.200,.0087,.0096,.0048,[0x46423c,0x101316]);
     triangle([side*.0645,.1195,-.2035],[side*.065,.120,-.201],[side*.065,.118,-.200],0x84928f,1);
     sideCap(side,.0235,.106,-.277,.0025,.006,.0015,[0x282a2b,0x161819]);
@@ -131,6 +136,13 @@ function plumageGeometry() {
       const x=p[0]-root[0], z=p[2]-root[2];
       return [(x*dx+z*dz)/(len*len),(x*fx+z*fz)/(width*width),layer];
     };
+    if (distant) {
+      const shoulder=at(.52,1,0), edge=at(.58,-.86,0);
+      triangle(root,edge,shoulder,tone[0],part);
+      triangle(shoulder,edge,tip,tone[1],part);
+      featherCoordinates=null;
+      return;
+    }
     // The inner vane is broad, then narrows abruptly at the exposed finger.
     // A bent and rounded tip still has a silhouette when the feather is edge-on.
     if (part===2 && (layer<.8 || layer>=1)) {
@@ -169,9 +181,10 @@ function plumageGeometry() {
   }
 
   // Twelve overlapping rectrices give the crow its rounded, fan-shaped tail.
-  for(let i=0;i<12;i++) {
-    const t=(i-5.5)/5.5;
-    feather([t*.039,.013,.124],[t*.076,-.028,.365-.030*t*t],.020,
+  const tailCount=distant?6:12;
+  for(let i=0;i<tailCount;i++) {
+    const t=2*i/(tailCount-1)-1;
+    feather([t*.039,.013,.124],[t*.076,-.028,.365-.030*t*t],distant?.032:.020,
       [i%2?0x2b3037:0x31353b,0x252a30],5);
   }
   for(const side of [-1,1]) {
@@ -192,20 +205,23 @@ function plumageGeometry() {
       previous=row;
     }
     for(let i=0;i<8;i++) {
+      if(distant && i%2 && i!==7) continue;
       const t=i/7;
       feather(wing(.079+.275*t,.064,-.066-.019*t),wing(.109+.320*t,.025,.186-.051*t),
-        .044,[i%2?0x383e44:0x33393f,0x2b3037],2,.0035,.65+i*.013);
+        distant?.066:.044,[i%2?0x383e44:0x33393f,0x2b3037],2,.0035,.65+i*.013);
     }
     const fingers=[
       [.462,.120],[.512,.097],[.568,.077],[.609,.047],[.648,.012],
       [.666,-.027],[.657,-.067],[.631,-.099],[.591,-.122],[.539,-.132]
     ];
     for(let i=0;i<fingers.length;i++) {
+      if(distant && i%2 && i!==5 && i!==9) continue;
       const t=i/(fingers.length-1), [x,z]=fingers[i];
       feather(wing(.308+.104*t,.061,-.021-.117*t),wing(x,.022+.017*t,z),
-        .049-.020*t,[i%2?0x30363d:0x383f47,0x292e36],2,.005,1+i*.032);
+        (distant?.067:.049)-.020*t,[i%2?0x30363d:0x383f47,0x292e36],2,.005,1+i*.032);
     }
     // These shorter vanes overlap the bases of the flight feathers like tiles.
+    if (distant) continue;
     for(let i=0;i<10;i++) {
       const t=i/9;
       feather(wing(.084+.306*t,.086,-.088-.031*t),wing(.133+.366*t,.064,.102-.128*t*t),
@@ -238,6 +254,10 @@ function plumageGeometry() {
     const part=side<0?3:4, x=.043*side;
     legSegment([x,-.051,.026],[x,-.112,.046],.013,.0082,part);
     legSegment([x,-.112,.046],[x,-.181,.010],.0082,.0064,part);
+    if (distant) {
+      legSegment([x,-.181,.010],[x,-.194,-.049],.006,.002,part);
+      continue;
+    }
     // Three toes ahead and one behind, each ending in a curved narrow claw.
     for (const dx of [-.025,0,.025]) {
       const z=dx ? -.039 : -.052;
@@ -392,6 +412,10 @@ void poseCrow(inout vec3 p, inout vec3 n){
     vec2 neck=vec2(0.,-.096);
     p.xz=neck+crowRotate(p.xz-neck,glance);
     n.xz=crowRotate(n.xz,glance);
+    // Keep the eye line steadier than the breast in a banked turn.
+    float counterRoll=bank*.31*weight;
+    p.xy=vec2(0.,.07)+crowRotate(p.xy-vec2(0.,.07),counterRoll);
+    n.xy=crowRotate(n.xy,counterRoll);
     p.y-=weight*.026*air;
     p.z-=weight*(.027*air+crowStride.x*.016*(1.-air));
   }else if(crowPart>4.5){
@@ -556,6 +580,104 @@ function createLeaderPrimaries() {
   return mesh;
 }
 
+// The flock and raycasts address stable bird IDs. Build display-only batches
+// for each render view from those same poses before Three uploads their buffers.
+function createCrowView(group, birds, capacity) {
+  const source=birds.geometry, full=new THREE.BufferGeometry();
+  full.setIndex(source.index);
+  const streams=[];
+  for (const [name,attribute] of Object.entries(source.attributes)) {
+    if (attribute.isInstancedBufferAttribute) streams.push(name);
+    else full.setAttribute(name,attribute);
+  }
+  const batches=[plumageGeometry(true),full].map((geometry,i)=>{
+    for (const name of streams) {
+      const attr=source.attributes[name];
+      geometry.setAttribute(name,new THREE.InstancedBufferAttribute(new Float32Array(attr.array.length),attr.itemSize)
+        .setUsage(THREE.DynamicDrawUsage));
+    }
+    const mesh=new THREE.InstancedMesh(geometry,birds.material,capacity);
+    mesh.name=i?'crow-near-plumage':'crow-distant-plumage';
+    mesh.count=0; mesh.visible=false; mesh.frustumCulled=false; mesh.receiveShadow=true;
+    mesh.userData.bakedShadowCaster=mesh.userData.bakedShadowReceiver=false;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.raycast=()=>{}; // The full ID-addressable parent owns hit testing.
+    birds.add(mesh);
+    return mesh;
+  });
+  const localView=new THREE.Matrix4(), clip=new THREE.Matrix4(), frustum=new THREE.Frustum();
+  const matrix=new THREE.Matrix4(), bounds=new THREE.Sphere(), bufferSize=new THREE.Vector2();
+  const tier=new Uint8Array(capacity), lastTier=new Uint8Array(capacity);
+  function collect(camera,height,threshold) {
+    localView.multiplyMatrices(camera.matrixWorldInverse,birds.matrixWorld);
+    clip.multiplyMatrices(camera.projectionMatrix,localView);
+    frustum.setFromProjectionMatrix(clip,camera.coordinateSystem);
+    const view=localView.elements;
+    const pixels=height*Math.abs(camera.projectionMatrix.elements[5])*.665*localView.getMaxScaleOnAxis();
+    for (let i=0;i<birds.count;i++) {
+      birds.getMatrixAt(i,matrix);
+      const scale=matrix.getMaxScaleOnAxis();
+      bounds.center.setFromMatrixPosition(matrix);
+      bounds.radius=1.2*scale;
+      if (!scale || !frustum.intersectsSphere(bounds)) continue;
+      const {x,y,z}=bounds.center;
+      const depth=camera.isPerspectiveCamera ? Math.max(camera.near,-(view[2]*x+view[6]*y+view[10]*z+view[14])) : 1;
+      const near=pixels*scale/depth>threshold*(lastTier[i]===2?.88:1);
+      tier[i]=Math.max(tier[i],near?2:1);
+    }
+  }
+  function prepare(renderer,scene,camera,target) {
+    if (!group.visible || !birds.visible) return;
+    const height=target?.height || renderer.getDrawingBufferSize(bufferSize).y;
+    const threshold=48-2.6*clamp(scene.userData.graphicsLevel || 5,1,10);
+    tier.fill(0);
+    if (camera.isArrayCamera && camera.cameras.length) {
+      for (const eye of camera.cameras) collect(eye,eye.viewport?.w || height,threshold);
+    } else collect(camera,height,threshold);
+    for (const batch of batches) batch.count=0;
+    for (let i=0;i<birds.count;i++) {
+      if (!tier[i]) continue;
+      lastTier[i]=tier[i];
+      const batch=batches[tier[i]-1], slot=batch.count++;
+      batch.instanceMatrix.copyAt(slot,birds.instanceMatrix,i);
+      for (const name of streams) batch.geometry.attributes[name].copyAt(slot,source.attributes[name],i);
+    }
+    for (const batch of batches) {
+      batch.visible=batch.count>0;
+      if (!batch.visible) continue;
+      batch.instanceMatrix.needsUpdate=true;
+      for (const name of streams) batch.geometry.attributes[name].needsUpdate=true;
+    }
+  }
+  let scene=null, previous=null, hook=null;
+  function attach() {
+    if (!group.parent?.isScene) return;
+    scene=group.parent;
+    previous=scene.onBeforeRender;
+    const prior=previous;
+    hook=function(renderer,current,camera,target) {
+      prior.call(this,renderer,current,camera,target);
+      if (current===scene) prepare(renderer,current,camera,target);
+    };
+    scene.onBeforeRender=hook;
+  }
+  function detach() {
+    if (scene && scene.onBeforeRender===hook) scene.onBeforeRender=previous;
+    scene=previous=hook=null;
+    for (const batch of batches) batch.visible=false;
+  }
+  group.addEventListener('added',attach);
+  group.addEventListener('removed',detach);
+  return {
+    active:current=>scene && scene===current,
+    dispose() {
+      detach();
+      group.removeEventListener('added',attach); group.removeEventListener('removed',detach);
+      for (const mesh of batches) { mesh.removeFromParent(); mesh.dispose(); mesh.geometry.dispose(); }
+    },
+  };
+}
+
 export function createCrowModels(wallContact = null, count = 12) {
   const group=new THREE.Group();
   group.name='crow-flock';
@@ -634,13 +756,15 @@ export function createCrowModels(wallContact = null, count = 12) {
   const birds=new THREE.InstancedMesh(geometry,plumage,count);
   birds.name='crow-plumage';
   birds.receiveShadow=true;
+  const view=createCrowView(group,birds,count);
   const viewFrustum=new THREE.Frustum(), clipFromFlock=new THREE.Matrix4();
   const instance=new THREE.Matrix4(), birdBounds=new THREE.Sphere();
   let totalBirds=0;
-  birds.onBeforeRender=(_renderer,_scene,camera)=>{
+  birds.onBeforeRender=(_renderer,scene,camera)=>{
     // The wing, beak and raised tail fit within 1.2 local metres of the
     // animated body origin. Keep intersecting birds, including partial silhouettes.
     totalBirds=birds.count;
+    if (view.active(scene)) { birds.count=0; return; }
     clipFromFlock.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(birds.matrixWorld);
     viewFrustum.setFromProjectionMatrix(clipFromFlock,camera.coordinateSystem);
     while (birds.count>0) {
@@ -792,7 +916,11 @@ export function createCrowModels(wallContact = null, count = 12) {
       strides.setXYZW(i,gait,(gaze ? glance : (1-air)*glance)+manner.glance+(trick?.glance || 0)+streetGlance,dip,fan);
       wingTips.setX(i,clamp((gaze?.wingTip || 0)+nod*(i%2 ? -.18 : .18),-1,1)*(1-air));
       const dive=trick ? Math.max(0,trick.dip) : 0;
-      const height=bird.y+(pose?.hop || 0)+.195*(look.size-1)*(1-air)+manner.rise+.022*chuckle-.42*dive;
+      // The torso rises a fraction of a stroke after the wings push down.
+      // A landing damps that oscillation as the legs take the bird's weight.
+      const strokeLoad=!reducedMotion && flight ? air*amplitude[i]*(1-flare) : 0;
+      const heave=strokeLoad*(.033*Math.cos(bird.wingPhase-.46)+.007*Math.cos(2*bird.wingPhase+.35));
+      const height=bird.y+heave+(pose?.hop || 0)+.195*(look.size-1)*(1-air)+manner.rise+.022*chuckle-.42*dive;
       transform.position.set(bird.x,height+Math.abs(gait)*.008*(1-air),bird.z);
       if (nearWalls) wallContact.resolve(bird.x,transform.position.y,bird.z,flightPose.array,4*i);
       const pitch=air*((landing ? .12 : 0)+clamp(bird.vy || 0,-4,5)*.034+.023*amplitude[i]*Math.sin(bird.wingPhase-.7))+.22*flare;
@@ -834,6 +962,7 @@ export function createCrowModels(wallContact = null, count = 12) {
     keyDoor?.dispose();
     beaconPair?.dispose();
     primaries.geometry.dispose(); primaries.material.dispose();
+    view.dispose();
     birds.dispose(); shadows.dispose();
     geometry.dispose(); shadowGeometry.dispose(); plumage.dispose(); shadowsMaterial.dispose();
   }};

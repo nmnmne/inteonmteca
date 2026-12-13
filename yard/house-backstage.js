@@ -90,7 +90,9 @@ export function createHouseBackstage(house, clock, entryPulse, entryDraw={value:
   const fade={value:0};
   const material=new THREE.ShaderMaterial({
     side:THREE.DoubleSide,transparent:true,forceSinglePass:true,
-    uniforms:{fade,seconds:clock,entryPulse,entryDraw,storey:{value:house.heightM/(house.floors || Math.max(1,Math.round(house.heightM/2.8)))}},
+    uniforms:{fade,seconds:clock,entryPulse,entryDraw,detail:{value:5},
+      pendants:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]},lampAngle:{value:new THREE.Vector2()},
+      storey:{value:house.heightM/(house.floors || Math.max(1,Math.round(house.heightM/2.8)))}},
     vertexShader:`
       attribute float surfaceKind; attribute vec3 edgeBary;
       varying float surface; varying vec2 metres; varying vec3 world, perimeter;
@@ -100,17 +102,48 @@ export function createHouseBackstage(house, clock, entryPulse, entryDraw={value:
       }`,
     fragmentShader:`
       varying float surface; varying vec2 metres; varying vec3 world, perimeter;
-      uniform float fade,seconds,storey,entryDraw;
+      uniform float fade,seconds,storey,entryDraw,detail;
+      uniform vec4 pendants[2];
+      uniform vec2 lampAngle;
       ${entryPulseShader}
       float stripe(float x,float period,float width) {
         float d=abs(fract(x/period+.5)-.5)*period;
         float footprint=fwidth(x);
         return (1.-smoothstep(0.,width+max(.025,footprint),d))*min(1.,period/max(.001,footprint*4.));
       }
+      vec3 lamplight(vec3 normal,vec3 reflection,vec4 lamp,float gloss,float angle) {
+        vec3 delta=lamp.xyz-world;
+        float dist2=max(.02,dot(delta,delta));
+        float incidence=abs(dot(normal,delta))*inversesqrt(dist2);
+        float along=dot(delta,reflection);
+        float miss=max(0.,dist2-along*along);
+        // The soft image of the lamp opens out on the brushed panels. All
+        // distances are in metres, so it travels in perspective as one walks.
+        float spread=.045+.025*dist2;
+        float spec=spread/(spread+miss);
+        spec*=spec*step(0.,along)*gloss;
+        float irradiance=incidence/(1.+.64*dist2);
+        vec3 color=vec3(.39,.19,.076)*irradiance+vec3(.92,.56,.25)*spec;
+        if(detail>5. && surface<.5 && delta.y>.18 && dist2<16.){
+          vec2 floorRay=-delta.xz/max(.38,delta.y);
+          float radius=length(floorRay);
+          float azimuth=atan(floorRay.y,floorRay.x+.00001)-angle;
+          float scallop=.56+.13*cos(7.*azimuth+radius*2.8);
+          float offset=radius-scallop;
+          float caustic=1./(1.+150.*offset*offset);
+          vec3 enamel=mix(vec3(.10,.29,.26),vec3(.48,.25,.082),.5+.5*sin(7.*azimuth+1.4));
+          color+=enamel*caustic/(1.+dist2);
+        }
+        return lamp.w*color;
+      }
       void main() {
-        // Broad reflected light keeps the floor and the joists readable between pulses.
+        vec3 eye=normalize(cameraPosition-world);
+        vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
+        normal=faceforward(normal,-eye,normal);
+        vec3 reflected=reflect(-eye,normal);
+        float grazing=1.-abs(dot(eye,normal));
         float bounce=.5+.5*cos(metres.x*.42+metres.y*.27);
-        vec3 ink=mix(vec3(.037,.051,.066),vec3(.057,.074,.083),bounce);
+        vec3 ink=mix(vec3(.012,.023,.042),vec3(.025,.055,.061),bounce);
         float route=0., apertureRim=0.;
         if(surface<.5){
           vec2 tile=metres/2.7, cell=floor(tile);
@@ -120,12 +153,19 @@ export function createHouseBackstage(house, clock, entryPulse, entryDraw={value:
           float aa=max(.001,max(fwidth(tile.x),fwidth(tile.y)));
           float resolved=1.-smoothstep(.04,.30,aa);
           float facet=smoothstep(-aa,aa,diagonal);
-          vec3 panel=mix(vec3(.026,.053,.072),vec3(.082,.080,.119),facet);
+          vec3 panel=mix(vec3(.011,.026,.031),vec3(.034,.024,.044),facet);
           ink=mix(ink,panel,resolved*.90);
-          float joints=max(stripe(metres.x,2.7,.018),stripe(metres.y,2.7,.018));
+          // Shallow opposing bevels split reflections even on coplanar floor tiles.
+          reflected.xz+=vec2(.048,-.034)*(facet-.5);
+          float joints=max(stripe(metres.x,2.7,.012),stripe(metres.y,2.7,.012));
           float seam=(1.-smoothstep(.004,.010+aa,abs(diagonal)))*resolved;
-          ink+=vec3(.04,.17,.18)*joints+vec3(.054,.085,.14)*seam;
-          route=stripe(metres.y,5.4,.13);
+          ink+=vec3(.14,.096,.042)*joints+vec3(.034,.07,.092)*seam;
+          route=stripe(metres.y,5.4,.060);
+          if(detail>3.){
+            float rail=stripe(metres.x,5.4,.075);
+            float shoulder=stripe(metres.x+.12,5.4,.015);
+            ink+=vec3(.18,.36,.33)*rail+vec3(.22,.12,.053)*shoulder;
+          }
         }else if(surface<1.5){
           vec2 panel=vec2(fract(metres.x/3.6)-.5,fract(metres.y/storey)-.54);
           vec2 rim=abs(panel)-vec2(.30,.215);
@@ -133,13 +173,23 @@ export function createHouseBackstage(house, clock, entryPulse, entryDraw={value:
           if(opening<0.) discard;
           if(entryDraw<1.) apertureRim=1.-smoothstep(0.,max(.008,1.4*fwidth(opening)),opening);
           float bevel=1.-smoothstep(.004,.050,opening);
-          ink+=mix(vec3(.040,.16,.18),vec3(.17,.095,.22),step(rim.x,rim.y))*bevel;
-          ink+=vec3(.009,.012,.014)*stripe(metres.y,.38,.036);
+          float lip=1.-smoothstep(.004,.018,abs(opening-.033));
+          ink+=mix(vec3(.042,.23,.21),vec3(.22,.115,.084),step(rim.x,rim.y))*bevel;
+          ink+=vec3(.39,.25,.13)*lip+vec3(.008,.010,.012)*stripe(metres.y,.38,.022);
           route=stripe(metres.y-.33,storey,.11);
         }else{
-          float plane=abs(normalize(cross(dFdx(world),dFdy(world))).y);
-          ink=mix(vec3(.076,.13,.15),vec3(.17,.14,.20),plane);
+          float plane=abs(normal.y);
+          ink=mix(vec3(.022,.082,.083),vec3(.20,.114,.071),plane);
           route=.22+.58*max(stripe(world.y-.36,storey,.16),stripe(metres.x,2.7,.15));
+        }
+        float strip=dot(reflected,normalize(vec3(.39,.68,-.58)));
+        float ribbon=1./(1.+75.*(strip-.17)*(strip-.17));
+        ink+=vec3(.055,.105,.106)*ribbon*(.25+.75*grazing);
+        if(pendants[0].w>.001) ink+=lamplight(normal,reflected,pendants[0],surface<.5 ? .92 : .39,lampAngle.x);
+        if(detail>3. && pendants[1].w>.001) ink+=lamplight(normal,reflected,pendants[1],.46,lampAngle.y);
+        if(detail>6.){
+          float brushed=.5+.5*cos(metres.y*46.+.4*sin(metres.x*4.4));
+          ink+=vec3(.029,.023,.014)*brushed*ribbon*(1.-smoothstep(.03,.16,fwidth(metres.y)));
         }
         float phase=(world.x*.68+world.z*.44+world.y*.9)/13.-seconds*.10;
         float packet=.5+.5*cos(6.2831853*phase);

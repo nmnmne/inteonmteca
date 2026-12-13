@@ -466,9 +466,10 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
 
   const loadNextDetail = (position = origin) => {
     if (!pendingDetails.length) return false;
+    const start = scene.children.length;
     addNearestDetails(position);
     // Batch each new block before displaying it, retaining existing batches.
-    batchStaticDecoration(scene, solids);
+    batchStaticDecoration(scene, solids, 24, start);
     edgeEffect.attachBuildings();
     return pendingDetails.length > 0;
   };

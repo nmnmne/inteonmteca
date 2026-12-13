@@ -22,5 +22,7 @@
 | Штукатурка и крашеные минеральные основания | [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) |
 | Древесная кора | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) |
 | Износ окрашенного металла | [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal) |
+| Почва, сухие стебли и низкая трава газона | [Leafy Grass](https://polyhaven.com/a/leafy_grass) |
+| Слой высоких облаков | [Kloofendal 38d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) |
 
-Небольшие WebP-карты в `yard/assets/surfaces/` воспроизводятся командой `python tools/bake-yard-materials.py`. Отражения в окнах и лужах сняты в самой модели двора. Трава, ветви, листья и стеклопакеты моделируются локально.
+Карты строительных материалов в `yard/assets/surfaces/` воспроизводятся командой `python tools/bake-yard-materials.py`. Для газона использован скан с поправкой оттенка под дворовую траву. Из панорамы неба выделена плотность облаков. Их освещение следует за солнцем двора. Отражения в окнах и лужах сняты в самой модели. Объёмные пучки травы, ветви, листья и стеклопакеты моделируются локально.

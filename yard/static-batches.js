@@ -2,11 +2,20 @@ import * as THREE from './vendor/three.module.js';
 
 // Only anonymous, opaque decoration is combined. Interactive/named meshes and
 // collision targets retain their identity. Small cells keep frustum culling useful.
-export function batchStaticDecoration(scene, solids, cellSize = 24) {
-  scene.updateMatrixWorld(true);
+export function batchStaticDecoration(scene, solids, cellSize = 24, start = 0) {
+  // Progressive facades append their roots. Leave the existing street, its
+  // moving actors and already uploaded buffers alone on subsequent batches.
+  scene.updateWorldMatrix(true, false);
+  const visit = callback => {
+    for (let i = start; i < scene.children.length; i++) {
+      const child = scene.children[i];
+      child.updateMatrixWorld(true);
+      child.traverse(callback);
+    }
+  };
   const protectedMeshes = new Set(solids);
   const buckets = new Map();
-  scene.traverse(mesh => {
+  visit(mesh => {
     if (!mesh.isMesh || mesh.isInstancedMesh || mesh.name || mesh.children.length ||
         protectedMeshes.has(mesh) || !mesh.visible || Array.isArray(mesh.material) ||
         mesh.material.transparent || mesh.material.wireframe || mesh.geometry.morphAttributes.position) return;
@@ -19,7 +28,8 @@ export function batchStaticDecoration(scene, solids, cellSize = 24) {
     buckets.get(key).push(mesh);
   });
   const retired = new Set();
-  let sources = 0, batches = 0;
+  const previous = start ? scene.userData.staticBatches : null;
+  let sources = previous?.sources ?? 0, batches = previous?.batches ?? 0;
   for (const meshes of buckets.values()) {
     if (meshes.length < 2) continue;
     const parts = meshes.map(mesh => {
@@ -55,11 +65,11 @@ export function batchStaticDecoration(scene, solids, cellSize = 24) {
     parts.forEach(part => part.dispose());
     sources += meshes.length;
   }
-  scene.traverse(mesh => retired.delete(mesh.geometry));
+  // A geometry can be shared with a previous block or an interactive mesh.
+  if (retired.size) scene.traverse(mesh => retired.delete(mesh.geometry));
   retired.forEach(geometry => geometry.dispose());
   scene.userData.staticBatches = { sources, batches, savedMeshes: sources - batches };
-  scene.updateMatrixWorld(true);
-  scene.traverse(mesh => {
+  visit(mesh => {
     if (mesh.isMesh || mesh.isLineSegments) mesh.matrixAutoUpdate = false;
   });
 }

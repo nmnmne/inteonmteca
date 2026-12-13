@@ -32,3 +32,22 @@ test('static batches preserve world geometry, normals, UVs and protected object 
   }
   assert.equal(batch.matrixAutoUpdate,false);
 });
+
+test('a streamed facade keeps earlier actors animated and shared geometry alive', async () => {
+  const THREE = await import('../yard/vendor/three.module.js');
+  const {batchStaticDecoration} = await import('../yard/static-batches.js');
+  const scene = new THREE.Scene();
+  const shape = new THREE.BoxGeometry(), material = new THREE.MeshBasicMaterial();
+  const actor = new THREE.Mesh(shape,material);
+  let disposed = false;
+  shape.addEventListener('dispose', () => { disposed = true; });
+  scene.add(actor);
+  const start = scene.children.length;
+  scene.add(new THREE.Mesh(shape,material),new THREE.Mesh(shape,material));
+  batchStaticDecoration(scene,[],24,start);
+  assert.equal(scene.children.length,2);
+  assert.equal(actor.parent,scene);
+  assert.equal(actor.matrixAutoUpdate,true);
+  assert.equal(disposed,false);
+  assert.equal(scene.userData.staticBatches.savedMeshes,1);
+});

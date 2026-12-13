@@ -333,3 +333,41 @@ test('a live courtyard resamples immediately and controls quality while the inte
   assert.ok(h.api.level < 5);
   assert.ok(h.api.activeSampleMs >= 4000);
 });
+
+test('sustained slow yard frames interrupt long waits without an extra RAF or a manual override', () => {
+  const h = harness();
+  h.document.body = {dataset:{yardBackdrop:'live'},classList:{contains:() => true}};
+  h.api.setManualLevel(10);
+  const report = (ms, count) => {
+    for (let i=0; i<count; i++) h.api.observeYardFrame(ms);
+  };
+  report(80, 20);
+  assert.equal(h.api.state,'manual');
+  h.advance(60000);
+  h.finish(60);
+  for(let i=0; i<4; i++) h.sample(60);
+  assert.equal(h.api.waitMs,30000);
+  for(let i=0; i<5; i++) { report(80, 6); report(16, 1); }
+  assert.equal(h.frames.size,0);
+  report(33.3,20);
+  assert.equal(h.api.state,'sampling');
+  assert.equal(h.api.reason,'yard-pressure');
+  assert.equal(h.timers.size,0);
+  h.finish(12);
+  assert.equal(h.api.level,8);
+  assert.ok(h.api.snapshot().sampleDurationMs < 2000);
+  h.hide();
+  report(80,20);
+  assert.equal(h.frames.size,0);
+  assert.equal(h.api.state,'suspended');
+});
+
+test('a steady 30 Hz yard and an isolated long upload retain normal measurement windows', () => {
+  const h = harness();
+  h.document.body = {dataset:{yardBackdrop:'live'},classList:{contains:() => true}};
+  h.sample(30);
+  for(let i=0; i<60; i++) h.api.observeYardFrame(1000/30);
+  assert.equal(h.api.state,'waiting');
+  h.sample(i => ({ms: i === 4 ? 280 : 1000/30, heavy:true}));
+  assert.ok(h.api.snapshot().sampleDurationMs >= 4000);
+});

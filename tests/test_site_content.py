@@ -275,7 +275,11 @@ class SiteContentTests(unittest.TestCase):
         script = (ROOT / "script.js").read_text(encoding="utf-8")
 
         self.assertIn("tracks = shufflePlaylist(discovered)", script)
-        self.assertIn("[opening, ...shuffle(items.filter(track => track !== opening))]", script)
+        # Playlist order is shared with the DJ decks. The ordering behavior
+        # itself is exercised in playlist-order.test.cjs.
+        self.assertLess(html.index('src="opening-track.js'), html.index('src="script.js'))
+        self.assertIn("window.CourtyardOpening?.order(items) ?? shuffle(items)", script)
+        self.assertIn("window.CourtyardOpening?.find(ordered)", script)
         self.assertIn("playRelativeTrack", script)
         self.assertNotIn("schedulePlaylistRefresh", script)
         self.assertNotIn('id="refresh-media"', html)

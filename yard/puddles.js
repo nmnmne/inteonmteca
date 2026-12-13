@@ -10,7 +10,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
     weatherMap: { value: weatherTexture(THREE) }, shores: { value: null }, probes: { value: null }, panorama: { value: null },
     atlasGrid: { value: new THREE.Vector2() }, seconds: { value: 0 }, motionSeconds: { value: 0 }, daylight: { value: 1 },
-    reflectionTint: { value: new THREE.Color(0xffffff) },
+    rippleReach: { value: 35 }, reflectionTint: { value: new THREE.Color(0xffffff) },
     nightPanorama: { value:null }, nightMix: { value:0 },
   };
   const material = new THREE.ShaderMaterial({
@@ -38,7 +38,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
       #include <shadowmask_pars_fragment>
       uniform sampler2D shores, probes, panorama, nightPanorama;
       uniform vec2 atlasGrid;
-      uniform float seconds, motionSeconds, daylight;
+      uniform float seconds, motionSeconds, daylight, rippleReach;
       uniform vec3 reflectionTint;
       uniform float nightMix;
       varying vec2 mapUV, basin;
@@ -94,7 +94,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
         if (wet > .009) {
           // Barely disturb the reflection; shallow puddles reveal aggregate
           // underfoot and pick up the sky most strongly at a grazing angle.
-          float detail = 1.0 - smoothstep(7.0, 35.0, distance(cameraPosition, surface));
+          float detail = 1.0 - smoothstep(5., rippleReach, distance(cameraPosition, surface));
           vec2 slope = vec2(0.);
           if (detail > 0.) {
             vec2 wind = vec2(.91,.41), across = vec2(-wind.y,wind.x);
@@ -105,7 +105,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
                   + across * .002 * sin(crosswind*5.7 - motionSeconds*1.8);
             if (climate.r > .01) {
               vec2 rings = dropWave(p*2.3,motionSeconds);
-              if (nearDetail > 0.) rings += nearDetail*.65*dropWave(p*3.2+vec2(.31,.67),motionSeconds+.39);
+              if (rippleReach > 22. && nearDetail > 0.) rings += nearDetail*.65*dropWave(p*3.2+vec2(.31,.67),motionSeconds+.39);
               slope += climate.r * .043 * rings;
             }
             slope *= detail * smoothstep(0.,.24,wet);
@@ -195,6 +195,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
   return seconds => {
     uniforms.seconds.value = motion?.matches ? 0 : seconds;
     uniforms.motionSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
+    uniforms.rippleReach.value = 10 + 2.5 * (scene.userData.graphicsLevel ?? 10);
     uniforms.daylight.value = 1 - (scene.userData.virtuality || 0);
     if (scene.userData.solarLighting) uniforms.reflectionTint.value.copy(scene.userData.solarLighting.reflectionTint);
     if (!disposed) selectLight();

@@ -95,11 +95,13 @@ function shadePavement(material, wind, motion) {
     shader.fragmentShader = 'varying vec2 weatherWorld; uniform float weatherSeconds;\n' + weatherFieldShader + '\n' + shader.fragmentShader.replace(
       '#include <color_fragment>', `#include <color_fragment>
       vec4 climate = weatherAt(weatherWorld, weatherSeconds);
-      diffuseColor.rgb *= mix(vec3(1.),vec3(.52,.65,.79),climate.r);
-      float frost = climate.g * smoothstep(.12,.80,wear.r*.53+wear.b*.47);
-      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.36,.46,.56),frost*.68);
-      diffuseColor.rgb *= vec3(1.) + climate.b*vec3(.02,.14,.04) + climate.a*vec3(.65,.23,-.08);
-      `);
+      diffuseColor.rgb *= mix(vec3(1.),vec3(.52,.58,.64),climate.r);
+      float frost = climate.g * smoothstep(.25,.85,wear.r*.53+wear.b*.47);
+      float grit = clamp(dot(diffuseColor.rgb,vec3(.24,.57,.19))*10.,.15,1.);
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.28,.33,.36)*(.52+.48*grit),frost*.66);
+      diffuseColor.rgb *= vec3(1.) + climate.b*vec3(.02,.07,.02) + climate.a*vec3(.30,.13,-.04);
+      `).replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, .31+.16*wear.b, climate.r*(.72+.24*wear.g));`);
   };
   material.customProgramCacheKey = () => cacheKey + ':local-seasons';
 }
@@ -153,16 +155,16 @@ export function addCourtyardWeather(scene, layout, pavement) {
         if(kind>=2. && fract(particle.x*19.81+particle.y*11.37)<gust*.14) kind=0.;
         float rate=.69+.27*particle.y, opacity=.71;
         vec2 size=vec2(.018+.008*particle.z,.24+.17*particle.y);
-        vec3 color=vec3(.35,.66,.90);
+        vec3 color=vec3(.61,.74,.84);
         float twist=0., roll=0.;
         float phase=particle.x*tau + particle.z*13.;
         if(kind==1.) {
-          rate=.055+.052*particle.y; size=vec2(.051+.065*particle.z);
-          color=vec3(.82,.93,1.); opacity=.90;
+          rate=.055+.052*particle.y; size=vec2(.031+.055*particle.z);
+          color=vec3(.82,.93,1.); opacity=.83;
           twist=motionSeconds*(.49+particle.x); roll=phase+twist;
         } else if(kind==2.) {
           rate=.041+.025*particle.y; size=vec2(.105,.068);
-          color=mix(vec3(.85,.32,.46),vec3(1.,.86,.80),particle.z);
+          color=mix(vec3(.69,.39,.45),vec3(.97,.84,.76),particle.z);
           opacity=.91; roll=phase+motionSeconds*(1.15+particle.x);
           twist=.85*sin(roll)+.45*sin(roll*.56);
           if(particle.z>.976){kind=5.;size=vec2(3.6,.75);color=vec3(.72,.85,.78);opacity=.095;}
@@ -208,7 +210,7 @@ export function addCourtyardWeather(scene, layout, pavement) {
           corner=mat2(cos(a),sin(a),-sin(a),cos(a))*corner;
         }
         view.xy+=corner; gl_Position=projectionMatrix*view;
-        float fade=1.-smoothstep(17.,24.,length(xz-cameraPosition.xz));
+        float fade=(1.-smoothstep(17.,24.,length(xz-cameraPosition.xz)))*smoothstep(.20,1.8,-view.z);
         // Fade at the top and foot of each fall before recycling the drop.
         float edge=kind==5. ? 1. : smoothstep(0.,.04,fall)*(1.-smoothstep(.93,1.,fall));
         ink=vec4(color*mix(1.,.48,twilight),opacity*fade*edge*visibility);
@@ -232,6 +234,8 @@ export function addCourtyardWeather(scene, layout, pavement) {
   weather.userData.bakedShadowReceiver=false;
   weather.userData.bakedShadowCaster=false;
   weather.onBeforeRender=()=>{
+    const level=scene.userData.graphicsLevel ?? 10;
+    geometry.instanceCount=Math.min(count,Math.round(count*(.27+.073*level)));
     uniforms.seconds.value=motion.matches ? 0 : scene.userData.grassWind?.value || 0;
     uniforms.motionSeconds.value=motion.matches ? 0 : performance.now()/1000;
     uniforms.twilight.value=scene.userData.windowNight?.value || 0;

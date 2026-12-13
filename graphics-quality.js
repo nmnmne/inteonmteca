@@ -12,6 +12,7 @@
   let state = 'loading', waitMs = initialWaitMs, nextSampleAt = null, manualUntil = 0;
   let timer = 0, frame = 0, generation = 0, started = false, departed = false;
   let phaseGeneration = 0;
+  let slowFrames = 0, slowMs = 0;
   let sampleFrames = 0, sampleDurationMs = 0;
   root.dataset.graphicsLevel = String(level);
 
@@ -39,6 +40,7 @@
   const cancelWork = () => {
     clearTimeout(timer); cancelAnimationFrame(frame);
     timer = frame = 0; generation++;
+    slowFrames = slowMs = 0;
     nextSampleAt = null;
   };
   const suspend = () => {
@@ -158,6 +160,7 @@
     cancelWork(); manualUntil = 0; state = 'sampling';
     const token = generation, intervals = [], activeIntervals = [], lightIntervals = [];
     let first = null, previous = null, previousHeavy = null, previousPhase = phaseGeneration;
+    let stalledMs = 0, stalledFrames = 0;
     const sample = now => {
       frame = 0;
       if (token !== generation) return;
@@ -168,11 +171,20 @@
         const interval = now - previous;
         intervals.push(interval);
         // Exclude the interval straddling a work/freeze boundary.
-        if (isHeavy === previousHeavy && previousPhase === phaseGeneration) (isHeavy ? activeIntervals : lightIntervals).push(interval);
+        const samePhase = isHeavy === previousHeavy && previousPhase === phaseGeneration;
+        if (samePhase) (isHeavy ? activeIntervals : lightIntervals).push(interval);
+        // A sustained crawl needs relief sooner than the full calibration
+        // window. Ignore isolated uploads and native 24/30 Hz displays.
+        if (samePhase && isHeavy && interval >= 55 && level > 1 && liveYard()) {
+          stalledMs += Math.min(125, interval);
+          stalledFrames++;
+        } else stalledFrames = stalledMs = 0;
       }
       previous = now; previousHeavy = isHeavy; previousPhase = phaseGeneration;
       const elapsed = now - first;
-      if (elapsed >= sampleMs) { finishSample(intervals, activeIntervals, lightIntervals, elapsed); return; }
+      if (elapsed >= sampleMs || (stalledFrames >= 15 && stalledMs >= 1300)) {
+        finishSample(intervals, activeIntervals, lightIntervals, elapsed); return;
+      }
       frame = requestAnimationFrame(sample);
     };
     frame = requestAnimationFrame(sample);
@@ -200,6 +212,20 @@
     if (visible()) arm(manualMs, beginSample);
     changeLevel(value); publish(); return true;
   };
+  // Use the foreground yard's existing RAF during backoff. A camera move
+  // into a heavier scene can otherwise go unnoticed for up to 30 seconds.
+  const observeYardFrame = ms => {
+    if (state !== 'waiting' || level <= 1 || !cadencePeriod) return;
+    if (!(ms > Math.max(19, cadencePeriod * 1.55)) || ms > 250) {
+      slowFrames = slowMs = 0;
+      return;
+    }
+    slowMs += ms;
+    if (++slowFrames < 10 || slowMs < 650 || !visible() || !liveYard()) return;
+    waitMs = initialWaitMs; cleanSamples = 0; reference = null;
+    reason = 'yard-pressure';
+    beginSample();
+  };
   window.inteonGraphicsQuality = Object.freeze({
     get level() { return level; }, get fps() { return fps; }, get baselineFps() { return baselineFps; },
     get activeFps() { return activeFps; }, get lowerTailFps() { return lowerTailFps; },
@@ -208,7 +234,7 @@
     get activeSampleMs() { return activeSampleMs; }, get lightSampleMs() { return lightSampleMs; }, get reason() { return reason; },
     get state() { return state; }, get mode() { return manualUntil > performance.now() ? 'manual' : 'auto'; },
     get manualUntil() { return manualUntil; }, get nextSampleAt() { return nextSampleAt; }, get waitMs() { return waitMs; },
-    snapshot, setManualLevel, recalibrate,
+    snapshot, setManualLevel, recalibrate, observeYardFrame,
   });
   const start = () => { if (!started) { started = true; warmup(); } };
   window.addEventListener('inteon-ambient-change', () => { phaseGeneration++; });
