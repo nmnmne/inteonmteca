@@ -74,21 +74,53 @@ def close_panel(page, room):
 
 
 def wake_console(page):
-    if page.locator("#yard-dj-compact[data-ultra]").count():
-        page.mouse.click(100, 100)
+    dock = page.locator("#yard-dj-compact")
+    if dock.get_attribute("data-ultra") is not None:
+        recall = dock.locator(".compact-recall")
+        # Focusing the fully faded dock recalls it. Enter expands the visible mini dock.
+        recall.focus()
+        if dock.get_attribute("data-ultra") is not None:
+            recall.press("Enter")
+        dock.locator(".compact-play").wait_for(state="visible")
 
 
 def transport(page, room):
     if not room:
         wake_console(page)
+    else:
+        # HTMLMediaElement.paused changes before the queued media event.
+        # Let the real event reach the controller before advancing virtual time.
+        page.evaluate("""() => {
+          const audio = document.getElementById('album-player');
+          window.qaTransportReady = false;
+          audio.addEventListener(audio.paused ? 'playing' : 'pause',
+            () => { window.qaTransportReady = true; }, {once:true});
+        }""")
     page.locator("#immersive-play" if room else ".compact-play").click()
+    if room:
+        page.wait_for_function("window.qaTransportReady")
 
 
 def expect_render(page, active):
-    page.wait_for_function(
-        "wanted => (document.documentElement.dataset.milkdropRendering === 'true') === wanted",
-        arg=active,
-    )
+    page.wait_for_function("""wanted => {
+        const canvas = document.querySelector('#milkdrop-overlay');
+        const yard = document.querySelector('[data-yard-layer]');
+        if (!canvas || !yard) return false;
+        const rendering = document.documentElement.dataset.milkdropRendering === 'true';
+        const scene = getComputedStyle(yard), overlay = getComputedStyle(canvas);
+        const yardHidden = scene.visibility === 'hidden' || scene.display === 'none' || +scene.opacity === 0;
+        const opaqueCanvas = +overlay.opacity === 1 && overlay.mixBlendMode === 'normal'
+            && overlay.backgroundColor.startsWith('rgb(');
+        return rendering === wanted && canvas.hidden !== wanted
+            && (wanted ? yardHidden || opaqueCanvas : !yardHidden);
+    }""", arg=active)
+
+
+def advance(page, seconds):
+    # Skip timers in this page only. Media elements, downloaded presets and WebGL
+    # keep running in the real browser; give paint callbacks a turn after the jump.
+    page.clock.fast_forward(seconds * 1000)
+    page.clock.run_for(50)
 
 
 def current_preset(page, previous=None, expected=None, timeout=30_000):
@@ -99,11 +131,23 @@ def current_preset(page, previous=None, expected=None, timeout=30_000):
     return page.locator("#milkdrop-overlay").get_attribute("data-preset")
 
 
+def isolate_schedule(context):
+    # Keep unrelated scheduled overlays clear of the transport while the clock jumps.
+    context.add_init_script("""{
+        const now = new Date();
+        localStorage.setItem('inteonmteca-theme-duration', '604800000');
+        localStorage.setItem('inteonmteca-theme-duration-day', `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`);
+        sessionStorage.setItem('inteon-interlude-next', String(now.getTime() + 604800000));
+    }""")
+
+
 def exercise(browser, url, room):
     context = browser.new_context(viewport={"width": 390, "height": 844} if room else {"width": 1280, "height": 720},
                                   is_mobile=room, has_touch=room, reduced_motion="reduce" if room else "no-preference")
     context.add_init_script(PROBE)
+    isolate_schedule(context)
     page = context.new_page()
+    page.clock.install()
     page.set_default_timeout(30_000)
     try:
         page.goto(urljoin(url, "listening-room.html") if room else url, wait_until="domcontentloaded")
@@ -117,7 +161,12 @@ def exercise(browser, url, room):
 
         page.evaluate("localStorage.setItem('inteon.milkdrop.preset', 'ribbons')")
         page.reload(wait_until="domcontentloaded")
-        assert panel(page, room).input_value() == "off", "Retired preset must leave the overlay off"
+        select = panel(page, room)
+        assert select.input_value() == "off", "Retired preset must leave the overlay off"
+        # A saved choice starts the first playing minute in the courtyard.
+        select.select_option("auto")
+        page.reload(wait_until="domcontentloaded")
+        assert panel(page, room).input_value() == "auto"
         close_panel(page, room)
         if room:
             page.locator("#track-list").click(position={"x": 40, "y": 42})
@@ -131,18 +180,32 @@ def exercise(browser, url, room):
         expect_render(page, False)
         assert canvas.is_hidden()
         page.evaluate("inteonGraphicsQuality.setManualLevel(2)")
-        select = panel(page, room)
-        select.select_option("auto")
-        close_panel(page, room)
+        advance(page, 32)
+        expect_render(page, False)
+        transport(page, room)
+        page.wait_for_function("!inteonAudioBands.read().playing")
+        advance(page, 70)
+        expect_render(page, False)
+        transport(page, room)
+        page.wait_for_function("inteonAudioBands.read().playing")
+        advance(page, 17)
+        expect_render(page, False)
+        advance(page, 13)
         expect_render(page, True)
         first = current_preset(page)
         assert first in presets
-        if not room:
-            following = current_preset(page, previous=first, timeout=60_000)
-            assert following in presets
+        advance(page, 27)
+        following = current_preset(page, previous=first)
+        assert following in presets
+        advance(page, 35)
+        expect_render(page, False)
+        assert page.evaluate("inteonAudioBands.read().playing"), "Returning to the yard stopped the music"
 
         select = panel(page, room)
         assert select.input_value() == "auto"
+        # An arrow used during the courtyard minute immediately brings up MilkDrop.
+        page.locator("#milkdrop-next").click()
+        expect_render(page, True)
         old = current_preset(page)
         page.locator("#milkdrop-next").click()
         current_preset(page, previous=old)
@@ -150,8 +213,21 @@ def exercise(browser, url, room):
         page.locator("#milkdrop-prev").click()
         current_preset(page, expected=old)
 
+        advance(page, 61)
+        expect_render(page, False)
+        page.locator("#milkdrop-prev").click()
+        expect_render(page, True)
+
+        select.select_option("off")
+        expect_render(page, False)
+        select.select_option("auto")
+        expect_render(page, True)
+        assert current_preset(page) in presets
+        select.select_option("off")
+        expect_render(page, False)
         manual = presets[len(presets)//2]
         select.select_option(manual)
+        expect_render(page, True)
         current_preset(page, expected=manual)
         close_panel(page, room)
         css = canvas.evaluate("""c => {
@@ -185,6 +261,7 @@ def exercise(browser, url, room):
             dimensions.append(canvas.evaluate("c => c.width"))
         transport(page, room)
         expect_render(page, False)
+        advance(page, 70)
         transport(page, room)
         expect_render(page, True)
         select = panel(page, room)

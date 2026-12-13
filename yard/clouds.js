@@ -66,7 +66,7 @@ export function addCourtyardClouds(scene) {
   clouds.userData.bakedShadowReceiver = false;
   const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   clouds.onBeforeRender = () => {
-    cloudSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
+    cloudSeconds.value = motion?.matches ? 0 : (scene.userData.animationTimeMs ?? performance.now()) / 1000;
     material.opacity = .94 * (1 - (scene.userData.virtuality || 0));
     const light = scene.userData.solarLighting;
     if (light) {

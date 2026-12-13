@@ -9,6 +9,7 @@ before(async () => { ({crowPersonality} = await import('../yard/crow-personaliti
 
 function fixture(channels = 2, random = Math.random) {
   const document = new EventTarget(), window = new EventTarget();
+  document.documentElement = {dataset:{}};
   let interval = null, context, time = 0, playing = false;
   const sources = [], nodes = [];
   const parameter = (value = 0) => ({value, setTargetAtTime(next) { this.value = next; }});
@@ -63,10 +64,15 @@ function fixture(channels = 2, random = Math.random) {
   const listener={x:0,z:0,yaw:0,birds:[bird],get elapsed() { return time; }};
   const yard=scope.createYardSound(()=>listener);
   return {
-    document, nodes, sources, master, music, bird, listener, yard,
+    document, window, nodes, sources, master, music, bird, listener, yard,
     voiceEnvelope:scope.audibleCrowEnvelope,
     get context() { return context; },
     get interval() { return interval; },
+    milkdrop(on) {
+      if (on) document.documentElement.dataset.milkdropRendering = 'true';
+      else delete document.documentElement.dataset.milkdropRendering;
+      window.dispatchEvent(new Event('inteon-milkdrop-activity'));
+    },
     setPlaying(value) { playing = value; },
     step(seconds) { time = seconds; interval(); },
     async start() { document.dispatchEvent(new Event('pointerup')); await new Promise(setImmediate); },
@@ -104,6 +110,55 @@ test('one gesture starts ambience, music gets beat-aligned crow replies, and hid
   assert.equal(sources.filter(s=>s.loop).length,2);
   yard.dispose(); assert.equal(context.state,'closed'); assert.equal(scene.interval,null);
   assert.ok(sources.filter(s=>s.loop).every(s=>s.stopped));
+});
+
+test('MilkDrop suspends the existing yard graph and composes with visibility and BFCache', async()=>{
+  const scene=fixture(), {document,window}=scene;
+  scene.milkdrop(true); await scene.start();
+  assert.equal(scene.context,undefined,'gestures in MilkDrop do not start a yard context');
+  scene.milkdrop(false); await scene.start();
+  scene.setPlaying(true); scene.step(2);
+  const {context}=scene, loops=scene.sources.filter(source=>source.loop);
+  const sourceCount=scene.sources.length, replyAt=scene.bird.musicReplyAt, queuedTick=scene.interval;
+  scene.milkdrop(true); await new Promise(setImmediate);
+  queuedTick();
+  assert.equal(context.state,'suspended');
+  assert.equal(scene.interval,null);
+  assert.equal(scene.bird.musicReplyAt,replyAt); assert.equal(scene.sources.length,sourceCount);
+  assert.ok(window.DJEngine.snapshot().A.playing);
+  document.hidden=true; document.dispatchEvent(new Event('visibilitychange'));
+  window.dispatchEvent(Object.assign(new Event('pagehide'),{persisted:true}));
+  scene.milkdrop(false);
+  document.hidden=false; document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(context.state,'suspended','a hidden BFCache entry stays quiet');
+  window.dispatchEvent(new Event('pageshow')); await new Promise(setImmediate);
+  assert.equal(context.state,'running'); assert.ok(scene.interval);
+  assert.deepEqual(scene.sources.filter(source=>source.loop),loops);
+  scene.yard.dispose();
+});
+
+test('rapid MilkDrop toggles honour the latest visibility while AudioContext operations are pending',async()=>{
+  const scene=fixture();
+  await scene.start();
+  const {context}=scene, operations=[];
+  function operation(state) {
+    return new Promise(resolve=>operations.push(()=>{context.state=state;resolve();}));
+  }
+  context.suspend=()=>operation('suspended');
+  context.resume=()=>operation('running');
+  scene.milkdrop(true); scene.milkdrop(false); scene.milkdrop(true);
+  assert.equal(scene.interval,null); assert.equal(operations.length,3);
+  operations.pop()(); await new Promise(setImmediate);
+  operations.pop()(); await new Promise(setImmediate);
+  assert.equal(scene.interval,null,'superseded resume must not restart calls');
+  assert.equal(operations.length,2,'a late resume is brought back to suspended');
+  while(operations.length) { operations.pop()(); await new Promise(setImmediate); }
+  assert.equal(context.state,'suspended');
+  scene.milkdrop(false); operations.pop()(); await new Promise(setImmediate);
+  assert.equal(context.state,'running'); assert.ok(scene.interval);
+  scene.milkdrop(true); scene.yard.dispose();
+  operations.pop()(); await new Promise(setImmediate);
+  assert.equal(scene.interval,null); assert.equal(operations.length,0);
 });
 
 // Follow actual connections. Feedback may contain a cycle.

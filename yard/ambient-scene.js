@@ -76,6 +76,8 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
   let resident, crowAuthority, traffic, neighbours, streetAttention, setGardenQuality;
   let frame = 0, lastDraw = null, nextDraw = 0, nextDetail = 0, ready = false;
   let visibleSeconds = 0, maxBufferSize;
+  const covered = () => document.documentElement.dataset.milkdropRendering === 'true';
+  let animationTimeMs = null;
   let moreDetail = true, detailTask = null;
   const idle = typeof window.requestIdleCallback === 'function' && typeof window.cancelIdleCallback === 'function';
 
@@ -92,7 +94,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     const expires = performance.now() + 160;
     function build(deadline) {
       detailTask = null;
-      if (document.hidden || lifetime.signal.aborted) return;
+      if (document.hidden || covered() || lifetime.signal.aborted) return;
       const remaining = expires - performance.now();
       if (remaining > 0 && deadline && !deadline.didTimeout && deadline.timeRemaining() < 4) {
         detailTask = window.requestIdleCallback(build, {timeout: Math.ceil(remaining)});
@@ -115,6 +117,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     signal?.removeEventListener('abort', dispose);
     window.removeEventListener('pagehide', dispose);
     window.removeEventListener('inteon-quality-change', resize);
+    window.removeEventListener('inteon-milkdrop-activity', visibilityChanged);
     compact.removeEventListener('change', resize);
     document.removeEventListener('visibilitychange', visibilityChanged);
     canvas.removeEventListener('webglcontextlost', contextLost);
@@ -145,6 +148,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
   }
 
   function resize() {
+    if (ready && covered()) return;
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     const mobile = compact.matches;
@@ -177,7 +181,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
   }
 
   function queueDraw() {
-    if (!frame && !document.hidden && !lifetime.signal.aborted) frame = requestAnimationFrame(draw);
+    if (!frame && !document.hidden && !covered() && !lifetime.signal.aborted) frame = requestAnimationFrame(draw);
   }
 
   function visibilityChanged() {
@@ -187,12 +191,13 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     lastDraw = null;
     optics?.reset();
     nextDraw = 0;
+    if (!document.hidden && !covered()) resize();
     queueDraw();
   }
 
   function draw(now) {
     frame = 0;
-    if (document.hidden || lifetime.signal.aborted) return;
+    if (document.hidden || covered() || lifetime.signal.aborted) return;
     if (now + .25 >= nextDraw) {
       try {
         const elapsed = lastDraw === null ? 0 : (now - lastDraw) / 1000;
@@ -201,18 +206,22 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
         lastDraw = now;
         nextDraw = nextDraw && now < nextDraw + frameMs ? nextDraw + frameMs : now + frameMs;
         visibleSeconds += elapsed;
+        // The camera, particles and bird gestures share a clock that never
+        // catches up on missed frames. The sun still follows local time.
+        animationTimeMs = animationTimeMs === null ? now : animationTimeMs + elapsed * 1000;
+        yard.scene.userData.animationTimeMs = animationTimeMs;
         const pose = advanceYardCamera(walk, yard.edgeEffect, camera, dt, visibleSeconds, reducedMotion.matches);
         const epoch = Date.now();
-        const weatherSeconds = reducedMotion.matches ? 0 : courtyardEffectSeconds(epoch);
+        const weatherSeconds = reducedMotion.matches ? 0 : courtyardEffectSeconds(epoch - (now - animationTimeMs));
         solar.update(epoch, camera);
         if (yard.roofPigeons.group.visible) yard.roofPigeons.update(reducedMotion.matches ? 0 : dt, camera);
-        crowAuthority.update(now, yard.scene.userData.virtuality < .12);
+        crowAuthority.update(animationTimeMs, yard.scene.userData.virtuality < .12);
         const streetDt = reducedMotion.matches ? 0 : dt;
         traffic.update(streetDt, camera, graphicsLevel);
         neighbours.update(streetDt, camera, graphicsLevel);
         streetAttention(streetDt, yard.scene.userData.virtuality < .12 && !reducedMotion.matches);
         crowModels.update(flock.allBirds, dt, yard.scene.userData.virtuality, yard.scene.userData.solarLighting.daylight,
-          reducedMotion.matches ? null : flock.keyStory, reducedMotion.matches ? null : flock.beacons, reducedMotion.matches);
+          reducedMotion.matches ? null : flock.keyStory, reducedMotion.matches ? null : flock.beacons, reducedMotion.matches, animationTimeMs);
         resident?.update(flock.visit, camera, yard.scene.userData.solarLighting.daylight,
           yard.scene.userData.virtuality, reducedMotion.matches ? 0 : dt);
         ripplePuddles(weatherSeconds);
@@ -285,6 +294,7 @@ export async function startAmbientScene(canvas, { signal, onReady, onError, onFr
     });
     resizeObserver.observe(canvas);
     window.addEventListener('inteon-quality-change', resize);
+    window.addEventListener('inteon-milkdrop-activity', visibilityChanged);
     compact.addEventListener('change', resize);
     document.addEventListener('visibilitychange', visibilityChanged);
     queueDraw();

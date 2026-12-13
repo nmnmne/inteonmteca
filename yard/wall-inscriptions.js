@@ -21,7 +21,7 @@ function markerAtlas() {
   return map;
 }
 
-export function createWallInscriptions(liveView, still) {
+export function createWallInscriptions(liveView, still, clock = () => performance.now()) {
   const points = [], uv = [], slot = [], colors = [], indices = [];
   for (const ribbon of artwork.ribbons) {
     const color=new THREE.Color(ribbon.color), first=points.length/3;
@@ -120,7 +120,7 @@ export function createWallInscriptions(liveView, still) {
       }
     `);
   };
-  const mesh = new THREE.Mesh(geometry,material), born = performance.now();
+  const mesh = new THREE.Mesh(geometry,material), born = clock();
   mesh.name = 'wall-marker-inscriptions';
   mesh.userData.bakedShadowCaster = false;
   mesh.userData.bakedShadowReceiver = false;
@@ -139,7 +139,7 @@ export function createWallInscriptions(liveView, still) {
   mesh.onBeforeRender = (_renderer, scene) => {
     material.opacity = .81*(1-(scene.userData.virtuality || 0));
     night.value = 1-(scene.userData.solarLighting?.daylight ?? 1);
-    time.value = liveView && !still.matches ? (performance.now()-born)/1000 : 0;
+    time.value = liveView && !still.matches ? (clock()-born)/1000 : 0;
     if (material.opacity > .005) {
       selectLyrics(time.value);
       lastWall = mesh;

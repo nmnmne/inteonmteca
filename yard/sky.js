@@ -52,7 +52,7 @@ export function createCourtyardSky(scene) {
   sky.userData.bakedShadowCaster=sky.userData.bakedShadowReceiver=false;
   sky.onBeforeRender = (_renderer,_scene,camera) => {
     uniforms.veilMap.value ??= new THREE.TextureLoader().load(new URL('./assets/high-clouds.webp',import.meta.url).href);
-    const phase = reduced?.matches ? 0 : performance.now()*.00000076;
+    const phase = reduced?.matches ? 0 : (scene.userData.animationTimeMs ?? performance.now()) * .00000076;
     uniforms.airRotation.value.set(Math.cos(phase),Math.sin(phase));
     const projection = camera.projectionMatrix.elements;
     uniforms.rayScale.value.set(1/projection[0],1/projection[5]);

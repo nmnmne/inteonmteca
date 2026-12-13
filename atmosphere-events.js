@@ -96,7 +96,8 @@
     if (!document.hidden && !reduced.matches) {
       const panelOpen = [...document.querySelectorAll('#chat-panel:not(.chat-inline),#theme-panel,#auth-panel')].some(el => !el.hidden);
       const busy = window.inteonHomeEffects?.ambientBlocked || body.classList.contains('is-interlude') || body.classList.contains('storm-priming') || document.querySelector('.logo-storm');
-      if (!busy && !panelOpen && !music?.paused && interludeAt && Date.now() >= interludeAt) startInterlude();
+      if (!busy && !panelOpen && document.documentElement.dataset.milkdropRendering !== 'true' &&
+          !music?.paused && interludeAt && Date.now() >= interludeAt) startInterlude();
     }
     poll = setTimeout(tick, 1000);
   };

@@ -302,11 +302,12 @@ export function createYardSound(view = () => initialView) {
   if (!Context) return {dispose() {}};
   const media = document.querySelector('#album-player'), masterControl = document.querySelector('#master');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let context, graph, timer, away = false, disposed = false, resuming = false;
+  let context, graph, timer, transition, away = false, disposed = false;
+  const inactive = () => away || document.hidden || document.documentElement.dataset.milkdropRendering === 'true';
   const heardLaugh = new WeakMap();
   let nextCall = 0, callNumber = 0, lastBass = 0, lastCaller;
   function update() {
-    if (!graph || context.state !== 'running' || document.hidden || away) return;
+    if (!graph || context.state !== 'running' || inactive()) return;
     const location = view() || initialView, engine = window.DJEngine;
     const bands = window.inteonAudioBands?.read();
     const playing = Boolean(bands?.playing || (engine ? !engine.visuals.paused : media && !media.paused && !media.ended));
@@ -349,29 +350,53 @@ export function createYardSound(view = () => initialView) {
     nextCall = now + delay + (playing ? 3 + beat * (5 + Math.floor(Math.random() * 7)) : 3.8 + Math.random() * 6);
   }
 
-  async function unlock(event) {
-    if (disposed || away || document.hidden || (timer && graph && context.state === 'running')) return;
-    // An early resume() may remain pending until Safari receives a real gesture.
-    if (resuming) {
-      if (event?.isTrusted && context) void context.resume().catch(() => {});
+  function startAmbience() {
+    if (timer || inactive() || context.state !== 'running') return;
+    if (!graph) {
+      try { graph = makeAmbience(context); }
+      catch { return; }
+      nextCall = context.currentTime + 1.3;
+    }
+    timer = window.setInterval(update, 160);
+    update();
+  }
+  async function syncAudio(gesture = false) {
+    if (disposed) return;
+    const target = inactive() ? 'suspended' : 'running';
+    if (target === 'suspended') { window.clearInterval(timer); timer = null; }
+    if (!context || context.state === 'closed') return;
+    if (!transition && context.state === target) {
+      if (target === 'running') startAmbience();
       return;
     }
-    resuming = true;
+    // Queue the opposite command even when state still reports the old value.
+    // A real gesture may also unlock a resume pending under autoplay policy.
+    if (transition?.target === target && !(gesture && target === 'running')) return;
+    const request = transition = {target};
     try {
-      context ||= new Context({latencyHint:'playback'});
-      if (context.state !== 'running') await context.resume();
-      if (disposed || away || document.hidden || context.state !== 'running') return;
-      if (!graph) { graph = makeAmbience(context); nextCall = context.currentTime + 1.3; }
-      if (!timer) timer = window.setInterval(update, 160);
-      update();
-    } catch { /* Another user gesture may unlock an interrupted output device. */ }
-    finally { resuming = false; }
+      if (target === 'running') await context.resume();
+      else await context.suspend();
+    } catch {
+      if (transition === request) transition = null;
+      return;
+    }
+    if (disposed) return;
+    if (transition !== request) {
+      if (!transition) void syncAudio();
+      return;
+    }
+    transition = null;
+    if (target === 'running') startAmbience();
+  }
+  function unlock(event) {
+    if (disposed || inactive()) return;
+    try { context ||= new Context({latencyHint:'playback'}); }
+    catch { return; }
+    void syncAudio(Boolean(event?.isTrusted));
   }
   function visibility() {
-    if (away || document.hidden) {
-      window.clearInterval(timer); timer = null;
-      if (context && context.state !== 'closed') void context.suspend().catch(() => {});
-    } else if (context || navigator.userActivation?.hasBeenActive) void unlock();
+    if (context) void syncAudio();
+    else if (navigator.userActivation?.hasBeenActive) unlock();
   }
   function hide(event) {
     if (!event.persisted) { dispose(); return; }
@@ -387,6 +412,7 @@ export function createYardSound(view = () => initialView) {
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pagehide', hide);
     window.removeEventListener('pageshow', show);
+    window.removeEventListener('inteon-milkdrop-activity', visibility);
     graph?.stop();
     if (context && context.state !== 'closed') void context.close().catch(() => {});
   }
@@ -395,6 +421,7 @@ export function createYardSound(view = () => initialView) {
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', show);
+  window.addEventListener('inteon-milkdrop-activity', visibility);
   if (navigator.userActivation?.hasBeenActive) void unlock();
   return {dispose};
 }

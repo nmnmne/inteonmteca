@@ -435,7 +435,7 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
 
   const near = edgeFrame(layout.musicWall.segment[0], layout.musicWall.segment[1]);
   const logoAt = pointOnEdge(near, layout.musicWall.segment[0], 5.6, 1.9, 0.2);
-  const logo = createWallWordmark();
+  const logo = createWallWordmark({ clock: () => scene.userData.animationTimeMs ?? performance.now() });
   logo.position.set(logoAt.x, logoAt.y, logoAt.z);
   logo.rotation.y = near.yaw;
   scene.add(logo);

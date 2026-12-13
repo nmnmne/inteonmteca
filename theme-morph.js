@@ -115,7 +115,7 @@
         '--field-strength':mood==='dark'?'.07':'.17',
       };
       metadata = {name: options.name, mood};
-      const immediate = !animate || reduced.matches || document.hidden ||
+      const immediate = !animate || reduced.matches || document.hidden || root.dataset.milkdropRendering === 'true' ||
         (controller && controller.active !== 'theme' && !controller.claim('theme'));
       if (immediate) { complete(token); return; }
       pinPanel();
@@ -173,6 +173,8 @@
   window.addEventListener('pagehide', finish);
   // Reveal live controls immediately when the user interacts during a fade.
   const revealLivePage = () => { if (nativeTransition) finish(); };
+  // A root snapshot would otherwise keep the previous scene over MilkDrop.
+  window.addEventListener('inteon-milkdrop-activity', revealLivePage);
   document.addEventListener('pointerdown', revealLivePage, {capture: true, passive: true});
   document.addEventListener('keydown', revealLivePage, {capture: true});
   document.addEventListener('wheel', revealLivePage, {capture: true, passive: true});

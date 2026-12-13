@@ -27,7 +27,7 @@ const roofSurface = `
 export function addRoofWetness(scene, palette, motion = matchMedia('(prefers-reduced-motion: reduce)')) {
   const weatherMap = {value:weatherTexture(THREE)};
   const seconds = {get value() { return motion.matches ? 0 : scene.userData.grassWind?.value || 0; }};
-  const motionSeconds = {get value() { return motion.matches ? 0 : performance.now() / 1000; }};
+  const motionSeconds = {get value() { return motion.matches ? 0 : (scene.userData.animationTimeMs ?? performance.now()) / 1000; }};
   const sky = {value:scene.background};
   for (const [kind, material] of Object.entries(palette)) {
     const previous = material.onBeforeCompile;

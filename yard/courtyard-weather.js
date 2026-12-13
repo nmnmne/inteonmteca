@@ -237,7 +237,7 @@ export function addCourtyardWeather(scene, layout, pavement) {
     const level=scene.userData.graphicsLevel ?? 10;
     geometry.instanceCount=Math.min(count,Math.round(count*(.27+.073*level)));
     uniforms.seconds.value=motion.matches ? 0 : scene.userData.grassWind?.value || 0;
-    uniforms.motionSeconds.value=motion.matches ? 0 : performance.now()/1000;
+    uniforms.motionSeconds.value=motion.matches ? 0 : (scene.userData.animationTimeMs ?? performance.now()) / 1000;
     uniforms.twilight.value=scene.userData.windowNight?.value || 0;
     uniforms.visibility.value=1-(scene.userData.virtuality || 0);
   };

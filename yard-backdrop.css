@@ -2,19 +2,43 @@ body.spatial-room[data-yard-backdrop] { isolation: isolate; }
 #milkdrop-overlay {
   position: fixed; inset: 0; z-index: 1;
   width: 100%; height: 100%; pointer-events: none;
-  opacity: .84; mix-blend-mode: screen;
+  background: #000;
 }
 #milkdrop-overlay[hidden] { display: none; }
 .sound-editor .milkdrop-setting { display: grid; gap: 6px; border-top: 1px solid #536156; padding-top: 9px; }
 .milkdrop-transport { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .milkdrop-transport[hidden] { display: none; }
-.milkdrop-transport button {
+:is(.milkdrop-transport,.milkdrop-library) button {
   min-width: 40px; min-height: 36px; border: 1px solid #536156; border-radius: 5px;
   background: #29312c; color: #ebf0e9; font: 22px/1 system-ui, sans-serif; cursor: pointer;
 }
-.milkdrop-transport button:is(:hover, :focus-visible) { border-color: #c2e98e; }
+:is(.milkdrop-transport,.milkdrop-library) button:is(:hover, :focus-visible) { border-color: #c2e98e; }
 .milkdrop-transport output { font: 13px/1.35 var(--sans, sans-serif); color: #d7e5d6; text-align: center; overflow-wrap: anywhere; }
-@media (pointer: coarse) { .milkdrop-transport button { min-width: 44px; min-height: 44px; } }
+.milkdrop-library { display: flex; flex-wrap: wrap; gap: 6px; }
+.milkdrop-library button { flex: 1 1 auto; padding: 6px 9px; font: 600 13px/1.3 var(--sans,system-ui); }
+.milkdrop-setting small { font-size: 12px; color: #b7c5b9; }
+#milkdrop-picker {
+  position: fixed; inset: auto 0 max(12px,env(safe-area-inset-bottom)); margin: 0 auto;
+  box-sizing: border-box; width: min(394px, 100% - 24px); max-height: calc(100dvh - 24px);
+  padding: 8px 14px 14px; color-scheme: dark; font: 14px/1.35 var(--sans,system-ui);
+  color: #edf2eb; background: #101914f5; border: 1px solid #536156; border-radius: 14px;
+  box-shadow: 0 6px 26px #0006; overscroll-behavior: contain;
+}
+#milkdrop-picker::backdrop { background: transparent; }
+html[data-milkdrop-picker] body > :not(#milkdrop-picker,#milkdrop-overlay,[data-yard-layer]),
+html[data-milkdrop-picker] dialog:not(#milkdrop-picker)::backdrop { visibility: hidden; }
+.milkdrop-picker-head { display:flex; align-items:center; gap:10px; font-weight:650; }
+#milkdrop-index { color:#bcd3c0; font-size:13px; font-variant-numeric:tabular-nums; }
+#milkdrop-cancel { margin: 0 -6px 0 auto; border:0; background:none; color:inherit; width:40px; height:40px; font:24px/1 system-ui; cursor:pointer; }
+#milkdrop-browse { min-width:0; width:100%; min-height:40px; padding:0 6px; border:1px solid #526456;
+  border-radius:5px; background:#1b2821; color:inherit; font:inherit; text-align:center; }
+#milkdrop-caption { margin:6px auto 10px; text-align:center; font-size:12px; color:#bacbbf; }
+#milkdrop-star[aria-pressed=true] { color:#ffe09c; border-color:#c3a469; }
+#milkdrop-save:enabled { color:#172415; background:#c2e98e; }
+.milkdrop-library button:disabled { opacity:.55; cursor:default; }
+@media (pointer: coarse) {
+  :is(.milkdrop-transport,.milkdrop-library) button, #milkdrop-browse { min-width:44px; min-height:44px; }
+}
 [data-yard-layer] {
   --yard-blur: clamp(3px, .4vw, 8px);
   position: fixed;
@@ -55,9 +79,9 @@ body.spatial-room[data-yard-backdrop] { isolation: isolate; }
   opacity: 1;
 }
 .room-console-home [data-yard-layer]::after { content: none; }
-/* Darken the scenery under the projected light so detail survives the daytime sky. */
-html[data-milkdrop-rendering="true"] [data-yard-layer]::after {
-  content: ""; background: linear-gradient(180deg, #090b186e, #04081145 60%, #090b186b);
+/* Keep the yard's canvas and layout intact for a seamless return. */
+html[data-milkdrop-rendering="true"] :is([data-yard-layer], .jog-refraction, .room-resident, .resident-speech) {
+  visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-yard-layer] canvas { transition: none; }

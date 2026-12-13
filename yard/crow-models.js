@@ -809,7 +809,7 @@ export function createCrowModels(wallContact = null, count = 12) {
   let initialized=false;
   let keyDoor=null, beaconPair=null;
   const emitters = [{},{}];
-  function update(members,dt,digital=0,daylight=1,story=null,exchange=null,reducedMotion=false) {
+  function update(members,dt,digital=0,daylight=1,story=null,exchange=null,reducedMotion=false,nowMs=performance.now()) {
     if (story && story.phase!=='idle' && digital<.12 && !keyDoor) {
       keyDoor=createCrowKeyDoor(); group.add(keyDoor.group);
     }
@@ -821,7 +821,6 @@ export function createCrowModels(wallContact = null, count = 12) {
     let first = null, second = null;
     const response=initialized?1-Math.exp(-Math.max(0,dt)*9):1;
     const elapsed=members[0]?.elapsed || 0;
-    const nowMs=performance.now();
     const leader=members[0];
     const lift=(leader?.mode==='flap' || leader?.mode==='takeoff')
       ? Math.max(0,Math.sin(leader.wingPhase))*clamp(leader.airborne,0,1) : 0;

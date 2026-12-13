@@ -194,7 +194,7 @@ export function addPuddles(scene, layout, onReady = () => {}) {
   });
   return seconds => {
     uniforms.seconds.value = motion?.matches ? 0 : seconds;
-    uniforms.motionSeconds.value = motion?.matches ? 0 : performance.now() / 1000;
+    uniforms.motionSeconds.value = motion?.matches ? 0 : (scene.userData.animationTimeMs ?? performance.now()) / 1000;
     uniforms.rippleReach.value = 10 + 2.5 * (scene.userData.graphicsLevel ?? 10);
     uniforms.daylight.value = 1 - (scene.userData.virtuality || 0);
     if (scene.userData.solarLighting) uniforms.reflectionTint.value.copy(scene.userData.solarLighting.reflectionTint);

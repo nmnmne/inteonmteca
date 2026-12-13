@@ -92,7 +92,7 @@ export function createWallWordmark({ clock = () => performance.now() } = {}) {
     new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
   logo.name = 'music-logo';
   logo.userData.bakedShadowCaster = false;
-  logo.add(createWallInscriptions(liveView, still));
+  logo.add(createWallInscriptions(liveView, still, clock));
 
   const moonInk = new THREE.Color(0x96acb9), sunInk = new THREE.Color(0xffffff);
   const born = clock(), loader = new THREE.ImageLoader();

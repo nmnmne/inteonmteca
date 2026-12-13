@@ -54,6 +54,58 @@ test('touch and desktop render every seasonal front through one instanced draw, 
   }
 });
 
+test('clouds, precipitation and water resume on the same courtyard animation frame', async t => {
+  const T = await import('../yard/vendor/three.module.js');
+  const {addCourtyardClouds} = await import('../yard/clouds.js');
+  const {addCourtyardWeather} = await import('../yard/courtyard-weather.js');
+  const {addPuddles} = await import('../yard/puddles.js');
+  const {addRoofWetness} = await import('../yard/roof-wetness.js');
+  const {createCourtyardSky} = await import('../yard/sky.js');
+  const oldMedia = global.matchMedia, motion = {matches:false};
+  global.matchMedia = () => motion;
+  t.after(() => oldMedia ? global.matchMedia = oldMedia : delete global.matchMedia);
+  let wallMs = 10000;
+  t.mock.method(performance,'now',() => wallMs);
+  t.mock.method(T.TextureLoader.prototype,'load',() => new T.Texture());
+
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera();
+  scene.background = new T.Color();
+  const layout = {walkable:[[-1,-1],[1,-1],[1,1],[-1,1]]};
+  const roof = new T.MeshStandardMaterial();
+  addCourtyardClouds(scene);
+  addCourtyardWeather(scene,layout);
+  createCourtyardSky(scene);
+  const updatePuddles = addPuddles(scene,layout);
+  addRoofWetness(scene,{flat:roof});
+  const clouds = scene.getObjectByName('courtyard-cloud-banks');
+  const rain = scene.getObjectByName('courtyard-weather-fronts');
+  const water = scene.getObjectByName('courtyard-puddles');
+  const sky = scene.getObjectByName('courtyard-sky');
+  const cloudShader = {...T.ShaderLib.basic,uniforms:{}}, roofShader = {...T.ShaderLib.standard,uniforms:{}};
+  clouds.material.onBeforeCompile(cloudShader);
+  roof.onBeforeCompile(roofShader);
+  function checkFrame(ms) {
+    updatePuddles(17);
+    clouds.onBeforeRender();
+    rain.onBeforeRender();
+    sky.onBeforeRender(null,scene,camera);
+    for (const clock of [water.material.uniforms.motionSeconds,rain.material.uniforms.motionSeconds,
+      cloudShader.uniforms.cloudSeconds,roofShader.uniforms.roofMotionSeconds]) assert.equal(clock.value,ms/1000);
+    assert.deepEqual(sky.material.uniforms.airRotation.value.toArray(),[Math.cos(ms*.00000076),Math.sin(ms*.00000076)]);
+  }
+  checkFrame(wallMs); // Standalone yard uses its own clock.
+  scene.userData.animationTimeMs = 0;
+  checkFrame(0);
+  scene.userData.animationTimeMs = 3000;
+  checkFrame(3000);
+  wallMs += 60000;
+  checkFrame(3000); // A minute passed in MilkDrop.
+  scene.userData.animationTimeMs += 16;
+  checkFrame(3016);
+  motion.matches = true;
+  checkFrame(0);
+});
+
 test('precipitation lands on the flat deck and gable, leaving the street and footprint recess open', async () => {
   const {precipitationRoofs} = await import('../yard/roof-precipitation.js');
   const layout = {
