@@ -44,7 +44,7 @@
   let showing = false, remaining = yardMs, phaseTimer = 0, deadlineAt = 0;
   let choice = null;
   try { choice = localStorage.getItem(key); } catch {}
-  let catalog = [], bank = [], lite = false, history = [], position = -1;
+  let catalog = [], bank = [], history = [], position = -1;
   let preview = null;
   let target = null, loaded = null, loading = null, engine = null;
   let frame = 0, last = null, age = 0, departed = false, buffering = false;
@@ -67,8 +67,7 @@
     select.value = value;
     prev.disabled = next.disabled = value === 'off' || bank.length < 2;
     const name = target ? [target.label, target.author].filter(Boolean).join(' · ') : '';
-    let text = errorNote || (value === 'off' ? '' : name);
-    if (lite && text && !errorNote) text += ' · Лёгкий режим';
+    const text = errorNote || (value === 'off' ? '' : name);
     if (status.textContent !== text) status.textContent = text;
     status.title = text;
     row.querySelector('.milkdrop-transport').hidden = value === 'off';
@@ -117,7 +116,7 @@
   function retireEngine() {
     stopFrames();
     if (engine) {
-      // A canvas cannot switch between WebGL 2 and Canvas 2D contexts.
+      // The next engine needs a fresh canvas after its WebGL context is disposed.
       const retired = canvas;
       canvas = retired.cloneNode(false);
       canvas.width = canvas.height = 1; delete canvas.dataset.preset;
@@ -191,11 +190,11 @@
     sync();
   }
 
-  const selectionKey = () => 'inteon.milkdrop.selection.' + (lite ? 'lite' : 'v1');
+  const selectionKey = 'inteon.milkdrop.selection.v1';
 
   function readSelection() {
     try {
-      const saved = JSON.parse(localStorage.getItem(selectionKey()));
+      const saved = JSON.parse(localStorage.getItem(selectionKey));
       if (Array.isArray(saved)) return catalog.filter(item => saved.includes(item.id));
     } catch {}
     return [];
@@ -223,8 +222,8 @@
     let saved = true;
     try {
       if (entries.length && entries.length < catalog.length) {
-        localStorage.setItem(selectionKey(), JSON.stringify(entries.map(entry => entry.id)));
-      } else localStorage.removeItem(selectionKey());
+        localStorage.setItem(selectionKey, JSON.stringify(entries.map(entry => entry.id)));
+      } else localStorage.removeItem(selectionKey);
     } catch { saved = false; }
     if (entries.length && catalog.some(item => item.id === choice) && !entries.some(item => item.id === choice)) {
       store('auto');
@@ -300,7 +299,7 @@
 
   function fail(error, entry) {
     console.warn('MilkDrop:', error?.message || error);
-    if (!lite && error?.kind === 'preset' && entry && !failed.has(entry.id)) {
+    if (error?.kind === 'preset' && entry && !failed.has(entry.id)) {
       loaded = loading = null;
       stopFrames();
       failed.add(entry.id);
@@ -318,13 +317,13 @@
         return;
       }
     }
+    // Keep the yard visible if the curated presets cannot be rendered.
+    if (preview) dismissPicker();
     retireEngine();
-    if (!lite) {
-      lite = true;
-      installBank(window.InteonMilkDropLite.catalog);
-    } else {
-      target = null; errorNote = 'Визуализация недоступна на этом устройстве.'; controls();
-    }
+    changeScene(false);
+    target = null;
+    errorNote = 'Не удалось запустить MilkDrop.';
+    controls();
   }
 
   function playing() {
@@ -366,7 +365,7 @@
     }
     if (!engine) {
       try {
-        engine = (lite ? window.InteonMilkDropLite : window.InteonMilkDropEngine).create(canvas);
+        engine = window.InteonMilkDropEngine.create(canvas);
       } catch (error) { fail(error); return; }
     }
     if (last === null) resize();
@@ -399,7 +398,7 @@
   prev.addEventListener('click', () => step(-1, true));
   next.addEventListener('click', () => step(1, true));
   window.addEventListener('storage', e => {
-    if (e.key !== key && e.key !== selectionKey() && e.key !== null) return;
+    if (e.key !== key && e.key !== selectionKey && e.key !== null) return;
     if (preview) dismissPicker();
     if (e.key === key || e.key === null) choice = e.newValue;
     useSelection(readSelection());

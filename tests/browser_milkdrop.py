@@ -1,5 +1,7 @@
 """Exercise the published MilkDrop interface using real playback and rendered canvas pixels."""
+import json
 import sys
+from pathlib import Path
 from urllib.parse import urljoin
 
 from playwright.sync_api import sync_playwright
@@ -180,11 +182,16 @@ def exercise(browser, url, room):
         page.goto(urljoin(url, "listening-room.html") if room else url, wait_until="domcontentloaded")
         select = panel(page, room)
         assert select.input_value() == ("off" if room else "auto")
-        page.wait_for_function("document.querySelector('#milkdrop-preset').options.length >= 14")
-        options = select.locator("option").evaluate_all("options => options.map(o=>o.value)")
-        presets = [x for x in options if x not in ("off", "auto")]
-        assert len(set(options)) == len(options) and {"off", "auto"} <= set(options)
-        assert "ribbons" not in options
+        catalog_path = Path(__file__).resolve().parents[1] / "assets/milkdrop/catalog.v1.json"
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        presets = [entry["id"] for entry in catalog]
+        assert len(presets) == len(set(presets)) == 7
+        assert not {"off", "auto", "ribbons"}.intersection(presets)
+        # The controller installs the fetched catalog in one pass after the two controls.
+        page.wait_for_function("document.querySelector('#milkdrop-preset').options.length > 2")
+        options = select.locator("option").evaluate_all("items => items.map(o => [o.value, o.label])")
+        assert [value for value, label in options] == ["off", "auto", *presets], options
+        assert [label for value, label in options[2:]] == [entry["label"] for entry in catalog], options
 
         page.evaluate("localStorage.setItem('inteon.milkdrop.preset', 'ribbons')")
         page.reload(wait_until="domcontentloaded")
