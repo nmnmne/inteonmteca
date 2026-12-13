@@ -131,6 +131,33 @@ def current_preset(page, previous=None, expected=None, timeout=30_000):
     return page.locator("#milkdrop-overlay").get_attribute("data-preset")
 
 
+def next_from_yard(page):
+    canvas = page.locator("#milkdrop-overlay")
+    previous = canvas.get_attribute("data-preset")
+    page.evaluate("""() => {
+        milkdropTestSample.firstAfterArrow = null;
+        window.addEventListener('inteon-milkdrop-activity', () => {
+            milkdropTestSample.firstAfterArrow = document.querySelector('#milkdrop-overlay').dataset.preset;
+        }, {once: true});
+    }""")
+    # Hold just the JSON requested by this arrow. The page keeps painting, so a
+    # stale frame would expose the old preset before the new response is available.
+    held = []
+    page.route("**/assets/milkdrop/presets/*.json", lambda route: held.append(route), times=1)
+    page.locator("#milkdrop-next").click()
+    page.clock.run_for(350)
+    assert len(held) == 1, "The next preset was never requested"
+    try:
+        assert page.evaluate("milkdropTestSample.firstAfterArrow") is None, "A stale preset became visible during loading"
+        assert canvas.is_hidden(), "The courtyard disappeared before the new preset arrived"
+    finally:
+        held[0].continue_()
+    expect_render(page, True)
+    preset = current_preset(page, previous=previous)
+    assert page.evaluate("milkdropTestSample.firstAfterArrow") == preset
+    return preset
+
+
 def isolate_schedule(context):
     # Keep unrelated scheduled overlays clear of the transport while the clock jumps.
     context.add_init_script("""{
@@ -203,10 +230,7 @@ def exercise(browser, url, room):
 
         select = panel(page, room)
         assert select.input_value() == "auto"
-        # An arrow used during the courtyard minute immediately brings up MilkDrop.
-        page.locator("#milkdrop-next").click()
-        expect_render(page, True)
-        old = current_preset(page)
+        old = next_from_yard(page)
         page.locator("#milkdrop-next").click()
         current_preset(page, previous=old)
         assert select.input_value() == "auto"

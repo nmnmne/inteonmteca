@@ -374,7 +374,9 @@
     if (loading !== target && (loading || loaded !== target)) {
       const owner = engine, wanted = target;
       loading = wanted;
-      owner.setPreset(wanted, loaded && !preview ? 2 : 0).then(applied => {
+      // Only blend two presets during a continuous show. When the yard is
+      // visible an old preset must never become the new opening frame.
+      owner.setPreset(wanted, loaded && !preview && !canvas.hidden ? 2 : 0).then(applied => {
         if (owner !== engine || loading !== wanted) return;
         loading = null;
         if (!applied) return;
@@ -385,7 +387,7 @@
         loading = null; fail(error,wanted);
       });
     }
-    if (!frame && loaded) frame = requestAnimationFrame(draw);
+    if (!frame && loaded && (!canvas.hidden || loaded === target)) frame = requestAnimationFrame(draw);
   }
 
   select.addEventListener('change', () => {
