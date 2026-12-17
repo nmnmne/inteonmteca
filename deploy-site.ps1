@@ -110,6 +110,8 @@ $syncArgs = @(
   "--include", "compact-player.css",
   "--include", "compact-automix.js",
   "--include", "compact-player.js",
+  "--include", "eight-screens.js",
+  "--include", "eight-screens.css",
   "--include", "opening-track.js",
   "--include", "yard-desktop.css",
   "--include", "yard-desktop.js",

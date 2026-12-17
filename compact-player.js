@@ -90,7 +90,7 @@
   function drawIdle() {
     clearTimeout(idleTimer);
     if (!active() || document.hidden) return;
-    const held = openPanel || heldPointer !== null;
+    const held = openPanel || heldPointer !== null || (root.hasAttribute('data-screen') && !manualHide);
     const elapsed = held ? 0 : performance.now() - lastActivity;
     const ultra = elapsed >= ultraAfter, invisible = elapsed >= hiddenAfter;
     const wasUltra = root.hasAttribute('data-ultra');
@@ -101,11 +101,15 @@
     mini.toggleAttribute('data-resident-obstacle', ultra && !invisible);
     if (!held && !invisible) idleTimer = setTimeout(drawIdle, (ultra ? hiddenAfter : ultraAfter) - elapsed);
   }
+  let manualHide = false;
+  root.addEventListener('screens-change', wakeDisplay);
   function wakeDisplay() {
+    manualHide = false;
     lastActivity = performance.now();
     drawIdle();
   }
   function showUltra() {
+    manualHide = true;
     lastActivity = performance.now() - ultraAfter;
     drawIdle();
   }
