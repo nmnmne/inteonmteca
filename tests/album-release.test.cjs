@@ -70,3 +70,11 @@ test('English titles and controls reach every album screen and both legacy playe
   }
   assert.ok(read('deploy-site.ps1').includes('"--include", "en-yard.js"'));
 });
+
+test('Withdrawn recordings stay out of the public album and DJ analysis', () => {
+  const excluded = new Set(["eagle", "psychedelic", "acid rain", "mscl", "ktmn", "sgodheew"]);
+  for (const t of songs) {
+    assert.ok(!excluded.has(t.title.trim().toLowerCase()), t.title);
+    assert.doesNotMatch(t.audio, /\/(?:010|012|018|028|035|039)-/);
+  }
+});

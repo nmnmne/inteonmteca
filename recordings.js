@@ -331,34 +331,6 @@ window.INTEON_ALBUM = [
   },
   {
     "number": 10,
-    "title": "EAGLE",
-    "artist": "Matt",
-    "duration": 97.0971,
-    "lufs": -12.69,
-    "audio": "media/chernovik/010-1f545809c25db79f.flac",
-    "poster": "media/chernovik/010-poster-d56829238c6aa007.jpg",
-    "cinema": "media/chernovik/010-cine-1d3c5cce2a811f88.mp4",
-    "ai": "media/chernovik/010-ai-e29df979ba39de7f.mp4",
-    "video": "media/chernovik/010-art-d8c834c29ea66629.mp4",
-    "credits": [
-      32,
-      6,
-      11,
-      7,
-      15,
-      8,
-      28,
-      0,
-      3,
-      26,
-      1,
-      23,
-      5
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 11,
     "title": "F.U.R.Y.G.R.I.N",
     "artist": "Matt",
     "duration": 203.508,
@@ -401,59 +373,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 12,
-    "title": "Psychedelic",
-    "artist": "Matt",
-    "duration": 286.9431,
-    "lufs": -11.75,
-    "audio": "media/chernovik/012-805f38e45f5a29f2.flac",
-    "poster": "media/chernovik/012-poster-a0430b474a5335fb.jpg",
-    "cinema": "media/chernovik/012-cine-322a1c731f03bb62.mp4",
-    "ai": "media/chernovik/012-ai-ee85b0a4f3f98b9b.mp4",
-    "video": "media/chernovik/012-art-94e82cb898c38652.mp4",
-    "credits": [
-      32,
-      26,
-      11,
-      27,
-      12,
-      33,
-      13,
-      14,
-      31,
-      40,
-      21,
-      23,
-      15,
-      28,
-      16,
-      39,
-      7,
-      6,
-      5,
-      2,
-      41,
-      0,
-      18,
-      8,
-      9,
-      42,
-      19,
-      34,
-      1,
-      4,
-      30,
-      10,
-      38,
-      43,
-      17,
-      25,
-      22
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 13,
+    "number": 11,
     "title": "Read My Mind",
     "artist": "Matt",
     "duration": 247.6288,
@@ -507,7 +427,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 14,
+    "number": 12,
     "title": "Red Temblor",
     "artist": "Matt",
     "duration": 256.3276,
@@ -560,7 +480,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 15,
+    "number": 13,
     "title": "Schsthe",
     "artist": "Matt",
     "duration": 135.7986,
@@ -597,7 +517,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 16,
+    "number": 14,
     "title": "Sinking",
     "artist": "Matt",
     "duration": 445.1788,
@@ -651,7 +571,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 17,
+    "number": 15,
     "title": "Yes Future",
     "artist": "Matt",
     "duration": 185.6141,
@@ -694,55 +614,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 18,
-    "title": "Acid Rain",
-    "artist": "Matt",
-    "duration": 242.76,
-    "lufs": -13.42,
-    "audio": "media/chernovik/018-f93b226f13787f4f.flac",
-    "poster": "media/chernovik/018-poster-ab5ed51d92cc1ae7.jpg",
-    "cinema": "media/chernovik/018-cine-37b0b45dceca5a5c.mp4",
-    "video": "media/chernovik/018-art-4a5074b44a9f0b24.mp4",
-    "credits": [
-      37,
-      10,
-      11,
-      27,
-      40,
-      26,
-      22,
-      5,
-      9,
-      39,
-      33,
-      17,
-      23,
-      8,
-      1,
-      0,
-      41,
-      15,
-      32,
-      14,
-      31,
-      42,
-      7,
-      19,
-      30,
-      6,
-      4,
-      16,
-      34,
-      18,
-      12,
-      43,
-      28,
-      21
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 19,
+    "number": 16,
     "title": "2235",
     "artist": "Matt",
     "duration": 172.0947,
@@ -781,7 +653,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 20,
+    "number": 17,
     "title": "82F1E5",
     "artist": "Matt",
     "duration": 214.8451,
@@ -827,7 +699,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 21,
+    "number": 18,
     "title": "9dbstpsktch",
     "artist": "Matt",
     "duration": 159.9619,
@@ -868,7 +740,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 22,
+    "number": 19,
     "title": "sds",
     "artist": "smtr",
     "duration": 90.7233,
@@ -899,44 +771,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 23,
-    "title": "mscl",
-    "artist": "smtr",
-    "duration": 181.8645,
-    "lufs": -11.97,
-    "audio": "media/chernovik/028-4a90eaa72e7981d0.flac",
-    "poster": "media/chernovik/028-poster-27ab1094daa91582.jpg",
-    "cinema": "media/chernovik/028-cine-1dc797652a60ec94.mp4",
-    "video": "media/chernovik/028-art-ccadf1bdcd2187e2.mp4",
-    "credits": [
-      4,
-      16,
-      11,
-      7,
-      19,
-      41,
-      18,
-      39,
-      6,
-      30,
-      5,
-      9,
-      0,
-      1,
-      10,
-      27,
-      8,
-      22,
-      15,
-      34,
-      14,
-      32,
-      21
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 24,
+    "number": 20,
     "title": "ffv",
     "artist": "smtr",
     "duration": 202.0049,
@@ -981,7 +816,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 25,
+    "number": 21,
     "title": "rgkm",
     "artist": "smtr",
     "duration": 118.2825,
@@ -1016,7 +851,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 26,
+    "number": 22,
     "title": "0032_3",
     "artist": "smtr",
     "duration": 168.0,
@@ -1056,52 +891,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 27,
-    "title": "ktmn",
-    "artist": "smtr",
-    "duration": 202.449,
-    "lufs": -11.88,
-    "audio": "media/chernovik/035-d69a4f5c31814af5.flac",
-    "poster": "media/chernovik/035-poster-18d4800c9ad4a16e.jpg",
-    "cinema": "media/chernovik/035-cine-c073e4efa74b960d.mp4",
-    "video": "media/chernovik/035-art-992f464f42ce52be.mp4",
-    "credits": [
-      15,
-      18,
-      11,
-      30,
-      4,
-      33,
-      39,
-      41,
-      8,
-      20,
-      0,
-      26,
-      7,
-      6,
-      19,
-      23,
-      37,
-      14,
-      43,
-      12,
-      10,
-      34,
-      5,
-      27,
-      1,
-      9,
-      17,
-      22,
-      24,
-      40,
-      3
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 28,
+    "number": 23,
     "title": "Ara",
     "artist": "smtr",
     "duration": 177.5804,
@@ -1143,7 +933,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 29,
+    "number": 24,
     "title": "dll",
     "artist": "smtr",
     "duration": 188.4735,
@@ -1185,7 +975,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 30,
+    "number": 25,
     "title": "9",
     "artist": "smtr",
     "duration": 210.4686,
@@ -1229,33 +1019,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 31,
-    "title": "sgodheew",
-    "artist": "smtr",
-    "duration": 76.382,
-    "lufs": -12.1,
-    "audio": "media/chernovik/039-fe76b49be692297d.flac",
-    "poster": "media/chernovik/039-poster-6fd91421c9e8c99b.jpg",
-    "cinema": "media/chernovik/039-cine-a90e0372c90a4f08.mp4",
-    "video": "media/chernovik/039-art-ed0f90f601c7168b.mp4",
-    "credits": [
-      13,
-      11,
-      15,
-      14,
-      41,
-      2,
-      7,
-      39,
-      18,
-      30,
-      4,
-      27
-    ],
-    "vidsplay": true
-  },
-  {
-    "number": 32,
+    "number": 26,
     "title": "gtt",
     "artist": "smtr",
     "duration": 69.8,
@@ -1282,7 +1046,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 33,
+    "number": 27,
     "title": "rer",
     "artist": "smtr",
     "duration": 290.3249,
@@ -1333,7 +1097,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 34,
+    "number": 28,
     "title": "23",
     "artist": "smtr",
     "duration": 77.871,
@@ -1361,7 +1125,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 35,
+    "number": 29,
     "title": "hns",
     "artist": "smtr",
     "duration": 86.2041,
@@ -1390,7 +1154,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 36,
+    "number": 30,
     "title": "001",
     "artist": "smtr",
     "duration": 50.088,
@@ -1416,7 +1180,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 37,
+    "number": 31,
     "title": "yyytt",
     "artist": "smtr",
     "duration": 90.5926,
@@ -1442,7 +1206,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 38,
+    "number": 32,
     "title": "dwthm",
     "artist": "smtr",
     "duration": 334.8,
@@ -1494,7 +1258,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 39,
+    "number": 33,
     "title": "Neom",
     "artist": "smtr",
     "duration": 84.9,
@@ -1520,7 +1284,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 40,
+    "number": 34,
     "title": "0062",
     "artist": "smtr",
     "duration": 83.8,
@@ -1550,7 +1314,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 41,
+    "number": 35,
     "title": "bjhk",
     "artist": "smtr",
     "duration": 104.1241,
@@ -1583,7 +1347,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 42,
+    "number": 36,
     "title": "tma",
     "artist": "smtr",
     "duration": 173.173,
@@ -1623,7 +1387,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 43,
+    "number": 37,
     "title": "dea",
     "artist": "smtr",
     "duration": 194.978,
@@ -1664,7 +1428,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 44,
+    "number": 38,
     "title": "Killed a Dream for an Idea",
     "artist": "Matt & smtr",
     "duration": 174.4554,
@@ -1704,7 +1468,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 45,
+    "number": 39,
     "title": "exce",
     "artist": "smtr",
     "duration": 233.8482,
@@ -1752,7 +1516,7 @@ window.INTEON_ALBUM = [
     "vidsplay": true
   },
   {
-    "number": 46,
+    "number": 40,
     "title": "686",
     "artist": "smtr",
     "duration": 238.1584,
@@ -1762,7 +1526,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/055-art-6424812941b04b12.mp4"
   },
   {
-    "number": 47,
+    "number": 41,
     "title": "rzgd",
     "artist": "smtr",
     "duration": 75.938,
@@ -1772,7 +1536,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/056-art-6af87a9afaec3aca.mp4"
   },
   {
-    "number": 48,
+    "number": 42,
     "title": "adetd",
     "artist": "smtr",
     "duration": 84.0882,
@@ -1782,7 +1546,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/057-art-8ef3fd7a25ff9508.mp4"
   },
   {
-    "number": 49,
+    "number": 43,
     "title": "scnk",
     "artist": "smtr",
     "duration": 78.5,
@@ -1792,7 +1556,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/058-art-87cf52773abb1d76.mp4"
   },
   {
-    "number": 50,
+    "number": 44,
     "title": "mtx",
     "artist": "Matt feat. smtr",
     "duration": 218.72,
@@ -1802,7 +1566,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/059-art-e98a5df0210aa380.mp4"
   },
   {
-    "number": 51,
+    "number": 45,
     "title": "newmelody_6",
     "artist": "",
     "duration": 143.1622,
@@ -1812,7 +1576,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/062-art-82d7fc67d5afe910.mp4"
   },
   {
-    "number": 52,
+    "number": 46,
     "title": "HGA",
     "artist": "",
     "duration": 72.3703,
@@ -1822,7 +1586,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/063-art-241fdb7e019be8e5.mp4"
   },
   {
-    "number": 53,
+    "number": 47,
     "title": "asea",
     "artist": "smtr",
     "duration": 25.2865,
@@ -1832,7 +1596,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/065-art-4c624986620d76dd.mp4"
   },
   {
-    "number": 54,
+    "number": 48,
     "title": "826",
     "artist": "smtr",
     "duration": 37.296,
@@ -1842,7 +1606,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/066-art-c67d4f4774c0cebc.mp4"
   },
   {
-    "number": 55,
+    "number": 49,
     "title": "e23",
     "artist": "smtr",
     "duration": 43.704,
@@ -1852,7 +1616,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/067-art-54338c19fea35b76.mp4"
   },
   {
-    "number": 56,
+    "number": 50,
     "title": "fds",
     "artist": "smtr",
     "duration": 14.6286,
@@ -1862,7 +1626,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/068-art-99af25e113f5515e.mp4"
   },
   {
-    "number": 57,
+    "number": 51,
     "title": "sptb_2",
     "artist": "smtr",
     "duration": 280.0,
@@ -1872,7 +1636,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/069-art-c88fd1bb394d98ac.mp4"
   },
   {
-    "number": 58,
+    "number": 52,
     "title": "44444",
     "artist": "Matt feat. smtr",
     "duration": 249.0,
@@ -1882,7 +1646,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/071-art-259368602bb31c10.mp4"
   },
   {
-    "number": 59,
+    "number": 53,
     "title": "ufo",
     "artist": "Matt feat. smtr",
     "duration": 166.5882,
@@ -1892,7 +1656,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/072-art-00675805c6ab5b7a.mp4"
   },
   {
-    "number": 60,
+    "number": 54,
     "title": "bstr_4",
     "artist": "",
     "duration": 217.8724,
@@ -1902,7 +1666,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/073-art-59d4c4dbed48d24d.mp4"
   },
   {
-    "number": 61,
+    "number": 55,
     "title": "No Rsaeon",
     "artist": "smtr",
     "duration": 165.7,
@@ -1912,7 +1676,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/079-art-71aa1f2ba89be916.mp4"
   },
   {
-    "number": 62,
+    "number": 56,
     "title": "Not Found",
     "artist": "Matt feat. smtr",
     "duration": 128.1,
@@ -1922,7 +1686,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/081-art-9eda4b8a212e7def.mp4"
   },
   {
-    "number": 63,
+    "number": 57,
     "title": "n01dentity",
     "artist": "Matt & inteonmteca & smtr",
     "duration": 258.4,
@@ -1932,7 +1696,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/083-art-c4ec70d45997218c.mp4"
   },
   {
-    "number": 64,
+    "number": 58,
     "title": "deadsouls",
     "artist": "Matt & smtr & inteonmteca",
     "duration": 239.45,
@@ -1942,7 +1706,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/089-art-5c5564a262777a22.mp4"
   },
   {
-    "number": 65,
+    "number": 59,
     "title": "00005",
     "artist": "",
     "duration": 42.9474,
@@ -1952,7 +1716,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/105-art-1f6aacf126966e18.mp4"
   },
   {
-    "number": 66,
+    "number": 60,
     "title": "00003_2",
     "artist": "",
     "duration": 77.4193,
@@ -1962,7 +1726,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/107-art-ffaa7bbe40876837.mp4"
   },
   {
-    "number": 67,
+    "number": 61,
     "title": "00006",
     "artist": "",
     "duration": 45.7143,
@@ -1972,7 +1736,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/108-art-0f6df7efba42de75.mp4"
   },
   {
-    "number": 68,
+    "number": 62,
     "title": "Bdstg",
     "artist": "Matt & smtr",
     "duration": 120.9062,
@@ -1982,7 +1746,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/110-art-625234612a69b995.mp4"
   },
   {
-    "number": 69,
+    "number": 63,
     "title": "Scane",
     "artist": "Matt & smtr",
     "duration": 105.875,
@@ -1992,7 +1756,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/111-art-fc146693a90f527b.mp4"
   },
   {
-    "number": 70,
+    "number": 64,
     "title": "swrum",
     "artist": "smtr",
     "duration": 48.8109,
@@ -2002,7 +1766,7 @@ window.INTEON_ALBUM = [
     "video": "media/chernovik/113-art-d7b46ece71505d75.mp4"
   },
   {
-    "number": 71,
+    "number": 65,
     "title": "Szany",
     "artist": "Matt & smtr",
     "duration": 188.7343,
