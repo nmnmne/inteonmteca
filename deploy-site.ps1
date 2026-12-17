@@ -110,6 +110,13 @@ $syncArgs = @(
   "--include", "compact-player.css",
   "--include", "compact-automix.js",
   "--include", "compact-player.js",
+  "--include", "album.css",
+  "--include", "album.js",
+  "--include", "recordings.js",
+  "--include", "album-analysis.js",
+  "--include", "rainforest.js",
+  "--include", "eight-live.js",
+  "--include", "secret-fern.js",
   "--include", "eight-screens.js",
   "--include", "eight-screens.css",
   "--include", "opening-track.js",
@@ -209,6 +216,7 @@ function Read-PublicEntry([string]$path) {
   return $html -replace '\?v=[0-9A-Za-z._-]+', "?v=$version"
 }
 $indexHtml = Read-PublicEntry $indexPath
+$courtyardHtml = Read-PublicEntry (Join-Path $root "courtyard.html")
 $roomHtml = if (Test-Path -LiteralPath $roomIndexPath -PathType Leaf) { Read-PublicEntry $roomIndexPath }
 
 # Optional production bundle: one minified stylesheet and one minified script
@@ -348,6 +356,7 @@ foreach ($assetFile in $assetFiles) {
   foreach ($alias in $aliases) {
     $pattern = '((?:src|href)=")' + [regex]::Escape($alias) + '(?:\?[^" ]*)?"'
     $deployIndexHtml = [regex]::Replace($deployIndexHtml, $pattern, ('${1}' + $assetName + '"'))
+    $courtyardHtml = [regex]::Replace($courtyardHtml, $pattern, ('${1}' + $assetName + '"'))
     if ($null -ne $roomHtml) {
       $roomHtml = [regex]::Replace($roomHtml, $pattern, ('${1}' + $assetName + '"'))
     }
@@ -357,6 +366,7 @@ foreach ($assetFile in $assetFiles) {
 
 Write-Host ""
 # Publish entry points only after every dependency upload has succeeded.
+Publish-GzipAsset ([System.Text.Encoding]::UTF8.GetBytes($courtyardHtml)) "courtyard.html" "text/html; charset=utf-8" $noCache
 if ($null -ne $roomHtml) {
   $deployRoomPath = Join-Path $env:TEMP "inteonmteca-room-$version-$PID.html"
   try {
