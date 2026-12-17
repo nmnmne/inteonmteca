@@ -6,14 +6,14 @@
   if (!root || !dj) return;
   const panel = root.querySelector('.compact-display');
   const modes = [
-    ['Винил', '#ff976e', '#301615', '#985046'],
-    ['Магнитофон', '#efc77c', '#211a17', '#675340'],
-    ['Спектр', '#7fe9f8', '#061d29', '#1d4963'],
-    ['Орбита', '#ccb1ff', '#221736', '#684380'],
-    ['Уровни', '#f0ce94', '#2c1f16', '#986440'],
-    ['Рельеф', '#84e6bb', '#0a2423', '#196761'],
-    ['Сигнал', '#f99bc9', '#27132b', '#753354'],
-    ['Горизонт', '#ffc694', '#201c39', '#c46448']
+    ['Vinyl', '#ff976e', '#301615', '#985046'],
+    ['Tape', '#efc77c', '#211a17', '#675340'],
+    ['Spectrum', '#7fe9f8', '#061d29', '#1d4963'],
+    ['Orbit', '#ccb1ff', '#221736', '#684380'],
+    ['Meters', '#f0ce94', '#2c1f16', '#986440'],
+    ['Terrain', '#84e6bb', '#0a2423', '#196761'],
+    ['Signal', '#f99bc9', '#27132b', '#753354'],
+    ['Horizon', '#ffc694', '#201c39', '#c46448']
   ];
   const pref = 'inteon.screens.1';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,19 +25,19 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'faces-button';
-  button.title = 'Восемь экранов плеера';
+  button.title = 'Eight player screens';
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-controls', 'player-faces');
-  button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M7 11h2l2-4 2 7 2-3h2M8 21h8"/></svg><span>Экраны</span>';
+  button.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M7 11h2l2-4 2 7 2-3h2M8 21h8"/></svg><span>Screens</span>';
   root.querySelector('.compact-credit').before(button);
   const el = document.createElement('div');
   el.id = 'player-faces';
   el.innerHTML = '<div class="faces-art" aria-hidden="true"><canvas></canvas><canvas></canvas></div>' +
-    '<div class="faces-bar"><button class="faces-next" type="button" title="Следующий экран"></button>' +
-    '<div class="faces-tabs" role="group" aria-label="Экран плеера">' +
+    '<div class="faces-bar"><button class="faces-next" type="button" title="Next screen"></button>' +
+    '<div class="faces-tabs" role="group" aria-label="Player screen">' +
     modes.map(([name],i) => '<button type="button" data-face="'+i+'" title="'+name+'" aria-label="'+name+'"><b></b></button>').join('') +
-    '</div><button type="button" class="faces-auto" title="Плавная смена экранов" aria-label="Автосмена экранов">Смена</button>' +
-    '<button type="button" class="faces-close" title="Скрыть экраны" aria-label="Скрыть экраны"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7l6 6 6-6"/></svg></button></div>';
+    '</div><button type="button" class="faces-auto" title="Crossfade between screens" aria-label="Auto-rotate screens">Auto</button>' +
+    '<button type="button" class="faces-close" title="Hide screens" aria-label="Hide screens"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7l6 6 6-6"/></svg></button></div>';
   panel.prepend(el);
   const tabs = [...el.querySelectorAll('[data-face]')];
   const art = el.querySelector('.faces-art'), canvases = [...art.querySelectorAll('canvas')];
@@ -63,7 +63,7 @@
     panel.style.setProperty('--face-wash',e);
     root.dataset.screen = index;
     next.textContent = '0'+(index+1)+'  '+name;
-    next.setAttribute('aria-label',name+'. Следующий экран');
+    next.setAttribute('aria-label',name+'. Next screen');
     tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
     since = performance.now();
     live ^= 1;
@@ -161,7 +161,7 @@
     const stars=()=>{for(let i=1;i<=116;i++){
       rect(W*((Math.sin(i*12.23)*8+9+t*.001*(i%3))%1),H*((Math.cos(i*657.2)*8+9)%1),i%9?1:1.75,i%9?1:1.75,'rgba(255,244,218,'+(.35+.26*Math.cos(i+t))+')');
     }};
-    const artist=s.track?.artist||'inteonmteca', title=s.track?.title||'Музыка';
+    const artist=s.track?.artist||'inteonmteca', title=s.track?.title||'Music';
     if(k===0){
       const x=Math.max(r+14,.23*W),y=Y;
       rect(0,0,W,H,'#0a0b0d48');

@@ -55,3 +55,18 @@ test('The first page loads the player alone. The courtyard and both entrances sh
     assert.ok(page.includes(name)||yard.includes(name),name);
   }
 });
+
+test('English titles and controls reach every album screen and both legacy players', () => {
+  for (const file of ['index.html','courtyard.html','listening-room.html','yard/index.html']) {
+    assert.match(read(file), /<html lang="en"/);
+  }
+  for (const file of ['recordings.js','index.html','album.js','eight-screens.js','eight-live.js','secret-fern.js']) {
+    assert.doesNotMatch(read(file), /[А-Яа-яЁё]/u, file);
+  }
+  for (const file of ['courtyard.html','listening-room.html']) {
+    const source=read(file);
+    assert.ok(source.indexOf('en-yard.js')>source.indexOf('playlist-data.js'));
+    assert.ok(source.indexOf('en-yard.js')<source.indexOf('opening-track.js'));
+  }
+  assert.ok(read('deploy-site.ps1').includes('"--include", "en-yard.js"'));
+});

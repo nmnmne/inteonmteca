@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
-<title>Черновик · Интеонмтека</title>
+<title>Draft · inteonmteca</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2315171a%22/%3E%3Cpath d=%22M3 16h5l4-9 4 18 5-15 3 6h5%22 stroke=%22%23f1bf91%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E">
 <link rel="canonical" href="https://inteonmteca.online/">
-<meta name="description" content="Черновик — альбом с клипами и восемью живыми экранами. Интеонмтека.">
+<meta name="description" content="Listen to Draft on inteonmteca. Watch the films or explore eight sound-reactive screens.">
 <link rel="stylesheet" href="album.css?v=1">
 <script defer src="recordings.js?v=1"></script>
 <script defer src="eight-live.js?v=1"></script>
@@ -36,8 +36,8 @@
 <div class="shell">
 <header>
   <div class="brand">
-    <a id="door-key" href="#yard" title="Во двор" aria-label="Во двор Интеонмтеки"><svg class="logo" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 19h4l6-14 3 22 5-16 4 10 5-17 4 23 5-16 4 8h4"/></svg>
-    </a><img id="wordmark" src="assets/logo-wordmark.svg" alt="inteonmteca"><i class="sep"></i><h1>Черновик</h1>
+    <a id="door-key" href="#yard" title="Courtyard" aria-label="Enter the inteonmteca courtyard"><svg class="logo" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 19h4l6-14 3 22 5-16 4 10 5-17 4 23 5-16 4 8h4"/></svg>
+    </a><img id="wordmark" src="assets/logo-wordmark.svg" alt="inteonmteca"><i class="sep"></i><h1>Draft</h1>
   </div>
   <div class="stats"><span id="count"></span><i class="dot"></i><span id="runtime"></span></div>
 </header>
@@ -48,82 +48,82 @@
       <div id="media"></div>
       <div id="filmLayer" aria-hidden="true"></div>
       <canvas id="sky" hidden aria-hidden="true"></canvas>
-      <button id="hit" aria-label="Воспроизвести"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>
+      <button id="hit" aria-label="Play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>
       <a id="fscredit" href="https://www.vidsplay.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Stock footage by Vidsplay</a>
-      <button id="full" class="float" aria-label="Во весь экран" title="Во весь экран · F"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+      <button id="full" class="float" aria-label="Full screen" title="Full screen · F"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
       <div id="fscontrols">
-        <button id="fsplay" class="glass" aria-label="Воспроизвести"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-        <time id="fsTime">0:00</time><input id="fsseek" type="range" min="0" max="1" value="0" step=".05" aria-label="Позиция в треке">
-        <button id="fsnext" class="glass" aria-label="Следующий трек"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="fsplay" class="glass" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <time id="fsTime">0:00</time><input id="fsseek" type="range" min="0" max="1" value="0" step=".05" aria-label="Seek">
+        <button id="fsnext" class="glass" aria-label="Next track"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
       <div id="face-tools" hidden>
-        <span id="face-title"></span><div id="face-tabs" role="group" aria-label="Экраны"></div>
-        <button id="face-auto" title="Автосмена экранов каждые 18 секунд" aria-pressed="true">Авто</button>
+        <span id="face-title"></span><div id="face-tabs" role="group" aria-label="Screens"></div>
+        <button id="face-auto" title="Switch screens every 18 seconds" aria-pressed="true">Auto</button>
       </div>
       <div id="alert" role="status"></div>
     </div>
     <div id="creditbar" hidden>
       <a href="https://www.vidsplay.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Stock footage by Vidsplay</a>
-      <button id="credits" type="button" aria-haspopup="dialog" hidden>Титры и источники кадров</button>
+      <button id="credits" type="button" aria-haspopup="dialog" hidden>Credits and footage sources</button>
     </div>
     <div class="meta">
       <div class="headline">
         <div class="tag"><span class="tabular" id="position"></span><span id="genre"></span>
-          <button id="info" class="icon" aria-expanded="false" aria-controls="detail" aria-label="О записи" title="О записи"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
+          <button id="info" class="icon" aria-expanded="false" aria-controls="detail" aria-label="Track details" title="Track details"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
         </div>
         <h2 id="trackTitle" aria-live="polite"></h2>
       </div>
       <div id="detail" hidden></div>
-      <div class="modes" role="group" aria-label="Режим воспроизведения">
-        <button class="mode" id="lossless" data-mode="audio" aria-pressed="true" title="FLAC без потерь · 1"><svg aria-hidden="true"><use href="#i-audio"/></svg>FLAC</button>
-        <button class="mode" id="cinema" data-mode="cinema" aria-pressed="false" title="Клип из реальных съёмок · 2" hidden>Кино</button>
-        <button class="mode" id="ai" data-mode="ai" aria-pressed="false" title="Клип с нейросетевой графикой · 3" hidden>Нейро</button>
-        <button class="mode" id="film" data-mode="video" aria-pressed="false" title="Анимация · 4" hidden>Визуал</button>
-        <button class="mode" id="live" data-mode="live" aria-pressed="false" title="Визуализация по спектру звука · 5" hidden>Вживую</button>
+      <div class="modes" role="group" aria-label="Playback mode">
+        <button class="mode" id="lossless" data-mode="audio" aria-pressed="true" title="Lossless FLAC · 1"><svg aria-hidden="true"><use href="#i-audio"/></svg>FLAC</button>
+        <button class="mode" id="cinema" data-mode="cinema" aria-pressed="false" title="Live-action film · 2" hidden>Film</button>
+        <button class="mode" id="ai" data-mode="ai" aria-pressed="false" title="AI-generated video · 3" hidden>AI</button>
+        <button class="mode" id="film" data-mode="video" aria-pressed="false" title="Animated video · 4" hidden>Visuals</button>
+        <button class="mode" id="live" data-mode="live" aria-pressed="false" title="Live audio visualizer · 5" hidden>Live</button>
       </div>
     </div>
   </section>
   <section id="track-panel" class="playlist" aria-labelledby="listTitle">
     <div class="filters">
-      <h3 id="listTitle">Треки</h3>
-      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" autocomplete="off" placeholder="Поиск" aria-label="Поиск по трекам" aria-controls="songs"></label>
+      <h3 id="listTitle">Tracks</h3>
+      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search" aria-label="Search tracks" aria-controls="songs"></label>
     </div>
     <ol id="songs"></ol>
-    <div id="empty" hidden>Ничего не найдено<button id="clear">Сбросить поиск</button></div>
+    <div id="empty" hidden>No tracks found<button id="clear">Clear search</button></div>
     <span id="results" class="sr" role="status"></span>
   </section>
 </main>
-<footer class="dock" aria-label="Проигрыватель">
-  <button id="mobileTitle" aria-label="К обложке"></button>
+<footer class="dock" aria-label="Music player">
+  <button id="mobileTitle" aria-label="Back to artwork"></button>
   <div class="transport">
-    <button class="icon" id="prev" title="Предыдущий трек" aria-label="Предыдущий трек"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-    <button class="primary" id="play" aria-label="Воспроизвести" title="Воспроизвести · Пробел"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-    <button class="icon" id="next" title="Следующий трек" aria-label="Следующий трек"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button class="icon" id="prev" title="Previous track" aria-label="Previous track"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button class="primary" id="play" aria-label="Play" title="Play · Space"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+    <button class="icon" id="next" title="Next track" aria-label="Next track"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="seek">
-    <time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="1" step=".05" value="0" aria-label="Позиция в треке"><time id="total">0:00</time>
+    <time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="1" step=".05" value="0" aria-label="Seek"><time id="total">0:00</time>
   </div>
   <div class="sounds">
-    <button class="icon" id="mute" aria-label="Выключить звук" title="Выключить звук · M"><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
-    <input id="volume" type="range" min="0" max="1" step=".01" value=".78" aria-label="Громкость">
-    <button class="icon" id="repeat" aria-label="Повтор альбома" title="Повтор альбома" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg></button>
+    <button class="icon" id="mute" aria-label="Mute" title="Mute · M"><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
+    <input id="volume" type="range" min="0" max="1" step=".01" value=".78" aria-label="Volume">
+    <button class="icon" id="repeat" aria-label="Repeat album" title="Repeat album" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg></button>
   </div>
 </footer>
 </div>
 <div id="world" hidden>
   <canvas id="island" aria-hidden="true"></canvas>
-  <a id="back-home" class="window-key" href="#album" aria-label="Вернуться в плеер" title="Вернуться в плеер"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
-  <button id="open-list" class="window-key" aria-label="Список треков" aria-controls="track-panel" aria-expanded="false" title="Треки"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h9"/></svg></button>
+  <a id="back-home" class="window-key" href="#album" aria-label="Back to the player" title="Back to the player"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+  <button id="open-list" class="window-key" aria-label="Track list" aria-controls="track-panel" aria-expanded="false" title="Tracks"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h9"/></svg></button>
   <div id="forest-track"><small></small><strong></strong></div>
 </div>
 <dialog id="credits-sheet" aria-labelledby="credits-title">
-  <form method="dialog"><button class="window-key" aria-label="Закрыть титры" autofocus>×</button></form>
-  <h2 id="credits-title">Съёмки</h2>
-  <p>В клипе использованы фрагменты съёмок с монтажом, кадрированием и цветокоррекцией. Исходный звук заменён музыкой.</p>
+  <form method="dialog"><button class="window-key" aria-label="Close credits" autofocus>×</button></form>
+  <h2 id="credits-title">Film credits</h2>
+  <p>The footage was edited, cropped and color graded for this film. The music replaces the original sound.</p>
   <ol id="sources"></ol>
 </dialog>
-<dialog id="yard-door" aria-label="Двор Интеонмтеки">
-  <a class="window-key" href="#album" title="Вернуться в плеер" aria-label="Вернуться в плеер"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+<dialog id="yard-door" aria-label="inteonmteca courtyard">
+  <a class="window-key" href="#album" title="Back to the player" aria-label="Back to the player"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
 </dialog>
 
 </body>

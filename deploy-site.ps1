@@ -117,6 +117,7 @@ $syncArgs = @(
   "--include", "rainforest.js",
   "--include", "eight-live.js",
   "--include", "secret-fern.js",
+  "--include", "en-yard.js",
   "--include", "eight-screens.js",
   "--include", "eight-screens.css",
   "--include", "opening-track.js",

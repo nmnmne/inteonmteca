@@ -2,7 +2,7 @@
    All animation is local. The three input envelopes are the only audio data. */
 (() => {
   'use strict';
-  const names = ['Винил','Магнитофон','Спектр','Орбита','Уровни','Рельеф','Сигнал','Горизонт'];
+  const names = ['Vinyl','Tape','Spectrum','Orbit','Meters','Terrain','Signal','Horizon'];
   const {sin,cos,sqrt,abs,min,max,PI,exp,pow,floor} = Math, TAU=2*PI;
   const unit=x=>Number.isFinite(x)?min(1,max(0,x)):0;
   const ease=x=>x*x*(3-2*x);
@@ -284,7 +284,7 @@
         }
         for(let i=0;i<=n;i+=3)line(start+dx*i,top,start+dx*i,bottom,'#a4deec18');
         box(start,bottom,width,2,'#85eff9ab');
-        for(const [i,t] of ['НИЗ','СЕРЕДИНА','ВЕРХ'].entries()){
+        for(const [i,t] of ['LOW','MID','HIGH'].entries()){
           const x=start+width*(i+.5)/3,ty=bottom+H*.08;
           label(t,x,ty,portrait?19:18,'#8de6ed',width*.29,600);
           line(x-width*.125,ty-H*.035,x+width*.125,ty-H*.035,'#68f3ff68',1.5);
@@ -383,7 +383,7 @@
         const w=min(W*.78,H*.333);
         for(let j=0;j<3;j++)layout.push([X,Y+(j-1)*w*.841,w]);
       }
-      const letters=['НИЗ','СЕРЕДИНА','ВЕРХ'];
+      const letters=['LOW','MID','HIGH'];
       base(()=>{
         layers('#69553b52','#211d1a','#080707');
         for(let i=0;i<190;i++){const y=i*H/190;line(0,y,W,y,'#ffe9c205',1)}

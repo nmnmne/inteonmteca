@@ -9,13 +9,13 @@
   if (Array.isArray(window.INTEONMTECA_PLAYLIST)) {
     const ids=new Set(window.INTEONMTECA_PLAYLIST.map(t=>t.id));
     for (const t of window.INTEON_ALBUM || []) {
-      if (!ids.has(t.audio)) window.INTEONMTECA_PLAYLIST.push({id:t.audio,title:t.title,artist:t.artist||'Черновик',audio:t.audio,duration:t.duration});
+      if (!ids.has(t.audio)) window.INTEONMTECA_PLAYLIST.push({id:t.audio,title:t.title,artist:t.artist||'Draft',audio:t.audio,duration:t.duration});
     }
   }
   window.addEventListener('DOMContentLoaded',()=>{
     const button=document.createElement('button');
     button.id='fern';button.type='button';
-    button.title='После дождя';button.setAttribute('aria-label','Тропический лес');
+    button.title='After the rain';button.setAttribute('aria-label','Rainforest');
     button.innerHTML='<svg viewBox="0 0 32 32" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".12" d="M7 25C-1 6 19 11 26 3c1 16-3 25-19 22Z"/><path d="M4 29c4-8 12-9 17-18m-8 10-1-5m5 1h5"/></svg>';
     button.onclick=()=>send('forest');
     document.body.append(button);

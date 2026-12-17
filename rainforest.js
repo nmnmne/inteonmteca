@@ -1,4 +1,4 @@
-/* Золотая бухта · procedural rainforest for the album room */
+/* Golden Bay · procedural rainforest for the album room */
 (() => {
   'use strict';
   window.createRainforest = function createRainforest(canvas) {

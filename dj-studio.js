@@ -974,7 +974,7 @@
   });
   const openingTracks = orderedTracks();
   const openingA = openingTracks[0];
-  const openingB = openingTracks.find(track => track !== openingA && track.title === 'Виртуальная реальность') || openingTracks[1];
+  const openingB = openingTracks.find(track => track !== openingA && track.title === 'Virtual Reality') || openingTracks[1];
   if (openingA) engine.load('A', openingA);
   if (openingB) engine.load('B', openingB);
   let dailyOpeningPending = false;
