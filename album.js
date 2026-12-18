@@ -176,6 +176,7 @@ function attachFilm(){
   }
   v.addEventListener("error",()=>failedFilm(v));
   $("filmLayer").replaceChildren(v);
+  v.dataset.scene=mode;
   v.src=album[current][mode];
 }
 function detachAnalyser(){

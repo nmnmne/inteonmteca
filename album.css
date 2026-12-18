@@ -28,8 +28,8 @@ h1{font:italic 400 clamp(27px,2.2vw,39px)/1.1 Georgia,"Times New Roman",serif;le
 #screen{flex:1;min-height:0;min-width:0;isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#101014;box-shadow:0 12px 40px #0002}
 #screen::after{content:"";position:absolute;inset:0;border:1px solid #ffffff0f;border-radius:inherit;pointer-events:none}
 #ambient,#art,#screen video,#hit{position:absolute;inset:0;width:100%;height:100%}
-#ambient{z-index:-1;object-fit:cover;filter:blur(48px) brightness(.42) saturate(.9);transform:scale(1.3);opacity:.83}
-#art{object-fit:contain;filter:drop-shadow(0 10px 24px #0004);user-select:none;pointer-events:none}
+#ambient{z-index:-1;object-fit:cover;filter:blur(48px) brightness(.17) saturate(.8);transform:scale(1.3);opacity:.83}
+#art{object-fit:contain;user-select:none;pointer-events:none}
 #screen video{object-fit:contain;background:#030305}
 #screen audio{display:none}
 #hit{display:grid;place-items:center;color:white}
@@ -258,3 +258,8 @@ body:has(#yard-door[open]),body.in-forest{overflow:hidden}
  #forest-track{bottom:68px} #forest-track small{display:none}
  .in-forest .sounds #volume{width:54px}
 }
+/* Keep all chrome, captions and credits out of the picture grade. */
+#art{filter:url(#grade-cover)}
+.row img{filter:url(#grade-thumb)}
+#screen video{filter:url(#grade-film)}
+#screen video[data-scene="ai"],#sky,#island{filter:url(#grade-night)}
