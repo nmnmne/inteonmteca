@@ -136,6 +136,14 @@ const canAnalyze=Boolean(AC)&&/^https?:$/.test(location.protocol);
 const lessMotion=matchMedia("(prefers-reduced-motion: reduce)");
 let audioContext=null,source=null,analyser=null,bins=null,analyzed=null,liveUnavailable=false;
 let film=null,requestID=0,lastPaint=-1,levels=[0,0,0],lastSongTime=-1;
+const clipEffects=window.createClipMilkDrop?.($("filmLayer"),lessMotion);
+function updateClip(){
+  if(film)clipEffects?.sync(film,analyzed===media?source:null,playing&&!media.paused&&!media.seeking);
+}
+lessMotion.addEventListener("change",()=>{
+  if(film&&!lessMotion.matches)prepareAnalyser();
+  updateClip();
+});
 function available(t,k){
   if(k==="live")return !!ctx&&(!!t.spectrum?.length||(canAnalyze&&!liveUnavailable));
   return !!t[k];
@@ -161,6 +169,7 @@ function updateMode(){
 // FLAC is the only clock and the only audible source. Video switches, seeks
 // and decode failures cannot stop it or start a second soundtrack.
 function removeFilm(){
+  clipEffects?.clear();
   const prev=film;film=null;
   if(prev){prev.pause();prev.removeAttribute("src");prev.load();prev.remove()}
 }
@@ -185,6 +194,7 @@ function syncFilm(force=false){
   if(v.readyState>=2&&!v.seeking&&v.style.opacity!=="1"){
     v.style.opacity="1";art.hidden=true;
   }
+  updateClip();
 }
 function attachFilm(){
   const v=document.createElement("video");film=v;
@@ -193,6 +203,9 @@ function attachFilm(){
   v.style.opacity="0";
   for(const e of ["loadedmetadata","loadeddata","canplay","seeked","playing"]){
     v.addEventListener(e,()=>{if(v===film)syncFilm(e==="loadedmetadata")});
+  }
+  for(const e of ["pause","waiting","seeking","ended","resize"]){
+    v.addEventListener(e,()=>{if(v===film)updateClip()});
   }
   v.addEventListener("error",()=>failedFilm(v));
   $("filmLayer").replaceChildren(v);
@@ -207,7 +220,8 @@ function detachAnalyser(){
 function prepareAnalyser(){
   // File URLs can be opaque origins. Routing local FLAC through a media
   // element node can permanently mute it, so use the inline data there.
-  if(!canAnalyze||liveUnavailable||mode!=="live"||!media)return;
+  const needsSound=()=>mode==="live"||!!(film&&clipEffects&&!lessMotion.matches);
+  if(!canAnalyze||liveUnavailable||!needsSound()||!media)return;
   const el=media;
   const fail=()=>{
     if(el!==media)return;
@@ -221,7 +235,7 @@ function prepareAnalyser(){
   try{
     if(!audioContext)audioContext=new AC();
     const wire=()=>{
-      if(media!==el||mode!=="live"||analyzed===el||audioContext.state!=="running")return;
+      if(media!==el||!needsSound()||analyzed===el||audioContext.state!=="running")return;
       if(new URL(el.src,location.href).origin!==location.origin){fail();return}
       const node=audioContext.createAnalyser();
       node.fftSize=2048;node.smoothingTimeConstant=.72;node.minDecibels=-85;node.maxDecibels=-17;
@@ -230,6 +244,7 @@ function prepareAnalyser(){
       input.connect(audioContext.destination);
       input.connect(node);
       analyzed=el;source=input;analyser=node;
+      updateClip();
     };
     if(audioContext.state==="running")wire();
     else audioContext.resume().then(wire).catch(fail);
@@ -285,11 +300,14 @@ function animation(redraw=false){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>animation(true)).observe(screenBox);
 else window.addEventListener("resize",()=>animation(true));
-document.addEventListener("visibilitychange",()=>{animation(true);if(!document.hidden)syncFilm(true)});
+document.addEventListener("visibilitychange",()=>{animation(true);if(!document.hidden)syncFilm(true);else updateClip()});
 function setView(kind){
   removeFilm();
   mode=kind;updateMode();
-  if(overlayModes.includes(mode))attachFilm();
+  if(overlayModes.includes(mode)){
+    attachFilm();
+    if(playing)prepareAnalyser();
+  }
   else if(mode==="live")prepareAnalyser();
   animation(true);
 }

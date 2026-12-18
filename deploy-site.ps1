@@ -89,6 +89,7 @@ $syncArgs = @(
   "--include", "graphics-quality.js",
   "--include", "milkdrop-renderer.js",
   "--include", "milkdrop-engine.js",
+  "--include", "clip-milkdrop.js",
   "--include", "milkdrop-overlay.js",
 
   "--include", "theme-picker.js",

@@ -36,3 +36,13 @@ bc-879dc75eca5a00c1a453 — Eo.S. - glowsticks v2 03 music
 bc-40f7149beaec1d15f677 — shifter - tumbling cubes
 bc-20bc195893d39a49eaa0 — Eo.S. - glowsticks v2 05 and proton lights (+Krash′s beat code)
 bc-1a8f88f39a0bcd5794f3 — flexi + amandio c - organic12-3d-2
+bc-d3be8f4c760df7fb148d — martin - city of shadows
+bc-dfa96d64920ce431a74b — martin - frosty caves 2
+bc-cde3faf4396468a4f73a — martin - cope - laser dome
+bc-ecf6d38ffb25eb35cdbb — martin - glassball dance
+bc-a0381f592a26c4e55feb — Eo.S. - tumbler demon mix high fps Phat_edit
+bc-e9ee3e2a442f527689d5 — Martin - journey into space
+bc-8bf635fb5417ddd8f207 — flexi - lorenz attractor
+bc-c6e4fecf2289c82dd468 — Eo.S. - pointfield 01 complex
+bc-f9918c966f70c726e181 — martin - the Dome ps3
+bc-7a47d676bdd5d1e8ccbe — ORB - Solar Sail

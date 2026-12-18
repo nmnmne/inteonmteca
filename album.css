@@ -162,6 +162,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #sky{position:absolute;inset:0;width:100%;height:100%;background:#090c15;pointer-events:none}
 #filmLayer{position:absolute;inset:0;pointer-events:none}
 #filmLayer video{transition:opacity .2s}
+#clip-milkdrop{position:absolute;inset:0;margin:auto;opacity:.2;mix-blend-mode:screen;pointer-events:none}
 #creditbar{display:flex;flex-wrap:wrap;gap:4px 19px;align-items:center;margin-top:10px}
 #creditbar a{color:var(--dim);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff3a;font-size:12px;line-height:1.55}
 #creditbar a:hover,#creditbar a:focus-visible{color:var(--saffron)}

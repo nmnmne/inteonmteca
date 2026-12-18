@@ -53,7 +53,7 @@
     }
   }
 
-  function create(canvas) {
+  function create(canvas, {sourceNode = () => window.inteonAudioBands?.source(), loadData = fetchPreset} = {}) {
     let api = null, gl = null, visualizer = null, connected = null;
     let next = null, ready = false, disposed = false, request = null, waiting = 0;
     let width = canvas.width, height = canvas.height;
@@ -112,11 +112,11 @@
       const pending = request = new AbortController();
       next = null;
       try {
-        const [loaded, data] = await Promise.all([loadVendor(), fetchPreset(entry, pending)]);
+        const [loaded, data] = await Promise.all([loadVendor(), loadData(entry, pending)]);
         if (disposed || request !== pending) return false;
         api = loaded;
         next = {data, seconds: Math.max(0, blendSeconds)};
-        const source = window.inteonAudioBands?.source();
+        const source = sourceNode();
         if (source) {
           bind(source);
           applyPreset();
@@ -134,7 +134,7 @@
       if (disposed || (!next && !ready)) return false;
       if (gl.isContextLost()) throw new Error('Потерян контекст WebGL 2.');
       const dt = Math.min(0.25, Math.max(1 / 360, deltaSeconds || 1 / 60));
-      const source = window.inteonAudioBands?.source();
+      const source = sourceNode();
       if (!source || source.context.state !== 'running') {
         waiting += dt;
         if (waiting > 6) throw new Error('Нет сигнала с плеера.');
