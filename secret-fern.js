@@ -9,7 +9,7 @@
   if (Array.isArray(window.INTEONMTECA_PLAYLIST)) {
     const ids=new Set(window.INTEONMTECA_PLAYLIST.map(t=>t.id));
     for (const t of window.INTEON_ALBUM || []) {
-      if (!ids.has(t.audio)) window.INTEONMTECA_PLAYLIST.push({id:t.audio,title:t.title,artist:t.artist||'Draft',audio:t.audio,duration:t.duration});
+      if (!ids.has(t.audio)) window.INTEONMTECA_PLAYLIST.push({id:t.audio,title:t.title,artist:t.artist||'inteonmteca',audio:t.audio,duration:t.duration});
     }
   }
   window.addEventListener('DOMContentLoaded',()=>{

@@ -138,10 +138,11 @@ let audioContext=null,source=null,analyser=null,bins=null,analyzed=null,liveUnav
 let film=null,requestID=0,lastPaint=-1,levels=[0,0,0],lastSongTime=-1;
 const clipEffects=window.createClipMilkDrop?.($("filmLayer"),lessMotion);
 function updateClip(){
-  if(film)clipEffects?.sync(film,analyzed===media?source:null,playing&&!media.paused&&!media.seeking);
+  if(!media || scene!=="album" || mode==="live")return;
+  clipEffects?.sync(film||media,analyzed===media?source:null,playing&&!media.paused&&!media.seeking);
 }
 lessMotion.addEventListener("change",()=>{
-  if(film&&!lessMotion.matches)prepareAnalyser();
+  if(playing&&!lessMotion.matches)prepareAnalyser();
   updateClip();
 });
 function available(t,k){
@@ -180,7 +181,8 @@ function failedFilm(v){
 }
 function syncFilm(force=false){
   const v=film;
-  if(!v||!media||v.readyState<1||v.error||!Number.isFinite(v.duration))return;
+  if(!v){updateClip();return}
+  if(!media||v.readyState<1||v.error||!Number.isFinite(v.duration))return;
   const time=position(),target=Math.min(time,Math.max(0,v.duration-.045));
   const drift=target-v.currentTime;
   const play=playing&&!media.paused&&!media.seeking&&media.readyState>=3&&time<v.duration-.04;
@@ -220,7 +222,7 @@ function detachAnalyser(){
 function prepareAnalyser(){
   // File URLs can be opaque origins. Routing local FLAC through a media
   // element node can permanently mute it, so use the inline data there.
-  const needsSound=()=>mode==="live"||!!(film&&clipEffects&&!lessMotion.matches);
+  const needsSound=()=>mode==="live"||!!(scene==="album"&&clipEffects&&!lessMotion.matches);
   if(!canAnalyze||liveUnavailable||!needsSound()||!media)return;
   const el=media;
   const fail=()=>{
@@ -308,19 +310,20 @@ function setView(kind){
     attachFilm();
     if(playing)prepareAnalyser();
   }
-  else if(mode==="live")prepareAnalyser();
+  else if(mode==="live" || playing)prepareAnalyser();
+  updateClip();
   animation(true);
 }
 function updateLabels(){
   const t=album[current];
   if ('mediaSession' in navigator && window.MediaMetadata) {
     navigator.mediaSession.metadata=new MediaMetadata({
-      title:t.title, artist:t.artist||'inteonmteca', album:'Draft',
+      title:t.title, artist:t.artist||'inteonmteca', album:'inteonmteca',
       artwork:[{src:new URL(t.poster,location.href).href,type:'image/jpeg'}]
     });
   }
   $("trackTitle").textContent=t.title;$("trackTitle").title=t.title;
-  $("forest-track").querySelector("small").textContent=pad(t.number)+" · "+(t.artist||"Draft");
+  $("forest-track").querySelector("small").textContent=pad(t.number)+" · "+(t.artist||"inteonmteca");
   $("forest-track").querySelector("strong").textContent=t.title;
   $("genre").textContent=t.genre;$("genre").hidden=!t.genre;
   $("position").textContent=pad(t.number);
@@ -381,7 +384,7 @@ function status(on){
     decorate(el,on?"pause":"play",label," · Space");el.classList.toggle("pause",on);
   }
   rows[current].classList.toggle("live",on);
-  document.title=on?album[current].title+" — Draft":"Draft";
+  document.title=on?album[current].title+" — inteonmteca":"inteonmteca";
   syncFilm();animation();
 }
 function start(){
@@ -567,6 +570,7 @@ function switchScene(){
   scene=target;forestList(false);
   if(target==="yard"){
     previous=preference;yardTookOver=false;
+    clipEffects?.clear();
     if(mode!=="audio")setView("audio");
     preference="audio";
     iframe=document.createElement("iframe");iframe.src="courtyard.html";

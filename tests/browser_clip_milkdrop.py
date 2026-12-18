@@ -1,4 +1,4 @@
-"""Verify the Draft player mixes real WebGL frames into silent clips at 20%."""
+"""Verify 20% sound-reactive WebGL on covers and silent clips."""
 import sys
 import time
 
@@ -51,6 +51,19 @@ def wait_until(page, predicate, arg=None):
             return
         page.wait_for_timeout(80)
     raise AssertionError(f"Timed out waiting for {predicate[:100]} ({arg})")
+
+
+def expect_cover(page):
+    wait_until(page, """() => {
+        const c = document.querySelector('#clip-milkdrop');
+        const art = document.querySelector('#art');
+        return !document.querySelector('#filmLayer video') && !art.hidden && c?.dataset.preset &&
+            !c.hidden && +getComputedStyle(c).opacity === 0.2 &&
+            Math.abs(c.clientWidth-art.clientWidth)<2 && Math.abs(c.clientHeight-art.clientHeight)<2;
+    }""")
+    page.evaluate("clipProbe.hash = null; clipProbe.armed = true")
+    wait_until(page, "!clipProbe.armed")
+    assert page.evaluate("!(/draft/i.test(document.title + document.body.innerText + navigator.mediaSession?.metadata?.album))")
 
 
 def expect_clip(page, mode):
@@ -110,7 +123,7 @@ def exercise(browser, url, mobile):
         wait_until(page, "document.querySelector('#media audio').currentTime > 0.2")
         page.evaluate("clipProbe.audio = document.querySelector('#media audio')")
         assert page.evaluate("clipProbe.audio.currentSrc.endsWith('.flac')")
-        page.locator("#clip-milkdrop").wait_for(state="hidden")
+        expect_cover(page)
         presets = {}
         for mode in [*modes, "live", "audio"]:
             before = page.evaluate("clipProbe.audio.currentTime")
@@ -123,6 +136,8 @@ def exercise(browser, url, mobile):
                     expect_stopped(page)
                     page.locator("#hit").click()
                     expect_clip(page, mode)
+            elif mode == "audio":
+                expect_cover(page)
             else:
                 page.locator("#filmLayer video").wait_for(state="detached")
                 page.locator("#clip-milkdrop").wait_for(state="hidden")

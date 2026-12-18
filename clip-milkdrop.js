@@ -10,11 +10,21 @@
     const budget=small ? 360000 : 1440000;
     let pixels=budget, samples=0, elapsed=0;
 
-    // Match object-fit:contain, including portrait films and fullscreen letterboxing.
+    // The cover fills the player. Keep black bars clear when the source is contained.
     function resize(){
-      if(!canvas || !video.videoWidth || !video.videoHeight)return;
-      const ratio=Math.min(layer.clientWidth/video.videoWidth,layer.clientHeight/video.videoHeight);
-      const width=ratio*video.videoWidth, height=ratio*video.videoHeight;
+      if(!canvas)return;
+      let width=layer.clientWidth, height=layer.clientHeight;
+      const cover=video.tagName==="AUDIO";
+      if(!cover || document.fullscreenElement || document.webkitFullscreenElement){
+        const art=cover && document.getElementById("art");
+        const w=cover ? art.naturalWidth : video.videoWidth;
+        const h=cover ? art.naturalHeight : video.videoHeight;
+        if(w && h){
+          const ratio=Math.min(width/w,height/h);
+          width=w*ratio;
+          height=h*ratio;
+        }
+      }
       if(width<1 || height<1)return;
       canvas.style.width=width+"px";
       canvas.style.height=height+"px";
@@ -81,7 +91,8 @@
       }
     }
     function ready(){
-      return !document.hidden && !motion.matches && video && video.style.opacity==="1" &&
+      return !document.hidden && !motion.matches && video &&
+        (video.tagName==="AUDIO" || video.style.opacity==="1") &&
         !video.paused && !video.ended && !video.seeking && video.readyState>=2 &&
         source?.context.state==="running";
     }
@@ -138,6 +149,8 @@
         else if(!pending)next();
       }catch(error){handleError(error)}
     }
+    document.getElementById("art").addEventListener("load",resize);
+    document.addEventListener("fullscreenchange",resize);
     return {sync,clear};
   };
 })();

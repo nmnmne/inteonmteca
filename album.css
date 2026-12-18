@@ -18,9 +18,9 @@ header{height:clamp(76px,10.8vh,133px);justify-content:space-between}
 .brand{gap:20px}
 .logo{width:42px;height:31px;color:var(--saffron);stroke-width:2}
 .artist{font-size:14px;letter-spacing:.24em;font-weight:650;text-transform:uppercase}
-.sep{width:1px;height:22px;background:#ffffff30}
+
 h1,h2,h3,p{margin:0}
-h1{font:italic 400 clamp(27px,2.2vw,39px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+.brand h1{display:flex;align-items:center}
 .stats{gap:12px;color:var(--dim);font-size:14px}
 .dot{width:3px;height:3px;border-radius:50%;background:currentColor;display:inline-block;opacity:.72}
 .room{min-height:0;align-items:stretch;gap:var(--gap);padding-bottom:clamp(18px,3.8vh,48px)}
@@ -136,7 +136,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 @media(max-width:860px),(max-height:500px){
   :root{--edge:clamp(16px,5vw,36px)}
   .shell{height:auto;display:block;padding-bottom:calc(155px + env(safe-area-inset-bottom))}
-  header{height:74px}.brand{gap:13px}.logo{width:32px}.artist{font-size:12px}.sep{height:17px}
+  header{height:74px}.brand{gap:13px}.logo{width:32px}.artist{font-size:12px}
   .stats{font-size:12px;gap:7px}.room{display:block;padding-bottom:0}
   .playlist{width:100%;margin-top:24px}.filters{padding:0 0 10px}
   #screen{flex:none;height:clamp(230px,40svh,510px)}#screen:fullscreen{height:100%;width:100%}
@@ -194,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 #door-key:hover,#door-key:focus-visible { transform:scale(1.09);filter:drop-shadow(0 0 7px #ffbd77b0) }
 #wordmark{height:25px; width:116px; object-fit:contain;opacity:.94}
 .brand{gap:16px}
-.brand .sep{margin-inline:2px}
+
 #screen:not(.playing) #hit span{opacity:.93}
 #screen #hit:hover span{background-color:#16171abb;transform:scale(1.08)}
 #art{width:100%;height:100%;object-fit:cover}
@@ -252,7 +252,7 @@ body:has(#yard-door[open]),body.in-forest{overflow:hidden}
   .in-forest.show-list .playlist{bottom:calc(110px + env(safe-area-inset-bottom))}
   #wordmark{width:92px}.brand{gap:11px}
 }
-@media(max-width:540px){#wordmark,.brand .sep{display:none}#hit span{width:50px;height:50px}.stats{gap:5px}}
+@media(max-width:540px){#wordmark{width:88px}#hit span{width:50px;height:50px}.stats{gap:5px}}
 @media(max-height:500px) and (orientation:landscape){
  .in-forest .dock{display:flex;width:94%;height:53px;gap:16px}
  .in-forest.show-list .playlist{bottom:70px}
