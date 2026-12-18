@@ -2,12 +2,27 @@
 window.INTEON_ALBUM = [
   {
     "number": 1,
+    "title": "newmelody_6",
+    "artist": "",
+    "duration": 143.1622,
+    "lufs": -14.99,
+    "audio": "media/chernovik/062-fe65e96360a4ea12.flac",
+    "poster": "media/chernovik/062-poster-076c65a9115fe063.jpg",
+    "video": "media/chernovik/062-art-82d7fc67d5afe910.mp4",
+    "tone": [
+      7,
+      167,
+      197
+    ]
+  },
+  {
+    "number": 2,
     "title": "inteonmteca",
     "artist": "smtr",
     "duration": 148.2009,
     "lufs": -13.16,
-    "audio": "media/chernovik/001-f14abf8f7dfd0657.flac",
-    "poster": "media/chernovik/001-poster-8e7c416489cac0a1.jpg",
+    "audio": "media/chernovik/001-229cbd90083661e5.flac",
+    "poster": "media/chernovik/001-poster-23fa4cf0031316a6.jpg",
     "cinema": "media/chernovik/001-cine-26034d05e4c66322.mp4",
     "ai": "media/chernovik/001-ai-52bef832f9e5749c.mp4",
     "video": "media/chernovik/001-art-dba3ea6aa526ea8b.mp4",
@@ -33,16 +48,21 @@ window.INTEON_ALBUM = [
       18,
       19
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      2,
+      131,
+      171
+    ]
   },
   {
-    "number": 2,
+    "number": 3,
     "title": "neurocybertronic",
     "artist": "",
     "duration": 84.0625,
     "lufs": -11.88,
-    "audio": "media/chernovik/002-a6ee24f6ca064b29.flac",
-    "poster": "media/chernovik/002-poster-7dc657558383ff10.jpg",
+    "audio": "media/chernovik/002-cb704895480abeb4.flac",
+    "poster": "media/chernovik/002-poster-af5cfb40b71f76f6.jpg",
     "cinema": "media/chernovik/002-cine-030972f6b315dcac.mp4",
     "ai": "media/chernovik/002-ai-08c3cfe686ab9ff9.mp4",
     "video": "media/chernovik/002-art-5ec3d0fc2bc0d35d.mp4",
@@ -62,16 +82,21 @@ window.INTEON_ALBUM = [
       0,
       27
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      5,
+      200,
+      225
+    ]
   },
   {
-    "number": 3,
+    "number": 4,
     "title": "Recursive",
     "artist": "smtr & Boom",
     "duration": 128.0,
     "lufs": -12.14,
-    "audio": "media/chernovik/003-5def9b364ce4d44f.flac",
-    "poster": "media/chernovik/003-poster-0be83bc8d013a351.jpg",
+    "audio": "media/chernovik/003-b94ac2a4f6c5060f.flac",
+    "poster": "media/chernovik/003-poster-98e32a8dd45530cb.jpg",
     "cinema": "media/chernovik/003-cine-cf6ea3f1a996cfa0.mp4",
     "ai": "media/chernovik/003-ai-cb0c517e34da399e.mp4",
     "video": "media/chernovik/003-art-b102a676cbb82a44.mp4",
@@ -99,16 +124,21 @@ window.INTEON_ALBUM = [
       32,
       10
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      213,
+      227
+    ]
   },
   {
-    "number": 4,
+    "number": 5,
     "title": "pvvmb",
     "artist": "smtr",
     "duration": 146.203,
     "lufs": -14.71,
-    "audio": "media/chernovik/004-365f7f4c48286b7c.flac",
-    "poster": "media/chernovik/004-poster-179e969475ce5da6.jpg",
+    "audio": "media/chernovik/004-48c3416a4d1f4523.flac",
+    "poster": "media/chernovik/004-poster-9ec2a31b68e4db7c.jpg",
     "cinema": "media/chernovik/004-cine-1134b11b0ac1d9f9.mp4",
     "ai": "media/chernovik/004-ai-2599614371b4766c.mp4",
     "video": "media/chernovik/004-art-512d5c39a393fa37.mp4",
@@ -138,15 +168,20 @@ window.INTEON_ALBUM = [
       3,
       12
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      153,
+      190
+    ]
   },
   {
-    "number": 5,
+    "number": 6,
     "title": "Phony Memories",
     "artist": "Matt",
     "duration": 122.5,
     "lufs": -13.53,
-    "audio": "media/chernovik/005-af92e853f1c7d8fe.flac",
+    "audio": "media/chernovik/005-720e11912b79a0a5.flac",
     "poster": "media/chernovik/005-poster-5b46c6ac6feefc61.jpg",
     "cinema": "media/chernovik/005-cine-3e7c70feeadb720e.mp4",
     "ai": "media/chernovik/005-ai-b12a307430ff255a.mp4",
@@ -175,16 +210,21 @@ window.INTEON_ALBUM = [
       25,
       15
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      15,
+      131,
+      174
+    ]
   },
   {
-    "number": 6,
+    "number": 7,
     "title": "0058",
     "artist": "",
     "duration": 130.0,
     "lufs": -13.2,
-    "audio": "media/chernovik/006-13867ccf10614bf9.flac",
-    "poster": "media/chernovik/006-poster-e51ca5f709270dfd.jpg",
+    "audio": "media/chernovik/006-7399248c34b141ab.flac",
+    "poster": "media/chernovik/006-poster-39e9c3edd3b3d089.jpg",
     "cinema": "media/chernovik/006-cine-22065fb3f6fab6ef.mp4",
     "ai": "media/chernovik/006-ai-6810cd82d3f948f8.mp4",
     "video": "media/chernovik/006-art-501b4be131448544.mp4",
@@ -211,16 +251,21 @@ window.INTEON_ALBUM = [
       24,
       12
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      150,
+      195
+    ]
   },
   {
-    "number": 7,
+    "number": 8,
     "title": "deeptriphop",
     "artist": "",
     "duration": 80.6349,
     "lufs": -12.24,
-    "audio": "media/chernovik/007-c383eb711029433c.flac",
-    "poster": "media/chernovik/007-poster-a063465e994eee1d.jpg",
+    "audio": "media/chernovik/007-a3c93e37c568d756.flac",
+    "poster": "media/chernovik/007-poster-11185d7484596bac.jpg",
     "cinema": "media/chernovik/007-cine-8c090751eb6e2dbf.mp4",
     "ai": "media/chernovik/007-ai-284bb626a7201064.mp4",
     "video": "media/chernovik/007-art-5a4f9e515f7749c4.mp4",
@@ -240,16 +285,21 @@ window.INTEON_ALBUM = [
       34,
       13
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      150,
+      196
+    ]
   },
   {
-    "number": 8,
+    "number": 9,
     "title": "Artificial Reality",
     "artist": "Matt",
     "duration": 132.037,
     "lufs": -11.79,
-    "audio": "media/chernovik/008-5dd3f291e3bb8070.flac",
-    "poster": "media/chernovik/008-poster-05ea58f40fc4137a.jpg",
+    "audio": "media/chernovik/008-f18b49e671b896d0.flac",
+    "poster": "media/chernovik/008-poster-e97a648bd2ab4ec1.jpg",
     "cinema": "media/chernovik/008-cine-df9a6be797b33d2f.mp4",
     "ai": "media/chernovik/008-ai-fb8b89ac63f8d652.mp4",
     "video": "media/chernovik/008-art-7a99276d937342dc.mp4",
@@ -279,16 +329,21 @@ window.INTEON_ALBUM = [
       32,
       20
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      208,
+      224
+    ]
   },
   {
-    "number": 9,
+    "number": 10,
     "title": "Do Not Hurt",
     "artist": "Matt",
     "duration": 219.4166,
     "lufs": -11.76,
-    "audio": "media/chernovik/009-b0da4d9988c76bf8.flac",
-    "poster": "media/chernovik/009-poster-46cc9e44c942a99d.jpg",
+    "audio": "media/chernovik/009-120aa7c246751cf0.flac",
+    "poster": "media/chernovik/009-poster-cbe520b89654db67.jpg",
     "cinema": "media/chernovik/009-cine-dd79425d8b25423b.mp4",
     "ai": "media/chernovik/009-ai-ffe340b0f6693867.mp4",
     "video": "media/chernovik/009-art-08ed9ae7470a934c.mp4",
@@ -327,16 +382,21 @@ window.INTEON_ALBUM = [
       20,
       24
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      143,
+      182
+    ]
   },
   {
-    "number": 10,
+    "number": 11,
     "title": "F.U.R.Y.G.R.I.N",
     "artist": "Matt",
     "duration": 203.508,
     "lufs": -11.82,
     "audio": "media/chernovik/011-c69d5ce23ba19198.flac",
-    "poster": "media/chernovik/011-poster-df6396c9f4d58983.jpg",
+    "poster": "media/chernovik/011-poster-eeeee95c25199c4a.jpg",
     "cinema": "media/chernovik/011-cine-87368a30783ff159.mp4",
     "ai": "media/chernovik/011-ai-1b6bc3b0da75d931.mp4",
     "video": "media/chernovik/011-art-42380e7bcaa967ad.mp4",
@@ -370,16 +430,21 @@ window.INTEON_ALBUM = [
       41,
       6
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      5,
+      183,
+      216
+    ]
   },
   {
-    "number": 11,
+    "number": 12,
     "title": "Read My Mind",
     "artist": "Matt",
     "duration": 247.6288,
     "lufs": -11.75,
-    "audio": "media/chernovik/013-2d53a6105c68b508.flac",
-    "poster": "media/chernovik/013-poster-9334ee5a3855f6d2.jpg",
+    "audio": "media/chernovik/013-b1421fba4458c507.flac",
+    "poster": "media/chernovik/013-poster-b952a4765b978964.jpg",
     "cinema": "media/chernovik/013-cine-47f91fde2c6b695a.mp4",
     "ai": "media/chernovik/013-ai-1b2ba5e1656989f2.mp4",
     "video": "media/chernovik/013-art-56e04fdf41823e51.mp4",
@@ -424,16 +489,21 @@ window.INTEON_ALBUM = [
       25,
       23
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      133,
+      182
+    ]
   },
   {
-    "number": 12,
+    "number": 13,
     "title": "Red Temblor",
     "artist": "Matt",
     "duration": 256.3276,
     "lufs": -11.75,
-    "audio": "media/chernovik/014-0d425e1d11ca36ad.flac",
-    "poster": "media/chernovik/014-poster-50dbcf1e474a2ee5.jpg",
+    "audio": "media/chernovik/014-df2ac315a8bc8bd7.flac",
+    "poster": "media/chernovik/014-poster-2ce4b68ef9a7a2ce.jpg",
     "cinema": "media/chernovik/014-cine-cd40e5917a738197.mp4",
     "ai": "media/chernovik/014-ai-25f2000dba40fa3e.mp4",
     "video": "media/chernovik/014-art-dd2d76906fbd8b7d.mp4",
@@ -477,16 +547,21 @@ window.INTEON_ALBUM = [
       44,
       24
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      137,
+      181
+    ]
   },
   {
-    "number": 13,
+    "number": 14,
     "title": "Schsthe",
     "artist": "Matt",
     "duration": 135.7986,
     "lufs": -11.75,
-    "audio": "media/chernovik/015-c505eaff04b901c1.flac",
-    "poster": "media/chernovik/015-poster-a5beeb5064346755.jpg",
+    "audio": "media/chernovik/015-aa09d25fb833e428.flac",
+    "poster": "media/chernovik/015-poster-8231ce9cd56e2991.jpg",
     "cinema": "media/chernovik/015-cine-71aa267f1d4cdb69.mp4",
     "video": "media/chernovik/015-art-00ec424f86fea74b.mp4",
     "credits": [
@@ -514,16 +589,21 @@ window.INTEON_ALBUM = [
       32,
       3
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      175,
+      207
+    ]
   },
   {
-    "number": 14,
+    "number": 15,
     "title": "Sinking",
     "artist": "Matt",
     "duration": 445.1788,
     "lufs": -11.75,
-    "audio": "media/chernovik/016-2852416307d3e740.flac",
-    "poster": "media/chernovik/016-poster-46fd9a5be4d1b918.jpg",
+    "audio": "media/chernovik/016-a7fd4e14b495466b.flac",
+    "poster": "media/chernovik/016-poster-4c3dc8164e0b4e9c.jpg",
     "cinema": "media/chernovik/016-cine-bd843100e24b93d9.mp4",
     "video": "media/chernovik/016-art-782d632929c542b5.mp4",
     "credits": [
@@ -568,16 +648,21 @@ window.INTEON_ALBUM = [
       2,
       20
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      2,
+      131,
+      184
+    ]
   },
   {
-    "number": 15,
+    "number": 16,
     "title": "Yes Future",
     "artist": "Matt",
     "duration": 185.6141,
     "lufs": -11.75,
-    "audio": "media/chernovik/017-87958e80fe61620c.flac",
-    "poster": "media/chernovik/017-poster-df34b1302aae10b6.jpg",
+    "audio": "media/chernovik/017-c252808a3bae5c64.flac",
+    "poster": "media/chernovik/017-poster-3e24208cfce934df.jpg",
     "cinema": "media/chernovik/017-cine-16b45107bee3c2c2.mp4",
     "video": "media/chernovik/017-art-0ff9529684fd3038.mp4",
     "credits": [
@@ -611,16 +696,21 @@ window.INTEON_ALBUM = [
       41,
       24
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      134,
+      183
+    ]
   },
   {
-    "number": 16,
+    "number": 17,
     "title": "2235",
     "artist": "Matt",
     "duration": 172.0947,
     "lufs": -13.58,
-    "audio": "media/chernovik/019-f814a5f0fbc16599.flac",
-    "poster": "media/chernovik/019-poster-04b27c8fa92ea39f.jpg",
+    "audio": "media/chernovik/019-caa72c9d23af6e14.flac",
+    "poster": "media/chernovik/019-poster-aacf9faea5d7bb10.jpg",
     "cinema": "media/chernovik/019-cine-c6f5268229081e0c.mp4",
     "video": "media/chernovik/019-art-ce8c5d1a272d01e3.mp4",
     "credits": [
@@ -650,16 +740,21 @@ window.INTEON_ALBUM = [
       17,
       22
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      5,
+      183,
+      221
+    ]
   },
   {
-    "number": 17,
+    "number": 18,
     "title": "82F1E5",
     "artist": "Matt",
     "duration": 214.8451,
     "lufs": -11.88,
-    "audio": "media/chernovik/020-283b7d1db506c6e3.flac",
-    "poster": "media/chernovik/020-poster-6d796ccd37ef29df.jpg",
+    "audio": "media/chernovik/020-4f14a0d2de705f5a.flac",
+    "poster": "media/chernovik/020-poster-bf0e79d9b580d9f2.jpg",
     "cinema": "media/chernovik/020-cine-1a6130f85682c199.mp4",
     "video": "media/chernovik/020-art-2da40c1c8cac7a6b.mp4",
     "credits": [
@@ -696,16 +791,21 @@ window.INTEON_ALBUM = [
       13,
       28
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      165,
+      198
+    ]
   },
   {
-    "number": 18,
+    "number": 19,
     "title": "9dbstpsktch",
     "artist": "Matt",
     "duration": 159.9619,
     "lufs": -11.75,
-    "audio": "media/chernovik/021-ad6bba169b491992.flac",
-    "poster": "media/chernovik/021-poster-1371ba46769648ae.jpg",
+    "audio": "media/chernovik/021-60b241d9e4fbc8b2.flac",
+    "poster": "media/chernovik/021-poster-ec6c08e5f456900a.jpg",
     "cinema": "media/chernovik/021-cine-7f4b21002e997729.mp4",
     "video": "media/chernovik/021-art-f6520f80567a53aa.mp4",
     "credits": [
@@ -737,16 +837,21 @@ window.INTEON_ALBUM = [
       42,
       23
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      183,
+      225
+    ]
   },
   {
-    "number": 19,
+    "number": 20,
     "title": "sds",
     "artist": "smtr",
     "duration": 90.7233,
     "lufs": -11.76,
-    "audio": "media/chernovik/027-20fb7b848c673818.flac",
-    "poster": "media/chernovik/027-poster-7f009c7bf76d5936.jpg",
+    "audio": "media/chernovik/027-82385ba9cbacbc85.flac",
+    "poster": "media/chernovik/027-poster-f75fcd5d38a6e166.jpg",
     "cinema": "media/chernovik/027-cine-b48e3cadb77b473d.mp4",
     "video": "media/chernovik/027-art-622ea786b85319e3.mp4",
     "credits": [
@@ -768,16 +873,21 @@ window.INTEON_ALBUM = [
       39,
       22
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      2,
+      116,
+      164
+    ]
   },
   {
-    "number": 20,
+    "number": 21,
     "title": "ffv",
     "artist": "smtr",
     "duration": 202.0049,
     "lufs": -14.98,
-    "audio": "media/chernovik/029-7e325fa38c29d189.flac",
-    "poster": "media/chernovik/029-poster-2fcf605c472a0fd3.jpg",
+    "audio": "media/chernovik/029-16e63ea08cd0fefa.flac",
+    "poster": "media/chernovik/029-poster-3a6425118c85e415.jpg",
     "cinema": "media/chernovik/029-cine-4f19eb1dd7e3e714.mp4",
     "video": "media/chernovik/029-art-0f8ff70235ac54d6.mp4",
     "credits": [
@@ -813,16 +923,21 @@ window.INTEON_ALBUM = [
       32,
       15
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      208,
+      226
+    ]
   },
   {
-    "number": 21,
+    "number": 22,
     "title": "rgkm",
     "artist": "smtr",
     "duration": 118.2825,
     "lufs": -13.16,
-    "audio": "media/chernovik/031-fc9f6f1b97e31d31.flac",
-    "poster": "media/chernovik/031-poster-37e40e3e067398ed.jpg",
+    "audio": "media/chernovik/031-a0f54c29b4701751.flac",
+    "poster": "media/chernovik/031-poster-889ad158889634e1.jpg",
     "cinema": "media/chernovik/031-cine-5f2fa092a85d6bbf.mp4",
     "video": "media/chernovik/031-art-896caeecc2877706.mp4",
     "credits": [
@@ -848,16 +963,21 @@ window.INTEON_ALBUM = [
       6,
       14
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      168,
+      193
+    ]
   },
   {
-    "number": 22,
+    "number": 23,
     "title": "0032_3",
     "artist": "smtr",
     "duration": 168.0,
     "lufs": -14.85,
-    "audio": "media/chernovik/033-c8ef1ec75b957e3f.flac",
-    "poster": "media/chernovik/033-poster-79b0296384ddd81a.jpg",
+    "audio": "media/chernovik/033-d111038e18faf4ca.flac",
+    "poster": "media/chernovik/033-poster-29e3aba71d913073.jpg",
     "cinema": "media/chernovik/033-cine-a9818acfa6801e06.mp4",
     "video": "media/chernovik/033-art-79fe734cac62e66f.mp4",
     "credits": [
@@ -888,16 +1008,21 @@ window.INTEON_ALBUM = [
       1,
       20
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      172,
+      208
+    ]
   },
   {
-    "number": 23,
+    "number": 24,
     "title": "Ara",
     "artist": "smtr",
     "duration": 177.5804,
     "lufs": -13.93,
-    "audio": "media/chernovik/036-6f83795e617f5281.flac",
-    "poster": "media/chernovik/036-poster-b255f9b6c6f7d350.jpg",
+    "audio": "media/chernovik/036-d8263c3011b23c2b.flac",
+    "poster": "media/chernovik/036-poster-29c6c76c6f9a9a93.jpg",
     "cinema": "media/chernovik/036-cine-582982db208b5a1b.mp4",
     "video": "media/chernovik/036-art-adf2b134927bf691.mp4",
     "credits": [
@@ -930,15 +1055,20 @@ window.INTEON_ALBUM = [
       6,
       2
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      164,
+      199
+    ]
   },
   {
-    "number": 24,
+    "number": 25,
     "title": "dll",
     "artist": "smtr",
     "duration": 188.4735,
     "lufs": -14.01,
-    "audio": "media/chernovik/037-35b9236755eb5796.flac",
+    "audio": "media/chernovik/037-08e132858fb75ec0.flac",
     "poster": "media/chernovik/037-poster-ce30d700527f6929.jpg",
     "cinema": "media/chernovik/037-cine-472a84b5442522b3.mp4",
     "video": "media/chernovik/037-art-4c962255316b71ee.mp4",
@@ -972,16 +1102,21 @@ window.INTEON_ALBUM = [
       32,
       2
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      10,
+      190,
+      213
+    ]
   },
   {
-    "number": 25,
+    "number": 26,
     "title": "9",
     "artist": "smtr",
     "duration": 210.4686,
     "lufs": -11.9,
-    "audio": "media/chernovik/038-eae54b03460d17f8.flac",
-    "poster": "media/chernovik/038-poster-cab710f570596564.jpg",
+    "audio": "media/chernovik/038-42907fbc499b1486.flac",
+    "poster": "media/chernovik/038-poster-1600e6eef804db6d.jpg",
     "cinema": "media/chernovik/038-cine-07be4c959be5dd7e.mp4",
     "video": "media/chernovik/038-art-73a6506320bba4a3.mp4",
     "credits": [
@@ -1016,16 +1151,21 @@ window.INTEON_ALBUM = [
       15,
       32
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      154,
+      188
+    ]
   },
   {
-    "number": 26,
+    "number": 27,
     "title": "gtt",
     "artist": "smtr",
     "duration": 69.8,
     "lufs": -11.75,
-    "audio": "media/chernovik/040-51a89110183b1d4c.flac",
-    "poster": "media/chernovik/040-poster-3e0d501aea5b0c81.jpg",
+    "audio": "media/chernovik/040-7ffbfd8dd2e7f57d.flac",
+    "poster": "media/chernovik/040-poster-1a981b8f59a183ba.jpg",
     "cinema": "media/chernovik/040-cine-fbe4e2520d774c8e.mp4",
     "video": "media/chernovik/040-art-f27da5d7e4249039.mp4",
     "credits": [
@@ -1043,15 +1183,20 @@ window.INTEON_ALBUM = [
       40,
       22
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      157,
+      190
+    ]
   },
   {
-    "number": 27,
+    "number": 28,
     "title": "rer",
     "artist": "smtr",
     "duration": 290.3249,
     "lufs": -12.5,
-    "audio": "media/chernovik/042-78237bf00d387a00.flac",
+    "audio": "media/chernovik/042-4d1967e88540c982.flac",
     "poster": "media/chernovik/042-poster-8006da81b1719774.jpg",
     "cinema": "media/chernovik/042-cine-8eb1c16dc9e21521.mp4",
     "video": "media/chernovik/042-art-bf9906b0a2464041.mp4",
@@ -1094,16 +1239,21 @@ window.INTEON_ALBUM = [
       25,
       24
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      21,
+      122,
+      153
+    ]
   },
   {
-    "number": 28,
+    "number": 29,
     "title": "23",
     "artist": "smtr",
     "duration": 77.871,
     "lufs": -12.19,
-    "audio": "media/chernovik/043-ca7bbb782e836632.flac",
-    "poster": "media/chernovik/043-poster-5fe307c49cfb173d.jpg",
+    "audio": "media/chernovik/043-54accdbd56f6da1e.flac",
+    "poster": "media/chernovik/043-poster-ef92a651e56a4732.jpg",
     "cinema": "media/chernovik/043-cine-6d7638b887e6f74a.mp4",
     "video": "media/chernovik/043-art-906f3606e5445116.mp4",
     "credits": [
@@ -1122,16 +1272,21 @@ window.INTEON_ALBUM = [
       33,
       26
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      190,
+      219
+    ]
   },
   {
-    "number": 29,
+    "number": 30,
     "title": "hns",
     "artist": "smtr",
     "duration": 86.2041,
     "lufs": -13.36,
-    "audio": "media/chernovik/044-a7ee1827d41954b5.flac",
-    "poster": "media/chernovik/044-poster-beb2667beda1c471.jpg",
+    "audio": "media/chernovik/044-c4935e026cb4fdb9.flac",
+    "poster": "media/chernovik/044-poster-ba9da64820087d45.jpg",
     "cinema": "media/chernovik/044-cine-cdfea8b7806908e0.mp4",
     "video": "media/chernovik/044-art-03c2552c9ef03e86.mp4",
     "credits": [
@@ -1151,16 +1306,21 @@ window.INTEON_ALBUM = [
       26,
       23
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      3,
+      137,
+      196
+    ]
   },
   {
-    "number": 30,
+    "number": 31,
     "title": "001",
     "artist": "smtr",
     "duration": 50.088,
     "lufs": -14.63,
-    "audio": "media/chernovik/045-ef0fc54285db7e54.flac",
-    "poster": "media/chernovik/045-poster-a85acb318e7ad4ce.jpg",
+    "audio": "media/chernovik/045-849ed0a41d16886f.flac",
+    "poster": "media/chernovik/045-poster-a629ab5cd6654e29.jpg",
     "cinema": "media/chernovik/045-cine-d372b93fbdd31733.mp4",
     "video": "media/chernovik/045-art-3e3530307c55159e.mp4",
     "credits": [
@@ -1177,16 +1337,21 @@ window.INTEON_ALBUM = [
       14,
       6
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      107,
+      137
+    ]
   },
   {
-    "number": 31,
+    "number": 32,
     "title": "yyytt",
     "artist": "smtr",
     "duration": 90.5926,
     "lufs": -11.75,
-    "audio": "media/chernovik/046-de347ca780e31c5f.flac",
-    "poster": "media/chernovik/046-poster-30552b50b64c0b75.jpg",
+    "audio": "media/chernovik/046-fff0d685adc58fcd.flac",
+    "poster": "media/chernovik/046-poster-9968fa818ce48532.jpg",
     "cinema": "media/chernovik/046-cine-4ec3ed09bf44ee00.mp4",
     "video": "media/chernovik/046-art-6b8986ecc9648efe.mp4",
     "credits": [
@@ -1203,16 +1368,21 @@ window.INTEON_ALBUM = [
       5,
       8
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      188,
+      205
+    ]
   },
   {
-    "number": 32,
+    "number": 33,
     "title": "dwthm",
     "artist": "smtr",
     "duration": 334.8,
     "lufs": -12.11,
-    "audio": "media/chernovik/047-976f8c904984f9e7.flac",
-    "poster": "media/chernovik/047-poster-ecdcd893c233ce7b.jpg",
+    "audio": "media/chernovik/047-754280b5cd3cc5f2.flac",
+    "poster": "media/chernovik/047-poster-727109211f3e7004.jpg",
     "cinema": "media/chernovik/047-cine-e369b94496f2fb81.mp4",
     "video": "media/chernovik/047-art-128e9af946c3fbae.mp4",
     "credits": [
@@ -1255,16 +1425,21 @@ window.INTEON_ALBUM = [
       36,
       33
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      161,
+      191
+    ]
   },
   {
-    "number": 33,
+    "number": 34,
     "title": "Neom",
     "artist": "smtr",
     "duration": 84.9,
     "lufs": -11.89,
-    "audio": "media/chernovik/048-7ce24d89ae5bbd50.flac",
-    "poster": "media/chernovik/048-poster-5ab0e0ce6109eefb.jpg",
+    "audio": "media/chernovik/048-4004626a13a61ea0.flac",
+    "poster": "media/chernovik/048-poster-97a02ec9f3cb169b.jpg",
     "cinema": "media/chernovik/048-cine-20f554be402e6c68.mp4",
     "video": "media/chernovik/048-art-de8b656b830a7518.mp4",
     "credits": [
@@ -1281,16 +1456,21 @@ window.INTEON_ALBUM = [
       14,
       15
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      2,
+      137,
+      190
+    ]
   },
   {
-    "number": 34,
+    "number": 35,
     "title": "0062",
     "artist": "smtr",
     "duration": 83.8,
     "lufs": -11.9,
-    "audio": "media/chernovik/049-1986e0a156545f7d.flac",
-    "poster": "media/chernovik/049-poster-0263cb73e2a24ff0.jpg",
+    "audio": "media/chernovik/049-7698941e99002c1d.flac",
+    "poster": "media/chernovik/049-poster-600a9f681b3e795a.jpg",
     "cinema": "media/chernovik/049-cine-5596c3eafe78ff57.mp4",
     "video": "media/chernovik/049-art-2bcb44f560f7ffde.mp4",
     "credits": [
@@ -1311,16 +1491,21 @@ window.INTEON_ALBUM = [
       17,
       21
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      6,
+      159,
+      205
+    ]
   },
   {
-    "number": 35,
+    "number": 36,
     "title": "bjhk",
     "artist": "smtr",
     "duration": 104.1241,
     "lufs": -13.55,
-    "audio": "media/chernovik/050-1f9b857ead1131a0.flac",
-    "poster": "media/chernovik/050-poster-94eadf68fb68544e.jpg",
+    "audio": "media/chernovik/050-54e06c757941a63f.flac",
+    "poster": "media/chernovik/050-poster-561280a5f982c19b.jpg",
     "cinema": "media/chernovik/050-cine-2bf2e6017f56fe55.mp4",
     "video": "media/chernovik/050-art-9ea2df73cc4067d5.mp4",
     "credits": [
@@ -1344,16 +1529,21 @@ window.INTEON_ALBUM = [
       7,
       14
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      173,
+      200
+    ]
   },
   {
-    "number": 36,
+    "number": 37,
     "title": "tma",
     "artist": "smtr",
     "duration": 173.173,
     "lufs": -13.01,
-    "audio": "media/chernovik/051-93c9f5042ae16a0c.flac",
-    "poster": "media/chernovik/051-poster-b443eedb809c4969.jpg",
+    "audio": "media/chernovik/051-611519759808aa2e.flac",
+    "poster": "media/chernovik/051-poster-bea55ecc7bf498e7.jpg",
     "cinema": "media/chernovik/051-cine-42964b7f62e91355.mp4",
     "video": "media/chernovik/051-art-2c46352adc8a587f.mp4",
     "credits": [
@@ -1384,16 +1574,21 @@ window.INTEON_ALBUM = [
       41,
       22
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      5,
+      209,
+      227
+    ]
   },
   {
-    "number": 37,
+    "number": 38,
     "title": "dea",
     "artist": "smtr",
     "duration": 194.978,
     "lufs": -12.05,
-    "audio": "media/chernovik/052-2489e8820a2065d4.flac",
-    "poster": "media/chernovik/052-poster-87b2b3c1a5edcb58.jpg",
+    "audio": "media/chernovik/052-f4124a380160af2b.flac",
+    "poster": "media/chernovik/052-poster-a2342128eb0988e7.jpg",
     "cinema": "media/chernovik/052-cine-0a39d551f87de876.mp4",
     "video": "media/chernovik/052-art-324c0f0511541bdc.mp4",
     "credits": [
@@ -1425,16 +1620,21 @@ window.INTEON_ALBUM = [
       23,
       35
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      7,
+      156,
+      190
+    ]
   },
   {
-    "number": 38,
+    "number": 39,
     "title": "Killed a Dream for an Idea",
     "artist": "Matt & smtr",
     "duration": 174.4554,
     "lufs": -11.75,
-    "audio": "media/chernovik/053-1e95aa97028a3db3.flac",
-    "poster": "media/chernovik/053-poster-ddb84bffa4704ec5.jpg",
+    "audio": "media/chernovik/053-5e0501812cc93ff4.flac",
+    "poster": "media/chernovik/053-poster-13ec28845af96f47.jpg",
     "cinema": "media/chernovik/053-cine-d2a82974d6288753.mp4",
     "video": "media/chernovik/053-art-0e1166a0fd70545f.mp4",
     "credits": [
@@ -1465,16 +1665,21 @@ window.INTEON_ALBUM = [
       2,
       26
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      3,
+      118,
+      173
+    ]
   },
   {
-    "number": 39,
+    "number": 40,
     "title": "exce",
     "artist": "smtr",
     "duration": 233.8482,
     "lufs": -11.91,
-    "audio": "media/chernovik/054-64129a45ad22cdbe.flac",
-    "poster": "media/chernovik/054-poster-1331c35b69917ef7.jpg",
+    "audio": "media/chernovik/054-dbd40a1d384b1cf6.flac",
+    "poster": "media/chernovik/054-poster-3e35af88a4208fb5.jpg",
     "cinema": "media/chernovik/054-cine-bcb5a1d17d845f52.mp4",
     "video": "media/chernovik/054-art-c1717165d99b78c9.mp4",
     "credits": [
@@ -1513,67 +1718,87 @@ window.INTEON_ALBUM = [
       30,
       42
     ],
-    "vidsplay": true
+    "vidsplay": true,
+    "tone": [
+      4,
+      193,
+      218
+    ]
   },
   {
-    "number": 40,
+    "number": 41,
     "title": "686",
     "artist": "smtr",
     "duration": 238.1584,
     "lufs": -15.56,
-    "audio": "media/chernovik/055-2d2da9b2568b6104.flac",
-    "poster": "media/chernovik/055-poster-9c58cfe843fb56ff.jpg",
-    "video": "media/chernovik/055-art-6424812941b04b12.mp4"
+    "audio": "media/chernovik/055-79143f0a1a6c28e1.flac",
+    "poster": "media/chernovik/055-poster-b6bde4c8aebb0a12.jpg",
+    "video": "media/chernovik/055-art-6424812941b04b12.mp4",
+    "tone": [
+      8,
+      141,
+      174
+    ]
   },
   {
-    "number": 41,
+    "number": 42,
     "title": "rzgd",
     "artist": "smtr",
     "duration": 75.938,
     "lufs": -11.75,
-    "audio": "media/chernovik/056-395e25b7afcc3aaf.flac",
-    "poster": "media/chernovik/056-poster-4d56ac579977d2d3.jpg",
-    "video": "media/chernovik/056-art-6af87a9afaec3aca.mp4"
+    "audio": "media/chernovik/056-d8b0de9fc2c5f5f4.flac",
+    "poster": "media/chernovik/056-poster-8bbf815878c9427b.jpg",
+    "video": "media/chernovik/056-art-6af87a9afaec3aca.mp4",
+    "tone": [
+      7,
+      160,
+      203
+    ]
   },
   {
-    "number": 42,
+    "number": 43,
     "title": "adetd",
     "artist": "smtr",
     "duration": 84.0882,
     "lufs": -12.94,
-    "audio": "media/chernovik/057-28adb7e7c5fb1686.flac",
-    "poster": "media/chernovik/057-poster-2e1416e4c54eb666.jpg",
-    "video": "media/chernovik/057-art-8ef3fd7a25ff9508.mp4"
-  },
-  {
-    "number": 43,
-    "title": "scnk",
-    "artist": "smtr",
-    "duration": 78.5,
-    "lufs": -15.05,
-    "audio": "media/chernovik/058-a6b24cbf51657685.flac",
-    "poster": "media/chernovik/058-poster-5bfdbd682cce5cf9.jpg",
-    "video": "media/chernovik/058-art-87cf52773abb1d76.mp4"
+    "audio": "media/chernovik/057-5dfb5549da637985.flac",
+    "poster": "media/chernovik/057-poster-3f1fbbc7f992ab76.jpg",
+    "video": "media/chernovik/057-art-8ef3fd7a25ff9508.mp4",
+    "tone": [
+      5,
+      200,
+      227
+    ]
   },
   {
     "number": 44,
+    "title": "Before the Rain",
+    "artist": "smtr",
+    "duration": 78.5,
+    "lufs": -15.05,
+    "audio": "media/chernovik/058-e862566c2403cd9c.flac",
+    "poster": "media/chernovik/058-poster-907e2d0851b1245d.jpg",
+    "video": "media/chernovik/058-art-87cf52773abb1d76.mp4",
+    "tone": [
+      9,
+      186,
+      227
+    ]
+  },
+  {
+    "number": 45,
     "title": "mtx",
     "artist": "Matt feat. smtr",
     "duration": 218.72,
     "lufs": -11.93,
-    "audio": "media/chernovik/059-8a6e1d62fb6bbcc5.flac",
-    "poster": "media/chernovik/059-poster-e09b5238e4696eac.jpg",
-    "video": "media/chernovik/059-art-e98a5df0210aa380.mp4"
-  },
-  {
-    "number": 45,
-    "title": "newmelody_6",
-    "artist": "",
-    "duration": 143.1622,
-    "lufs": -14.99,
-    "audio": "media/chernovik/062-a6d3804bf5c9329c.flac",
-    "poster": "media/chernovik/062-poster-076c65a9115fe063.jpg",
-    "video": "media/chernovik/062-art-82d7fc67d5afe910.mp4"
+    "audio": "media/chernovik/059-60e8fe594080d941.flac",
+    "poster": "media/chernovik/059-poster-c5763797d32d62f5.jpg",
+    "video": "media/chernovik/059-art-e98a5df0210aa380.mp4",
+    "tone": [
+      7,
+      147,
+      189
+    ]
   },
   {
     "number": 46,
@@ -1581,9 +1806,14 @@ window.INTEON_ALBUM = [
     "artist": "",
     "duration": 72.3703,
     "lufs": -12.99,
-    "audio": "media/chernovik/063-501ff625adfd1f6e.flac",
-    "poster": "media/chernovik/063-poster-6f0965d7ecee52ec.jpg",
-    "video": "media/chernovik/063-art-241fdb7e019be8e5.mp4"
+    "audio": "media/chernovik/063-dd64d9808ed97c1a.flac",
+    "poster": "media/chernovik/063-poster-0edf9861b3005430.jpg",
+    "video": "media/chernovik/063-art-241fdb7e019be8e5.mp4",
+    "tone": [
+      3,
+      136,
+      190
+    ]
   },
   {
     "number": 47,
@@ -1591,9 +1821,14 @@ window.INTEON_ALBUM = [
     "artist": "smtr",
     "duration": 25.2865,
     "lufs": -13.42,
-    "audio": "media/chernovik/065-cadf809b8890e89a.flac",
-    "poster": "media/chernovik/065-poster-aaa16299f5170e1f.jpg",
-    "video": "media/chernovik/065-art-4c624986620d76dd.mp4"
+    "audio": "media/chernovik/065-ac1e43624277703a.flac",
+    "poster": "media/chernovik/065-poster-0be900e9da90d46f.jpg",
+    "video": "media/chernovik/065-art-4c624986620d76dd.mp4",
+    "tone": [
+      4,
+      152,
+      195
+    ]
   },
   {
     "number": 48,
@@ -1601,9 +1836,14 @@ window.INTEON_ALBUM = [
     "artist": "smtr",
     "duration": 37.296,
     "lufs": -13.81,
-    "audio": "media/chernovik/066-776a01c671ab3161.flac",
-    "poster": "media/chernovik/066-poster-9cf6bc44a45d5eee.jpg",
-    "video": "media/chernovik/066-art-c67d4f4774c0cebc.mp4"
+    "audio": "media/chernovik/066-7656b6ebbe2e6ce9.flac",
+    "poster": "media/chernovik/066-poster-8aefa5f9cfb72738.jpg",
+    "video": "media/chernovik/066-art-c67d4f4774c0cebc.mp4",
+    "tone": [
+      7,
+      130,
+      185
+    ]
   },
   {
     "number": 49,
@@ -1611,9 +1851,14 @@ window.INTEON_ALBUM = [
     "artist": "smtr",
     "duration": 43.704,
     "lufs": -13.37,
-    "audio": "media/chernovik/067-37396456eea8113e.flac",
-    "poster": "media/chernovik/067-poster-088b279bebd6ba8d.jpg",
-    "video": "media/chernovik/067-art-54338c19fea35b76.mp4"
+    "audio": "media/chernovik/067-8e2380f675b093c6.flac",
+    "poster": "media/chernovik/067-poster-c4158949fa76e290.jpg",
+    "video": "media/chernovik/067-art-54338c19fea35b76.mp4",
+    "tone": [
+      5,
+      198,
+      222
+    ]
   },
   {
     "number": 50,
@@ -1621,159 +1866,209 @@ window.INTEON_ALBUM = [
     "artist": "smtr",
     "duration": 14.6286,
     "lufs": -11.8,
-    "audio": "media/chernovik/068-3d48a4758a9cbbf1.flac",
-    "poster": "media/chernovik/068-poster-b1b80c30705b74b0.jpg",
-    "video": "media/chernovik/068-art-99af25e113f5515e.mp4"
+    "audio": "media/chernovik/068-18514831d79ed379.flac",
+    "poster": "media/chernovik/068-poster-50ff23ebace53df6.jpg",
+    "video": "media/chernovik/068-art-99af25e113f5515e.mp4",
+    "tone": [
+      7,
+      139,
+      177
+    ]
   },
   {
     "number": 51,
-    "title": "sptb_2",
-    "artist": "smtr",
-    "duration": 280.0,
-    "lufs": -12.14,
-    "audio": "media/chernovik/069-9c0f0b608fbf3b4f.flac",
-    "poster": "media/chernovik/069-poster-55fd21dd1ec41837.jpg",
-    "video": "media/chernovik/069-art-c88fd1bb394d98ac.mp4"
-  },
-  {
-    "number": 52,
     "title": "44444",
     "artist": "Matt feat. smtr",
     "duration": 249.0,
     "lufs": -12.34,
-    "audio": "media/chernovik/071-28c888c208e836f0.flac",
-    "poster": "media/chernovik/071-poster-2551a6c862984d72.jpg",
-    "video": "media/chernovik/071-art-259368602bb31c10.mp4"
+    "audio": "media/chernovik/071-b3ac798ffec04cb3.flac",
+    "poster": "media/chernovik/071-poster-30985d747fd7b219.jpg",
+    "video": "media/chernovik/071-art-259368602bb31c10.mp4",
+    "tone": [
+      2,
+      142,
+      185
+    ]
   },
   {
-    "number": 53,
+    "number": 52,
     "title": "ufo",
     "artist": "Matt feat. smtr",
     "duration": 166.5882,
     "lufs": -11.75,
-    "audio": "media/chernovik/072-02c52d550617f1e2.flac",
+    "audio": "media/chernovik/072-4b56e7078ff08690.flac",
     "poster": "media/chernovik/072-poster-c6ace4c0ad46ae46.jpg",
-    "video": "media/chernovik/072-art-00675805c6ab5b7a.mp4"
+    "video": "media/chernovik/072-art-00675805c6ab5b7a.mp4",
+    "tone": [
+      32,
+      58,
+      89
+    ]
   },
   {
-    "number": 54,
+    "number": 53,
     "title": "bstr_4",
     "artist": "",
     "duration": 217.8724,
     "lufs": -14.14,
-    "audio": "media/chernovik/073-47d0abeb5f1aaf5c.flac",
-    "poster": "media/chernovik/073-poster-2f9f1c79b43a4a95.jpg",
-    "video": "media/chernovik/073-art-59d4c4dbed48d24d.mp4"
+    "audio": "media/chernovik/073-cf4a849f7c21c908.flac",
+    "poster": "media/chernovik/073-poster-83d66a5b33b5cff5.jpg",
+    "video": "media/chernovik/073-art-59d4c4dbed48d24d.mp4",
+    "tone": [
+      8,
+      144,
+      192
+    ]
   },
   {
-    "number": 55,
+    "number": 54,
     "title": "No Rsaeon",
     "artist": "smtr",
     "duration": 165.7,
     "lufs": -11.75,
-    "audio": "media/chernovik/079-d2ed1c54d9cd51f4.flac",
-    "poster": "media/chernovik/079-poster-fe966dead6c18d59.jpg",
-    "video": "media/chernovik/079-art-71aa1f2ba89be916.mp4"
+    "audio": "media/chernovik/079-73086b5a1078d2cc.flac",
+    "poster": "media/chernovik/079-poster-f413b7ed4bf171aa.jpg",
+    "video": "media/chernovik/079-art-71aa1f2ba89be916.mp4",
+    "tone": [
+      4,
+      131,
+      186
+    ]
   },
   {
-    "number": 56,
+    "number": 55,
     "title": "Not Found",
     "artist": "Matt feat. smtr",
     "duration": 128.1,
     "lufs": -13.33,
-    "audio": "media/chernovik/081-61339ed2153e8ee4.flac",
-    "poster": "media/chernovik/081-poster-cc747c84695848e2.jpg",
-    "video": "media/chernovik/081-art-9eda4b8a212e7def.mp4"
+    "audio": "media/chernovik/081-7acbf9c0e7e2dda8.flac",
+    "poster": "media/chernovik/081-poster-a01309fd44bf2fd1.jpg",
+    "video": "media/chernovik/081-art-9eda4b8a212e7def.mp4",
+    "tone": [
+      6,
+      163,
+      192
+    ]
   },
   {
-    "number": 57,
+    "number": 56,
     "title": "n01dentity",
     "artist": "Matt & inteonmteca & smtr",
     "duration": 258.4,
     "lufs": -11.94,
-    "audio": "media/chernovik/083-adf3ec3efd096865.flac",
-    "poster": "media/chernovik/083-poster-11e109ee35293c1e.jpg",
-    "video": "media/chernovik/083-art-c4ec70d45997218c.mp4"
+    "audio": "media/chernovik/083-0bbe95b7f558ba84.flac",
+    "poster": "media/chernovik/083-poster-f3c8cf7e00f99dad.jpg",
+    "video": "media/chernovik/083-art-c4ec70d45997218c.mp4",
+    "tone": [
+      6,
+      215,
+      230
+    ]
   },
   {
-    "number": 58,
+    "number": 57,
     "title": "deadsouls",
     "artist": "Matt & smtr & inteonmteca",
     "duration": 239.45,
     "lufs": -12.59,
-    "audio": "media/chernovik/089-7c60eb40c3feecc2.flac",
-    "poster": "media/chernovik/089-poster-1f07622cab5285c3.jpg",
-    "video": "media/chernovik/089-art-5c5564a262777a22.mp4"
+    "audio": "media/chernovik/089-3fa1771ed3156c9b.flac",
+    "poster": "media/chernovik/089-poster-079e2b113f9f38a6.jpg",
+    "video": "media/chernovik/089-art-5c5564a262777a22.mp4",
+    "tone": [
+      4,
+      184,
+      207
+    ]
   },
   {
-    "number": 59,
+    "number": 58,
     "title": "00005",
     "artist": "",
     "duration": 42.9474,
     "lufs": -11.77,
-    "audio": "media/chernovik/105-5ac339445a991063.flac",
-    "poster": "media/chernovik/105-poster-330bf528120cdc97.jpg",
-    "video": "media/chernovik/105-art-1f6aacf126966e18.mp4"
+    "audio": "media/chernovik/105-6800e28095bd7c3b.flac",
+    "poster": "media/chernovik/105-poster-809b0310108d9325.jpg",
+    "video": "media/chernovik/105-art-1f6aacf126966e18.mp4",
+    "tone": [
+      8,
+      146,
+      188
+    ]
   },
   {
-    "number": 60,
+    "number": 59,
     "title": "00003_2",
     "artist": "",
     "duration": 77.4193,
     "lufs": -12.56,
-    "audio": "media/chernovik/107-acdbaf861f3d3acb.flac",
-    "poster": "media/chernovik/107-poster-b8fbc3b59fdae573.jpg",
-    "video": "media/chernovik/107-art-ffaa7bbe40876837.mp4"
+    "audio": "media/chernovik/107-991dbbaacbcf6c8a.flac",
+    "poster": "media/chernovik/107-poster-5b8bb61e86c0e9ef.jpg",
+    "video": "media/chernovik/107-art-ffaa7bbe40876837.mp4",
+    "tone": [
+      4,
+      191,
+      224
+    ]
   },
   {
-    "number": 61,
+    "number": 60,
     "title": "00006",
     "artist": "",
     "duration": 45.7143,
     "lufs": -11.75,
-    "audio": "media/chernovik/108-1fe6b7f9925e25cf.flac",
-    "poster": "media/chernovik/108-poster-96c1d54f92395328.jpg",
-    "video": "media/chernovik/108-art-0f6df7efba42de75.mp4"
+    "audio": "media/chernovik/108-cb2d9841eb65f32a.flac",
+    "poster": "media/chernovik/108-poster-b9b2f6c150cc0836.jpg",
+    "video": "media/chernovik/108-art-0f6df7efba42de75.mp4",
+    "tone": [
+      5,
+      135,
+      174
+    ]
   },
   {
-    "number": 62,
+    "number": 61,
     "title": "Bdstg",
     "artist": "Matt & smtr",
     "duration": 120.9062,
     "lufs": -11.77,
-    "audio": "media/chernovik/110-8f61327fa376b541.flac",
-    "poster": "media/chernovik/110-poster-e34b43d5e0690a74.jpg",
-    "video": "media/chernovik/110-art-625234612a69b995.mp4"
+    "audio": "media/chernovik/110-bdad3360456ba3e1.flac",
+    "poster": "media/chernovik/110-poster-83f0e2dff647d2d6.jpg",
+    "video": "media/chernovik/110-art-625234612a69b995.mp4",
+    "tone": [
+      5,
+      202,
+      226
+    ]
   },
   {
-    "number": 63,
+    "number": 62,
     "title": "Scane",
     "artist": "Matt & smtr",
     "duration": 105.875,
     "lufs": -15.93,
-    "audio": "media/chernovik/111-671810969c08c86f.flac",
-    "poster": "media/chernovik/111-poster-054f05c13365c3b8.jpg",
-    "video": "media/chernovik/111-art-fc146693a90f527b.mp4"
+    "audio": "media/chernovik/111-ecbb506f80d19923.flac",
+    "poster": "media/chernovik/111-poster-af3bea073c90c95a.jpg",
+    "video": "media/chernovik/111-art-fc146693a90f527b.mp4",
+    "tone": [
+      8,
+      158,
+      190
+    ]
   },
   {
-    "number": 64,
+    "number": 63,
     "title": "swrum",
     "artist": "smtr",
     "duration": 48.8109,
     "lufs": -11.75,
-    "audio": "media/chernovik/113-3dcf62198e779979.flac",
-    "poster": "media/chernovik/113-poster-40e4fb1274bcf2f0.jpg",
-    "video": "media/chernovik/113-art-d7b46ece71505d75.mp4"
-  },
-  {
-    "number": 65,
-    "title": "Szany",
-    "artist": "Matt & smtr",
-    "duration": 188.7343,
-    "lufs": -14.18,
-    "audio": "media/chernovik/115-4735abba2170edde.flac",
-    "poster": "media/chernovik/115-poster-65907e7c36712c81.jpg",
-    "video": "media/chernovik/115-art-d040be57074cb3a8.mp4"
+    "audio": "media/chernovik/113-8cbe14af568af444.flac",
+    "poster": "media/chernovik/113-poster-192ecb2e19370659.jpg",
+    "video": "media/chernovik/113-art-d7b46ece71505d75.mp4",
+    "tone": [
+      6,
+      152,
+      200
+    ]
   }
 ];
 window.INTEON_FOOTAGE = [

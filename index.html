@@ -31,7 +31,20 @@
     <feFuncG type="table" tableValues=".153 .117 .085 .058 .034 .014 .052 .143 .275 .417 .57 .689 .78 .833 .87 .904 .932"/>
     <feFuncB type="table" tableValues=".153 .117 .085 .058 .034 .014 .052 .143 .275 .417 .57 .689 .78 .833 .87 .904 .932"/>
   </feComponentTransfer>
-  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="0.96" k2="0.162" k3="0.04"/>
+  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="0.79" k2="0.162" k3="0.026" result="base"/>
+  <feColorMatrix in="base" type="saturate" values="0" result="light"/>
+  <feComponentTransfer id="shadow-mask" in="light" result="blackPoint">
+    <feFuncR type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
+    <feFuncG type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
+    <feFuncB type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
+  </feComponentTransfer>
+  <feComposite in="base" in2="blackPoint" operator="arithmetic" k1="1" result="shaped"/>
+  <feComponentTransfer id="glint-mask" in="light" result="glints">
+    <feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
+    <feFuncG type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
+    <feFuncB type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
+  </feComponentTransfer>
+  <feComposite in="shaped" in2="glints" operator="arithmetic" k2="1" k3="1"/>
 </filter>
 <filter id="grade-thumb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
   <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="luma"/>
@@ -46,6 +59,11 @@
     <feFuncB type="table" tableValues=".18 .16 .13 .10 .08 .07 .085 .18 .34 .50 .65 .76 .84 .9 .95 .97 1"/>
   </feComponentTransfer>
   <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="0.91" k2="0.2" k3="0.047"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+  </feComponentTransfer>
 </filter>
 <filter id="grade-film" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
   <feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
@@ -55,6 +73,11 @@
     <feFuncB type="table" tableValues=".41 .28 .19 .14 .125 .122 .13 .15 .18 .207 .25 .31 .39 .47 .565 .67 .75"/>
   </feComponentTransfer>
   <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="1" k2="0.245" k3="0.03"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+  </feComponentTransfer>
 </filter>
 <filter id="grade-night" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
   <feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
@@ -64,6 +87,11 @@
     <feFuncB type="table" tableValues=".6 .45 .35 .31 .30 .30 .32 .365 .44 .55 .63 .69 .715 .73 .726 .709 .695"/>
   </feComponentTransfer>
   <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="1" k2="0.28" k3="0.028"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
+  </feComponentTransfer>
 </filter>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4c0-1.3 1-1.9 2.2-1.2l13 7.9c1 .6 1 2 0 2.6l-13 7.9C6 21.9 5 21.3 5 20Z" class="solid"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1" class="solid"/><rect x="14" y="3" width="5" height="18" rx="1" class="solid"/></symbol>

@@ -45,7 +45,27 @@ function message(text,clear=false){
   clearTimeout(messageTimer);$("alert").textContent=text;
   if(clear)messageTimer=setTimeout(()=>$("alert").textContent="",4500);
 }
+// Use a single luminance mask for RGB. Keep a broad shoulder below tiny white glints.
+function setCoverLight([black, knee, peak] = [6, 164, 215]){
+  function ramp(v){
+    v = Math.max(0, Math.min(1, v));
+    return v*v*(3-2*v);
+  }
+  const shadows = [], highlights = [];
+  for(let y=0;y<256;y++){
+    shadows.push(ramp((y-black)/(black<=6 ? 2.75 : Math.min(14, 6+black*.45))).toFixed(4));
+    const shimmer = ramp((y-knee)/(peak-knee));
+    const pin = ramp((y-peak+3)/13);
+    const lift = shimmer*Math.max(0, 241-y)/255;
+    highlights.push((lift+(1-lift)*pin).toFixed(4));
+  }
+  for(const [name,values] of [["shadow-mask",shadows],["glint-mask",highlights]]){
+    const table = values.join(" ");
+    for(const channel of $(name).children)channel.setAttribute("tableValues",table);
+  }
+}
 function showArtwork(i){
+  setCoverLight(album[i].tone);
   const src=artwork(i);
   art.src=src;$("ambient").src=src;
   art.alt="Cover for "+album[i].title;
