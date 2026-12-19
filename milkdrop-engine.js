@@ -53,7 +53,7 @@
     }
   }
 
-  function create(canvas, {sourceNode = () => window.inteonAudioBands?.source(), loadData = fetchPreset} = {}) {
+  function create(canvas, {sourceNode = () => window.inteonAudioBands?.source(), loadData = fetchPreset, readLevels} = {}) {
     let api = null, gl = null, visualizer = null, connected = null;
     let next = null, ready = false, disposed = false, request = null, waiting = 0;
     let width = canvas.width, height = canvas.height;
@@ -74,9 +74,10 @@
 
     function bind(source) {
       if (!visualizer) {
-        visualizer = api.createVisualizer(source.context, canvas,
+        visualizer = api.createVisualizer(source?.context ?? null, canvas,
           {width, height, pixelRatio: 1, textureRatio: 1, ...mesh()});
       }
+      if (readLevels) return;
       if (connected === source) return;
       if (connected) visualizer.disconnectAudio(connected);
       connected = null;
@@ -116,8 +117,8 @@
         if (disposed || request !== pending) return false;
         api = loaded;
         next = {data, seconds: Math.max(0, blendSeconds)};
-        const source = sourceNode();
-        if (source) {
+        const source = readLevels ? null : sourceNode();
+        if (source || readLevels) {
           bind(source);
           applyPreset();
         }
@@ -134,8 +135,8 @@
       if (disposed || (!next && !ready)) return false;
       if (gl.isContextLost()) throw new Error('Потерян контекст WebGL 2.');
       const dt = Math.min(0.25, Math.max(1 / 360, deltaSeconds || 1 / 60));
-      const source = sourceNode();
-      if (!source || source.context.state !== 'running') {
+      const source = readLevels ? null : sourceNode();
+      if (!readLevels && (!source || source.context.state !== 'running')) {
         waiting += dt;
         if (waiting > 6) throw new Error('Нет сигнала с плеера.');
         return false;
@@ -144,7 +145,7 @@
       bind(source);
       if (next) applyPreset();
       try {
-        visualizer.render({elapsedTime: dt});
+        visualizer.render({elapsedTime: dt, audioLevels: readLevels?.(dt)});
       } catch (error) {
         ready = false;
         if (gl.isContextLost()) throw new Error('Потерян контекст WebGL 2.');

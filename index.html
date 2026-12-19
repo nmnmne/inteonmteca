@@ -10,16 +10,22 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2315171a%22/%3E%3Cpath d=%22M3 16h5l4-9 4 18 5-15 3 6h5%22 stroke=%22%23f1bf91%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E">
 <link rel="canonical" href="https://inteonmteca.online/">
 <meta name="description" content="Listen to inteonmteca. Watch the films or explore eight sound-reactive screens.">
-<link rel="stylesheet" href="album.css?v=2">
+<link rel="stylesheet" href="album.css?v=3">
 <script defer src="recordings.js?v=1"></script>
 <script defer src="eight-live.js?v=1"></script>
 <script defer src="rainforest.js?v=1"></script>
-<script defer src="milkdrop-engine.js?v=2"></script>
-<script defer src="clip-milkdrop.js?v=3"></script>
-<script defer src="album.js?v=2"></script></head>
+<script defer src="milkdrop-engine.js?v=3"></script>
+<script defer src="clip-milkdrop.js?v=4"></script>
+<script defer src="album.js?v=3"></script></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
+<clipPath id="tube-profile" clipPathUnits="objectBoundingBox">
+  <path d="M.065 .036 Q.5 -.024 .935 .036 Q.972 .04 .98 .108 Q1.018 .5 .98 .892 Q.972 .96 .935 .964 Q.5 1.024 .065 .964 Q.028 .96 .02 .892 Q-.018 .5 .02 .108 Q.028 .04 .065 .036Z"/>
+</clipPath>
+<filter id="phosphor" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix type="matrix" values=".10 .25 .025 0 0  .26 .88 .09 0 .002  .17 .58 .08 0 .004  0 0 0 1 0"/>
+</filter>
 <!-- Covers separate fine glints from large bright areas. Moving images use a fixed curve to avoid pumping. -->
 <filter id="grade-cover" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
   <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="luma"/>
@@ -121,22 +127,22 @@
 <main class="room">
   <section class="now" aria-labelledby="trackTitle">
     <div id="screen">
-      <img id="ambient" alt=""><img id="art" alt="">
       <div id="media"></div>
-      <div id="filmLayer" aria-hidden="true"></div>
-      <canvas id="sky" hidden aria-hidden="true"></canvas>
-      <button id="hit" aria-label="Play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></button>
+      <div id="cabinet">
+        <div id="recess">
+          <div id="tube">
+            <img id="ambient" alt=""><img id="art" alt="">
+            <div id="filmLayer" aria-hidden="true"></div>
+            <canvas id="sky" hidden aria-hidden="true"></canvas>
+            <button id="hit" aria-label="Play"></button>
+          </div>
+        </div>
+        <div class="trim" aria-hidden="true">
+          <img src="assets/logo-wordmark.svg" alt="">
+          <i class="slots"></i><i class="pilot"></i>
+        </div>
+      </div>
       <a id="fscredit" href="https://www.vidsplay.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Stock footage by Vidsplay</a>
-      <button id="full" class="float" aria-label="Full screen" title="Full screen · F"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
-      <div id="fscontrols">
-        <button id="fsplay" class="glass" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-        <time id="fsTime">0:00</time><input id="fsseek" type="range" min="0" max="1" value="0" step=".05" aria-label="Seek">
-        <button id="fsnext" class="glass" aria-label="Next track"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
-      </div>
-      <div id="face-tools" hidden>
-        <span id="face-title"></span><div id="face-tabs" role="group" aria-label="Screens"></div>
-        <button id="face-auto" title="Switch screens every 18 seconds" aria-pressed="true">Auto</button>
-      </div>
       <div id="alert" role="status"></div>
     </div>
     <div id="creditbar" hidden>
@@ -146,17 +152,24 @@
     <div class="meta">
       <div class="headline">
         <div class="tag"><span class="tabular" id="position"></span><span id="genre"></span>
-          <button id="info" class="icon" aria-expanded="false" aria-controls="detail" aria-label="Track details" title="Track details"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
+          <button id="info" class="icon" aria-expanded="false" aria-controls="detail" aria-label="Track details and visuals" title="Track details and visuals"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
         </div>
         <h2 id="trackTitle" aria-live="polite"></h2>
       </div>
-      <div id="detail" hidden></div>
-      <div class="modes" role="group" aria-label="Playback mode">
+      <div id="detail" hidden>
+        <button id="full" class="icon" aria-label="Full screen" title="Full screen · F"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+        <div id="track-detail"></div>
+        <div class="modes" role="group" aria-label="Playback mode">
         <button class="mode" id="lossless" data-mode="audio" aria-pressed="true" title="Lossless FLAC · 1"><svg aria-hidden="true"><use href="#i-audio"/></svg>FLAC</button>
         <button class="mode" id="cinema" data-mode="cinema" aria-pressed="false" title="Live-action film · 2" hidden>Film</button>
         <button class="mode" id="ai" data-mode="ai" aria-pressed="false" title="AI-generated video · 3" hidden>AI</button>
         <button class="mode" id="film" data-mode="video" aria-pressed="false" title="Animated video · 4" hidden>Visuals</button>
         <button class="mode" id="live" data-mode="live" aria-pressed="false" title="Live audio visualizer · 5" hidden>Live</button>
+        </div>
+        <div id="face-tools" hidden>
+          <span id="face-title"></span><div id="face-tabs" role="group" aria-label="Screens"></div>
+          <button id="face-auto" title="Switch screens every 18 seconds" aria-pressed="true">Auto</button>
+        </div>
       </div>
     </div>
   </section>

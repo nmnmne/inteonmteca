@@ -39,7 +39,7 @@ function artwork(i){
 }
 const overlayModes=["cinema","ai","video"];
 const modeButtons=Array.from(document.querySelectorAll("button[data-mode]"));
-let current=0,mode="audio",preference="audio",media=null,playing=false,desired=false,repeat=false,muted=false,volume=.78,requested=0;
+let current=0,mode="audio",preference="video",media=null,playing=false,desired=false,repeat=false,muted=false,volume=.78,requested=0;
 let idleTimer,messageTimer;
 function message(text,clear=false){
   clearTimeout(messageTimer);$("alert").textContent=text;
@@ -122,7 +122,7 @@ function showDetails(){
   lines.push("FLAC · 24-bit · 48 kHz · Stereo");
 
   if(t.lufs!==null)lines.push("Loudness "+t.lufs.toLocaleString("en",{maximumFractionDigits:1})+" LUFS");
-  const detail=$("detail");detail.replaceChildren();
+  const detail=$("track-detail");detail.replaceChildren();
   const heading=document.createElement("strong");heading.textContent=t.title;detail.append(heading);
   for(const s of lines){let d=document.createElement("div");d.textContent=s;detail.append(d)}
   $("info").hidden=!lines.length;
@@ -138,8 +138,10 @@ let audioContext=null,source=null,analyser=null,bins=null,analyzed=null,liveUnav
 let film=null,requestID=0,lastPaint=-1,levels=[0,0,0],lastSongTime=-1;
 const clipEffects=window.createClipMilkDrop?.($("filmLayer"),lessMotion);
 function updateClip(){
-  if(!media || scene!=="album" || mode==="live")return;
-  clipEffects?.sync(film||media,analyzed===media?source:null,playing&&!media.paused&&!media.seeking);
+  if(!media || scene!=="album")return;
+  const idle=!playing||media.paused||media.ended;
+  if(mode==="live" && !idle){clipEffects?.clear();return}
+  clipEffects?.sync(film||media,analyzed===media?analyser:null,idle);
 }
 lessMotion.addEventListener("change",()=>{
   if(playing&&!lessMotion.matches)prepareAnalyser();
@@ -176,13 +178,13 @@ function removeFilm(){
 }
 function failedFilm(v){
   if(film!==v)return;
-  album[current][mode]="";removeFilm();mode="audio";updateMode();
+  album[current][mode]="";removeFilm();mode="audio";updateMode();updateClip();
   message("Video unavailable. FLAC audio is still playing.",true);
 }
 function syncFilm(force=false){
   const v=film;
   if(!v){updateClip();return}
-  if(!media||v.readyState<1||v.error||!Number.isFinite(v.duration))return;
+  if(!media||v.readyState<1||v.error||!Number.isFinite(v.duration)){updateClip();return}
   const time=position(),target=Math.min(time,Math.max(0,v.duration-.045));
   const drift=target-v.currentTime;
   const play=playing&&!media.paused&&!media.seeking&&media.readyState>=3&&time<v.duration-.04;
@@ -201,7 +203,8 @@ function syncFilm(force=false){
 function attachFilm(){
   const v=document.createElement("video");film=v;
   v.muted=true;v.defaultMuted=true;v.volume=0;
-  v.playsInline=true;v.preload=desired?"auto":"metadata";v.disablePictureInPicture=true;
+  v.playsInline=true;v.preload=desired||playing?"auto":"none";v.disablePictureInPicture=true;
+  v.disableRemotePlayback=true;
   v.style.opacity="0";
   for(const e of ["loadedmetadata","loadeddata","canplay","seeked","playing"]){
     v.addEventListener(e,()=>{if(v===film)syncFilm(e==="loadedmetadata")});
@@ -310,7 +313,7 @@ function setView(kind){
     attachFilm();
     if(playing)prepareAnalyser();
   }
-  else if(mode==="live" || playing)prepareAnalyser();
+  else if(playing)prepareAnalyser();
   updateClip();
   animation(true);
 }
@@ -351,19 +354,18 @@ function duration(){
 }
 function timeUI(t=position()){
   const d=duration();
-  $("elapsed").textContent=$("fsTime").textContent=clock(t);
+  $("elapsed").textContent=clock(t);
   $("total").textContent=clock(d);
-  for(const el of [$("seek"),$("fsseek")]){
-    progress(el,t,d);el.disabled=!d;
-    el.setAttribute("aria-valuetext",clock(t)+" of "+clock(d));
-  }
+  const el=$("seek");
+  progress(el,t,d);el.disabled=!d;
+  el.setAttribute("aria-valuetext",clock(t)+" of "+clock(d));
 }
 function seek(t){
   requested=Math.max(0,Math.min(duration()||0,t));
   if(media&&media.readyState>=1)media.currentTime=requested;
   timeUI(requested);syncFilm(true);animation(true);
 }
-for(const id of ["seek","fsseek"])$(id).oninput=e=>seek(Number(e.target.value));
+$("seek").oninput=e=>seek(Number(e.target.value));
 function soundUI(){
   if(media){media.volume=volume;media.muted=muted}
   const off=muted||volume===0;
@@ -380,9 +382,10 @@ function awake(){
 function status(on){
   playing=on;screenBox.classList.toggle("playing",on);awake();
   const label=on?"Pause":"Play";
-  for(const el of [$("play"),$("fsplay"),$("hit")]){
-    decorate(el,on?"pause":"play",label," · Space");el.classList.toggle("pause",on);
-  }
+  decorate($("play"),on?"pause":"play",label," · Space");
+  $("play").classList.toggle("pause",on);
+  $("hit").setAttribute("aria-label",label);
+  if(on && film?.preload==="none")film.preload="auto";
   rows[current].classList.toggle("live",on);
   document.title=on?album[current].title+" — inteonmteca":"inteonmteca";
   syncFilm();animation();
@@ -454,10 +457,11 @@ function switchMode(kind){
   if(!available(album[current],kind))return;
   preference=kind;
   if(mode!==kind){message("");setView(kind)}
+  if(kind!=="live")info(false);
 }
 for(const button of modeButtons)button.onclick=()=>switchMode(button.dataset.mode);
-$("play").onclick=$("fsplay").onclick=$("hit").onclick=toggle;
-$("next").onclick=$("fsnext").onclick=()=>choose(current+1,true);
+$("play").onclick=$("hit").onclick=toggle;
+$("next").onclick=()=>choose(current+1,true);
 $("prev").onclick=()=>choose(current-1,true);
 $("repeat").onclick=()=>{repeat=!repeat;$("repeat").setAttribute("aria-pressed",String(repeat))};
 $("mobileTitle").onclick=()=>window.scrollTo(0,0);
@@ -470,10 +474,8 @@ function full(){
   }catch{message("Full screen is unavailable.",true)}
 }
 $("full").hidden=!(screenBox.requestFullscreen||screenBox.webkitRequestFullscreen);
-$("full").onclick=full;
-for(const n of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(n,()=>{
-  decorate($("full"),fullState()?"exit":"full",fullState()?"Exit full screen":"Full screen"," · F");awake()
-});
+$("full").onclick=()=>{info(false);full()};
+for(const n of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(n,awake);
 for(const n of ["pointermove","pointerdown","focusin"])screenBox.addEventListener(n,awake);
 document.addEventListener("keydown",e=>{
   if(sheet.open||door.open||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
@@ -535,7 +537,7 @@ const auto=$("face-auto");
 function rotate(on){screens.setAuto(on);auto.setAttribute('aria-pressed',String(on))}
 rotate(!lessMotion.matches);selected(0,faceNames[0]);
 auto.onclick=()=>rotate(auto.getAttribute("aria-pressed")!=="true");
-let iframe=null,forest=null,scene="album",previous="audio",yardTookOver=false;
+let iframe=null,forest=null,scene="album",previous=preference,yardTookOver=false;
 function forestList(on){
   document.body.classList.toggle("show-list",on);
   $("open-list").setAttribute("aria-expanded",String(on));
