@@ -46,3 +46,14 @@ bc-8bf635fb5417ddd8f207 — flexi - lorenz attractor
 bc-c6e4fecf2289c82dd468 — Eo.S. - pointfield 01 complex
 bc-f9918c966f70c726e181 — martin - the Dome ps3
 bc-7a47d676bdd5d1e8ccbe — ORB - Solar Sail
+
+Additional clip preset from Cream of the Crop (separate from butterchurn-presets):
+cc-8a230eddde305e04ce33 — Krash & yin - Electric universe (uncertainty principle)
+Original preset and projectM licensing notes:
+https://github.com/projectM-visualizer/presets-cream-of-the-crop/blob/0180df21f5e0bd39b9060cc5de420ed2f1f9e509/Geometric/Wire%20Orbits/Krash%20%26%20yin%20-%20Electric%20universe%20(uncertainty%20principle).milk
+https://github.com/projectM-visualizer/presets-cream-of-the-crop/blob/0180df21f5e0bd39b9060cc5de420ed2f1f9e509/LICENSE.md
+Butterchurn conversion:
+https://github.com/monochrome-music/butterchurn-presets-converted/tree/a9a60b125a610c9bdf2c80ae0cdf3be9ec68024c/json/Geometric/Wire%20Orbits
+
+Original inteonmteca visual:
+fx-bloomwave — Сиреневое созвездие · волна

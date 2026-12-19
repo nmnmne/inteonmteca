@@ -5,6 +5,12 @@ import time
 from playwright.sync_api import sync_playwright
 
 
+CLIP_PRESETS = {
+    "mandelbox", "bc-1a8f88f39a0bcd5794f3",
+    "cc-8a230eddde305e04ce33", "fx-bloomwave",
+}
+
+
 # Sample the final draw before the browser discards the WebGL backbuffer. Read
 # pixels only when armed so a slow software renderer still has time to play video.
 PROBE = """(() => {
@@ -64,6 +70,7 @@ def expect_cover(page):
     page.evaluate("clipProbe.hash = null; clipProbe.armed = true")
     wait_until(page, "!clipProbe.armed")
     assert page.evaluate("!(/draft/i.test(document.title + document.body.innerText + navigator.mediaSession?.metadata?.album))")
+    return page.locator("#clip-milkdrop").get_attribute("data-preset")
 
 
 def expect_clip(page, mode):
@@ -123,8 +130,13 @@ def exercise(browser, url, mobile):
         wait_until(page, "document.querySelector('#media audio').currentTime > 0.2")
         page.evaluate("clipProbe.audio = document.querySelector('#media audio')")
         assert page.evaluate("clipProbe.audio.currentSrc.endsWith('.flac')")
-        expect_cover(page)
-        presets = {}
+        presets = {"cover": expect_cover(page)}
+        ids = page.evaluate("""async () => {
+            const resource = performance.getEntriesByType('resource').find(
+                item => new URL(item.name).pathname === '/assets/milkdrop/clip-presets.js');
+            return (await import(resource.name)).clips.map(entry => entry.id);
+        }""")
+        assert len(ids) == len(CLIP_PRESETS) and set(ids) == CLIP_PRESETS, ids
         for mode in [*modes, "live", "audio"]:
             before = page.evaluate("clipProbe.audio.currentTime")
             page.locator(f'button[data-mode="{mode}"]').click()
@@ -137,7 +149,7 @@ def exercise(browser, url, mobile):
                     page.locator("#hit").click()
                     expect_clip(page, mode)
             elif mode == "audio":
-                expect_cover(page)
+                assert expect_cover(page) in CLIP_PRESETS
             else:
                 page.locator("#filmLayer video").wait_for(state="detached")
                 page.locator("#clip-milkdrop").wait_for(state="hidden")
@@ -147,6 +159,7 @@ def exercise(browser, url, mobile):
                 clipProbe.audio === document.querySelector('#media audio') &&
                 !clipProbe.audio.muted && clipProbe.audio.volume > 0 && !clipProbe.audio.paused""")
             wait_until(page, "t => clipProbe.audio.currentTime > t", arg=before)
+        assert set(presets.values()) <= CLIP_PRESETS, presets
         assert not errors, errors
         print("mobile" if mobile else "desktop", "20% MilkDrop, audio, pause, Live and FLAC passed", presets, flush=True)
     finally:

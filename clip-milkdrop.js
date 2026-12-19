@@ -76,7 +76,7 @@
       let entry;
       try{
         // Factories contain precompiled equations, so the player keeps its strict CSP.
-        catalog??=(await import("./assets/milkdrop/clip-presets.js")).clips;
+        catalog??=(await import("./assets/milkdrop/clip-presets.js?v=3")).clips;
         if(engine!==owner)return;
         entry=pick();
         if(!await owner.setPreset(entry,current?2.5:0) || engine!==owner)return;

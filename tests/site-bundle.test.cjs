@@ -41,7 +41,7 @@ test(`${page} bundle replaces the individual assets and stays valid`, { skip: av
     assert.ok(deferred.includes('album.js') && deferred.includes('clip-milkdrop.js'));
     for (const marker of ['INTEON_ALBUM', 'InteonMilkDropEngine', 'createClipMilkDrop']) assert.ok(js.includes(marker), marker);
     assert.match(css, /#clip-milkdrop\{[^}]*opacity:\.2[;}]/);
-    assert.ok(!js.includes('bc-d3be8f4c760df7fb148d'), 'preset code stays out of the initial page');
+    assert.ok(!js.includes('cc-8a230eddde305e04ce33'), 'preset code stays out of the initial page');
     execFileSync(process.execPath, [path.join(root, 'tools', 'build-clip-presets.mjs'), '--check']);
   } else {
     assert.ok(deferred.includes('dj-engine.js') && deferred.includes('dj-studio.js'), 'the studio engine and UI are bundled');

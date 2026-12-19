@@ -5,18 +5,12 @@ import {parse} from "acorn";
 
 const root = new URL("../assets/milkdrop/", import.meta.url);
 const read = file => readFileSync(new URL(file,root),"utf8");
-const approved = JSON.parse(read("catalog.v1.json")).map(p=>p.id);
-const spatial = [
-  "bc-d3be8f4c760df7fb148d", // City of Shadows
-  "bc-dfa96d64920ce431a74b", // Frosty Caves
-  "bc-cde3faf4396468a4f73a", // Laser Dome
-  "bc-ecf6d38ffb25eb35cdbb", // Glassball Dance
-  "bc-a0381f592a26c4e55feb", // Tumbler
-  "bc-e9ee3e2a442f527689d5", // Journey into Space
-  "bc-8bf635fb5417ddd8f207", // Lorenz Attractor
-  "bc-c6e4fecf2289c82dd468", // Pointfield
-  "bc-f9918c966f70c726e181", // The Dome
-  "bc-7a47d676bdd5d1e8ccbe", // Solar Sail
+// The album overlay has its own rotation, independent of the courtyard catalog.
+const clipIds = [
+  "mandelbox",               // Mandelbox Explorer
+  "bc-1a8f88f39a0bcd5794f3", // organic12-3d-2
+  "cc-8a230eddde305e04ce33", // Electric universe
+  "fx-bloomwave",            // Сиреневое созвездие · волна
 ];
 
 function compile(data, kind) {
@@ -36,7 +30,7 @@ function compile(data, kind) {
   }
   return "{"+parts.join(",")+"}";
 }
-const clips = [...new Set([...approved,...spatial])].map(id=>{
+const clips = clipIds.map(id=>{
   if(!/^[a-z0-9-]+$/.test(id))throw Error("Invalid preset id");
   const preset = JSON.parse(read("presets/"+id+".json"));
   return "{id:"+JSON.stringify(id)+",make:()=>("+compile(preset,"preset")+")}";
