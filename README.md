@@ -1,10 +1,14 @@
 # inteonmteca
 
-The home page combines the original `inteonmteca` listening room, animated wordmark, themes and chat with a two-deck DJ mixer. The camera sees the courtyard of 14 Zhdanova Street, Uralsk, through the eyes of the lead crow in a flock of 13. Two neighbouring flocks of three forage nearby. When two neighbours challenge each other, older birds from the home flock fly in and split them up. The rivals then keep the peace for a while. After landing, the lead bird chooses how many companions to recruit and waits for them to gather before taking off. Other birds can peel away and forage with newly chosen elders. The wall at the starting point echoes the header's wordmark effects. Flying through a facade reveals its digital interior. At the map boundary a three-dimensional city appears, giving way to sparse, pulsing lines as the camera crosses it. Reduced motion shows a still view of the courtyard.
+The homepage is a Russian conversation with Inteon, a FLAC player and a fullscreen two/four-deck mixer. The street opens a walk through the courtyard of house 14. See [training, memory, and browser checks](docs/inteon.md) and [street references](assets/yard/SOURCES.md). Run `npm ci` and `npm run build:bundle` before local testing. The production album files are served from the public site.
+
+## Legacy music rooms
+
+The earlier studio combines the original `inteonmteca` listening room, animated wordmark, themes and chat with a two-deck DJ mixer. The camera sees the courtyard of 14 Zhdanova Street, Uralsk, through the eyes of the lead crow in a flock of 13. Two neighbouring flocks of three forage nearby. When two neighbours challenge each other, older birds from the home flock fly in and split them up. The rivals then keep the peace for a while. After landing, the lead bird chooses how many companions to recruit and waits for them to gather before taking off. Other birds can peel away and forage with newly chosen elders. The wall at the starting point echoes the header's wordmark effects. Flying through a facade reveals its digital interior. At the map boundary a three-dimensional city appears, giving way to sparse, pulsing lines as the camera crosses it. Reduced motion shows a still view of the courtyard.
 
 ## Structure
 
-- `index.html` opens a compact player between two narrow panels overlooking the live courtyard. Expand the player to use both decks and the mixer. Each full deck has one display with a waveform above four rows of its searchable playlist. Drag a track from either list onto the desired deck.
+- The original studio opens a compact player between two narrow panels overlooking the live courtyard. Expand the player to use both decks and the mixer. Each full deck has one display with a waveform above four rows of its searchable playlist. Drag a track from either list onto the desired deck.
 - Deck A opens with **Матт — Memphis** and deck B with **Матт — Виртуальная реальность**. At the listener’s local midnight, deck A returns to Memphis. During playback, scratching or recording, the reset waits until the mix is idle.
 - Minimize the player to keep the mix playing over the courtyard, or close it to stop playback. The desktop dock reopens the player or launches Eng-Rus, which cycles through 48 English phrases and their Russian translations. Idle desktop panels retract after 20 seconds.
 - Use ↑/↓ to select a track, then Enter or **Загрузить** to load it. Both lists stay open during playback. Each has independent search, sorting and filters for all tracks, favourites and imports. Mark the selected track with the star. Loading resets the controls on that deck while preserving the shared crossfader.
@@ -29,8 +33,7 @@ Then open `http://127.0.0.1:8080/`. This mode is required for email login,
 the database, chat, byte-range audio streaming, and live media-folder refresh.
 Serve the studio over HTTP so browser audio processing can access the streamed tracks.
 
-Old links to `yard/` return to the DJ console. The background loads its scene
-directly and shows a rendered still of the courtyard when WebGL is unavailable.
+The street at `yard/index.html` requires WebGL 2. The homepage chat runs locally in the browser.
 
 The default loopback development server shows a guest login code on screen;
 SMTP is not required. Its SQLite chat is shared between clients of this development

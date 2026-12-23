@@ -125,10 +125,16 @@ function crownGeometry() {
   geometry.setIndex(indices);geometry.normalizeNormals();return geometry;
 }
 
-export function addUralskCourtyard(scene,layout,materials) {
+export function addUralskCourtyard(scene,layout,materials,{walkable=false}={}) {
   const group=new THREE.Group(), plan=planUralskGardens(layout), random=seeded(510439);
   group.name='uralsk-courtyard';scene.add(group);
   addCourtyardFurniture(group,materials,plan.furniture);
+  if(walkable){
+    layout.obstacles.push(...plan.furniture);
+    for (const [i,{x,z,poplar}] of plan.trees.entries()){
+      layout.circles.push({id:'avenue-garden-'+i,x,z,radius:poplar ? .17 : .21});
+    }
+  }
   const pose=new THREE.Object3D(), wood=[], leaves=[], up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3();
   function limb(x,y,z,ex,ey,ez,r,color) {
     direction.set(ex-x,ey-y,ez-z); const length=direction.length();

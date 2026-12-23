@@ -180,7 +180,7 @@ function pointOnEdge(frame, a, distance, y, offset) {
   };
 }
 
-function addCornerDetails(scene, materials, layout) {
+function addCornerDetails(scene, materials, layout, street) {
   const nearA = layout.musicWall.segment[0];
   const nearB = layout.musicWall.segment[1];
   const blankA = layout.musicWall.blank[0];
@@ -189,6 +189,7 @@ function addCornerDetails(scene, materials, layout) {
   const blank = edgeFrame(blankA, blankB);
   addWall(scene, [], nearA, nearB, 0.9, materials.mineral(0xc4b6a2), { outset: 0.016 });
   addWall(scene, [], blankA, blankB, 0.9, materials.mineral(0xc4897a), { outset: 0.016 });
+  if (street) return;
 
   const signCanvas = document.createElement("canvas");
   signCanvas.width = 128;
@@ -318,12 +319,12 @@ function distanceToBoundary(x, z, ring) {
 }
 
 export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
-  progressive = false, origin = layout.spawn, passThroughBuildings = false,
+  progressive = false, origin = layout.spawn, passThroughBuildings = false, street = false,
 } = {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(fixedSun.skyColor);
   scene.fog = new THREE.Fog(fixedSun.fogColor, 90, 260);
-  addCourtyardClouds(scene);
+  if (!street) addCourtyardClouds(scene);
   const materials = createYardMaterials();
   scene.userData.windowNight = materials.windowNight;
   const roofs = materials.roofs();
@@ -345,7 +346,7 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
   ground.position.y = 0;
   scene.add(ground);
 
-  const edgeEffect = createDigitalBoundary(scene, layout, fixedSun, outside, [outside.material, ground.material], { passThroughBuildings });
+  const edgeEffect = street ? null : createDigitalBoundary(scene, layout, fixedSun, outside, [outside.material, ground.material], { passThroughBuildings });
 
   for (const surface of layout.surfaces || []) {
     const shape = new THREE.Shape();
@@ -361,8 +362,10 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
   }
   addRoadDetails(scene, materials, layout.roads || []);
   addLandscaping(scene, materials, layout.landscaping);
-  addCourtyardWeather(scene, layout, ground.material);
-  addRoofWetness(scene, roofs);
+  if (!street) {
+    addCourtyardWeather(scene, layout, ground.material);
+    addRoofWetness(scene, roofs);
+  }
   const buildingStart = scene.children.length;
   const pendingDetails = [];
   const detailState = scene.userData.detailLoading = {
@@ -431,20 +434,22 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
   addSiteEntrances(scene, materials, layout);
   addGasPipes(scene, layout, materials);
 
-  addCornerDetails(scene, materials, layout);
+  addCornerDetails(scene, materials, layout, street);
 
   const near = edgeFrame(layout.musicWall.segment[0], layout.musicWall.segment[1]);
   const logoAt = pointOnEdge(near, layout.musicWall.segment[0], 5.6, 1.9, 0.2);
-  const logo = createWallWordmark({ clock: () => scene.userData.animationTimeMs ?? performance.now() });
-  logo.position.set(logoAt.x, logoAt.y, logoAt.z);
-  logo.rotation.y = near.yaw;
-  scene.add(logo);
-  solids.push(logo);
+  const logo = street ? null : createWallWordmark({ clock: () => scene.userData.animationTimeMs ?? performance.now() });
+  if (logo) {
+    logo.position.set(logoAt.x, logoAt.y, logoAt.z);
+    logo.rotation.y = near.yaw;
+    scene.add(logo);
+    solids.push(logo);
+  }
 
   addPlayground(scene, materials, layout.playground);
   addCourtyardFurniture(scene, materials, layout.obstacles);
   addCourtyardTrees(scene, materials, (layout.circles || []).filter(item => item.id.startsWith('tree-')));
-  addUralskCourtyard(scene, layout, materials);
+  addUralskCourtyard(scene, layout, materials, {walkable: street});
   // Offline depth textures are loaded explicitly by main.js after geometry construction.
 
   scene.add(new THREE.AmbientLight(fixedSun.ambientColor || 0xfff6ea, fixedSun.ambientIntensity));
@@ -458,11 +463,18 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
   scene.add(sun);
 
   const neighbours = addNeighbourCourtyards(scene,layout,ground);
-  edgeEffect.setNeighbours(neighbours);
+  edgeEffect?.setNeighbours(neighbours);
   batchStaticDecoration(scene, solids);
-  const roofPigeons = createRoofPigeons(createRoofPerches(layout));
+  const perches = createRoofPerches(layout);
+  if (street) perches.push(
+    {x:-2.2, y:7.64, z:21.8, heading:1.04},
+    {x:-8.77, y:.53, z:13.33, heading:-1.34},
+    {x:-8.25, y:.53, z:13.04, heading:2.55},
+    {x:-9.29, y:.53, z:13.63, heading:-1.74}
+  );
+  const roofPigeons = createRoofPigeons(perches);
   scene.add(roofPigeons.group);
-  edgeEffect.attachBuildings();
+  edgeEffect?.attachBuildings();
 
   const loadNextDetail = (position = origin) => {
     if (!pendingDetails.length) return false;
@@ -470,10 +482,10 @@ export function createYardScene(layout, fixedSun = fixedSunForLayout(layout), {
     addNearestDetails(position);
     // Batch each new block before displaying it, retaining existing batches.
     batchStaticDecoration(scene, solids, 24, start);
-    edgeEffect.attachBuildings();
+    edgeEffect?.attachBuildings();
     return pendingDetails.length > 0;
   };
-  return { scene, solids, logo, edgeEffect, loadNextDetail, roofPigeons };
+  return { scene, solids, logo, edgeEffect, loadNextDetail, roofPigeons, materials, sun };
 }
 
 export function drawScheme(canvas, layout) {

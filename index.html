@@ -1,220 +1,121 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="x-dns-prefetch-control" content="off">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
-<title>inteonmteca</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2315171a%22/%3E%3Cpath d=%22M3 16h5l4-9 4 18 5-15 3 6h5%22 stroke=%22%23f1bf91%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E">
-<link rel="canonical" href="https://inteonmteca.online/">
-<meta name="description" content="Listen to inteonmteca. Watch the films or explore eight sound-reactive screens.">
-<link rel="stylesheet" href="album.css?v=3">
-<script defer src="recordings.js?v=1"></script>
-<script defer src="eight-live.js?v=1"></script>
-<script defer src="rainforest.js?v=1"></script>
-<script defer src="milkdrop-engine.js?v=3"></script>
-<script defer src="clip-milkdrop.js?v=4"></script>
-<script defer src="album.js?v=3"></script></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101011">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co https://*.huggingface.co; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>inteonmteca</title>
+  <meta name="description" content="Поговори с Интеоном, послушай музыку или собери свой микс на пульте. А потом выйди во двор дома № 14.">
+  <link rel="canonical" href="https://inteonmteca.online/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101011'/%3E%3Cpath d='M6 17v4M11 12v13M16 7v15M21 10v10M26 13v3' stroke='%23ff643e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="conversation.css">
+  <link rel="stylesheet" href="booth.css">
+  <script defer src="recordings.js"></script>
+  <script defer src="signal-orb.js"></script>
+  <script defer src="brain.js"></script>
+  <script defer src="local-model.js"></script>
+  <script defer src="booth.js"></script>
+  <script defer src="radio.js"></script>
+  <script defer src="conversation.js"></script>
+</head>
 <body>
-<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-<defs>
-<clipPath id="tube-profile" clipPathUnits="objectBoundingBox">
-  <path d="M.065 .036 Q.5 -.024 .935 .036 Q.972 .04 .98 .108 Q1.018 .5 .98 .892 Q.972 .96 .935 .964 Q.5 1.024 .065 .964 Q.028 .96 .02 .892 Q-.018 .5 .02 .108 Q.028 .04 .065 .036Z"/>
-</clipPath>
-<filter id="phosphor" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix type="matrix" values=".10 .25 .025 0 0  .26 .88 .09 0 .002  .17 .58 .08 0 .004  0 0 0 1 0"/>
-</filter>
-<!-- Covers separate fine glints from large bright areas. Moving images use a fixed curve to avoid pumping. -->
-<filter id="grade-cover" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="luma"/>
-  <feGaussianBlur in="luma" stdDeviation="16" edgeMode="duplicate" result="soft"/>
-  <!-- Normalize edge samples so the border never becomes a highlight. -->
-  <feColorMatrix in="soft" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="surround"/>
-  <feColorMatrix in="luma" values=".775 0 0 0 0  0 .775 0 0 0  0 0 .775 0 0  0 0 0 1 0" result="level"/>
-  <feComposite in="level" in2="surround" operator="arithmetic" k2="2.68" k3="-1.68"/>
-  <feComponentTransfer result="exposure">
-    <feFuncR type="table" tableValues=".153 .117 .085 .058 .034 .014 .052 .143 .275 .417 .57 .689 .78 .833 .87 .904 .932"/>
-    <feFuncG type="table" tableValues=".153 .117 .085 .058 .034 .014 .052 .143 .275 .417 .57 .689 .78 .833 .87 .904 .932"/>
-    <feFuncB type="table" tableValues=".153 .117 .085 .058 .034 .014 .052 .143 .275 .417 .57 .689 .78 .833 .87 .904 .932"/>
-  </feComponentTransfer>
-  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="0.79" k2="0.162" k3="0.026" result="base"/>
-  <feColorMatrix in="base" type="saturate" values="0" result="light"/>
-  <feComponentTransfer id="shadow-mask" in="light" result="blackPoint">
-    <feFuncR type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
-    <feFuncG type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
-    <feFuncB type="table" tableValues="0 1 1 1 1 1 1 1 1"/>
-  </feComponentTransfer>
-  <feComposite in="base" in2="blackPoint" operator="arithmetic" k1="1" result="shaped"/>
-  <feComponentTransfer id="glint-mask" in="light" result="glints">
-    <feFuncR type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
-    <feFuncG type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
-    <feFuncB type="table" tableValues="0 0 0 0 0 0 0 0 1"/>
-  </feComponentTransfer>
-  <feComposite in="shaped" in2="glints" operator="arithmetic" k2="1" k3="1"/>
-</filter>
-<filter id="grade-thumb" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="luma"/>
-  <feGaussianBlur in="luma" stdDeviation="2" edgeMode="duplicate" result="soft"/>
-  <!-- Normalize edge samples so the border never becomes a highlight. -->
-  <feColorMatrix in="soft" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="surround"/>
-  <feColorMatrix in="luma" values=".775 0 0 0 0  0 .775 0 0 0  0 0 .775 0 0  0 0 0 1 0" result="level"/>
-  <feComposite in="level" in2="surround" operator="arithmetic" k2="2.68" k3="-1.68"/>
-  <feComponentTransfer result="exposure">
-    <feFuncR type="table" tableValues=".18 .16 .13 .10 .08 .07 .085 .18 .34 .50 .65 .76 .84 .9 .95 .97 1"/>
-    <feFuncG type="table" tableValues=".18 .16 .13 .10 .08 .07 .085 .18 .34 .50 .65 .76 .84 .9 .95 .97 1"/>
-    <feFuncB type="table" tableValues=".18 .16 .13 .10 .08 .07 .085 .18 .34 .50 .65 .76 .84 .9 .95 .97 1"/>
-  </feComponentTransfer>
-  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="0.91" k2="0.2" k3="0.047"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-  </feComponentTransfer>
-</filter>
-<filter id="grade-film" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
-  <feComponentTransfer result="exposure">
-    <feFuncR type="table" tableValues=".41 .28 .19 .14 .125 .122 .13 .15 .18 .207 .25 .31 .39 .47 .565 .67 .75"/>
-    <feFuncG type="table" tableValues=".41 .28 .19 .14 .125 .122 .13 .15 .18 .207 .25 .31 .39 .47 .565 .67 .75"/>
-    <feFuncB type="table" tableValues=".41 .28 .19 .14 .125 .122 .13 .15 .18 .207 .25 .31 .39 .47 .565 .67 .75"/>
-  </feComponentTransfer>
-  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="1" k2="0.245" k3="0.03"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-  </feComponentTransfer>
-</filter>
-<filter id="grade-night" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
-  <feComponentTransfer result="exposure">
-    <feFuncR type="table" tableValues=".6 .45 .35 .31 .30 .30 .32 .365 .44 .55 .63 .69 .715 .73 .726 .709 .695"/>
-    <feFuncG type="table" tableValues=".6 .45 .35 .31 .30 .30 .32 .365 .44 .55 .63 .69 .715 .73 .726 .709 .695"/>
-    <feFuncB type="table" tableValues=".6 .45 .35 .31 .30 .30 .32 .365 .44 .55 .63 .69 .715 .73 .726 .709 .695"/>
-  </feComponentTransfer>
-  <feComposite in="SourceGraphic" in2="exposure" operator="arithmetic" k1="1" k2="0.28" k3="0.028"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncG type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-    <feFuncB type="table" tableValues="0 0 .025 .057 .089 .12 .154 .19 .223 .257 .292 .326 .36 .393 .428 .462 .497 .532 .566 .601 .634 .669 .704 .739 .773 .808 .842 .877 .912 .947 .976 .992 1"/>
-  </feComponentTransfer>
-</filter>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4c0-1.3 1-1.9 2.2-1.2l13 7.9c1 .6 1 2 0 2.6l-13 7.9C6 21.9 5 21.3 5 20Z" class="solid"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1" class="solid"/><rect x="14" y="3" width="5" height="18" rx="1" class="solid"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path class="solid" d="M4 5q0-2 2-1l11 7q1.5 1 0 2L6 20q-2 1-2-1Z"/><path stroke-width="2.6" d="M19 5v14"/></symbol>
-<symbol id="i-prev" viewBox="0 0 24 24"><path class="solid" d="M20 5q0-2-2-1L7 11q-1.5 1 0 2l11 7q2 1 2-1Z"/><path stroke-width="2.6" d="M5 5v14"/></symbol>
-<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M18 3l3 3-3 3M21 6H8a5 5 0 0 0-5 5m3 10-3-3 3-3M3 18h13a5 5 0 0 0 5-5"/></symbol>
-<symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" stroke-width="2"/></symbol>
-<symbol id="i-film" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path class="solid" d="M10 8l6 4-6 4Z"/></symbol>
-<symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8.5a5 5 0 0 1 0 7M18.5 5a9.5 9.5 0 0 1 0 14"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m12 6V3h-6M3 15v6h6m12-6v6h-6"/></symbol>
-<symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m-12 12v-6H3m12 6v-6h6"/></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4" stroke-width="2"/></symbol>
-</defs>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="brand" viewBox="0 0 32 32"><g stroke-width="3.5"><path d="M3 16v5m6-10v15m7-21v18m7-14v11m6-8v4"/></g></symbol>
+  <symbol id="door" viewBox="0 0 24 24"><path d="M3 21V5l10-2v18M13 8h7v13M2 21h20M7 8v1m2.8-1.6v1M7 12v1m2.8-1.6v1M7 16v1m2.8-1.6v1M16.5 12v1m0 3v1"/></symbol>
+  <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="m9.3 4 .5-2h4.4l.5 2 2.2 1.3 2-.6 2.2 3.8-1.5 1.5v4l1.5 1.5-2.2 3.8-2-.6-2.2 1.3-.5 2H9.8l-.5-2-2.2-1.3-2 .6-2.2-3.8L4.4 14v-4L2.9 8.5l2.2-3.8 2 .6Z"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.1"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" class="fill"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="M6.5 6.5 1 12l5.5 5.5m11-11L23 12l-5.5 5.5m-3-14-5 17"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2c2 2 6 3.5 8 4 0 9-1 12-8 16-7-4-8-7-8-16 2-.5 6-2 8-4Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="neuron" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1.5" class="fill"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path class="fill" d="M6 4Q6 2 8 3l13 8q1.5 1 0 2L8 21Q6 22 6 20Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect class="fill" x="5" y="4" width="5" height="16" rx="1"/><rect class="fill" x="14" y="4" width="5" height="16" rx="1"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path class="fill" d="M4 5q0-2 2-1l11 7q1.5 1 0 2L6 20q-2 1-2-1Z"/><path d="M19 5v14" stroke-width="2.5"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9a5 5 0 0 1 0 6m2.8-9a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="decks" viewBox="0 0 24 24"><path d="M4 3v9m0 4v5m8-18v4m0 4v10m8-18v11m0 4v3M1.5 12h5m3-5h5m3 7h5" stroke-width="2.1"/></symbol>
+  <symbol id="queue" viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8"/><path class="fill" d="M16 12v9l7-4.5Z"/></symbol>
 </svg>
-<div class="shell">
-<header>
-  <div class="brand">
-    <a id="door-key" href="#yard" title="Courtyard" aria-label="Enter the inteonmteca courtyard"><svg class="logo" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 19h4l6-14 3 22 5-16 4 10 5-17 4 23 5-16 4 8h4"/></svg>
-    </a><h1><img id="wordmark" src="assets/logo-wordmark.svg" alt="inteonmteca"></h1>
-  </div>
-  <div class="stats"><span id="count"></span><i class="dot"></i><span id="runtime"></span></div>
-</header>
-<main class="room">
-  <section class="now" aria-labelledby="trackTitle">
-    <div id="screen">
-      <div id="media"></div>
-      <div id="cabinet">
-        <div id="recess">
-          <div id="tube">
-            <img id="ambient" alt=""><img id="art" alt="">
-            <div id="filmLayer" aria-hidden="true"></div>
-            <canvas id="sky" hidden aria-hidden="true"></canvas>
-            <button id="hit" aria-label="Play"></button>
-          </div>
-        </div>
-        <div class="trim" aria-hidden="true">
-          <img src="assets/logo-wordmark.svg" alt="">
-          <i class="slots"></i><i class="pilot"></i>
-        </div>
-      </div>
-      <a id="fscredit" href="https://www.vidsplay.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Stock footage by Vidsplay</a>
-      <div id="alert" role="status"></div>
+<div id="shell">
+  <header class="mast">
+    <div class="brand"><svg><use href="#brand"/></svg>inteonmteca</div>
+    <div class="tools">
+      <button id="outside" class="pill"><svg><use href="#door"/></svg>На улицу<svg><use href="#diagonal"/></svg></button>
+      <button id="options" class="icon" aria-label="Настройки" title="Настройки"><svg><use href="#settings"/></svg></button>
     </div>
-    <div id="creditbar" hidden>
-      <a href="https://www.vidsplay.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Stock footage by Vidsplay</a>
-      <button id="credits" type="button" aria-haspopup="dialog" hidden>Credits and footage sources</button>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="signal" aria-hidden="true"><canvas id="orb"></canvas></div>
+      <h1>Что на уме?</h1>
+    </section>
+    <div id="thread" role="log" aria-label="Разговор с Интеоном" tabindex="0" hidden><div id="messages"></div></div>
+    <div class="compose">
+      <button id="expand-model" hidden>Включить свободный разговор <svg><use href="#diagonal"/></svg></button>
+      <form id="ask">
+        <textarea id="prompt" rows="1" autocomplete="off" maxlength="3000" aria-label="Сообщение" placeholder="Напиши сообщение…"></textarea>
+        <button type="button" class="icon" id="speak" title="Голосовой ввод" aria-label="Голосовой ввод"><svg><use href="#mic"/></svg></button>
+        <button class="icon" id="send" aria-label="Отправить" title="Отправить"><svg><use href="#arrow"/></svg></button>
+      </form>
+      <nav class="hints" aria-label="Начать разговор">
+        <button data-topic="code"><svg><use href="#code"/></svg>Код</button>
+        <button data-topic="linux"><svg><use href="#terminal"/></svg>Linux</button>
+        <button data-topic="security"><svg><use href="#shield"/></svg>Безопасность</button>
+        <button data-topic="ml"><svg><use href="#neuron"/></svg>Нейросети</button>
+      </nav>
+      <div id="notice" role="status"></div>
     </div>
-    <div class="meta">
-      <div class="headline">
-        <div class="tag"><span class="tabular" id="position"></span><span id="genre"></span>
-          <button id="info" class="icon" aria-expanded="false" aria-controls="detail" aria-label="Track details and visuals" title="Track details and visuals"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
-        </div>
-        <h2 id="trackTitle" aria-live="polite"></h2>
-      </div>
-      <div id="detail" hidden>
-        <button id="full" class="icon" aria-label="Full screen" title="Full screen · F"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
-        <div id="track-detail"></div>
-        <div class="modes" role="group" aria-label="Playback mode">
-        <button class="mode" id="lossless" data-mode="audio" aria-pressed="true" title="Lossless FLAC · 1"><svg aria-hidden="true"><use href="#i-audio"/></svg>FLAC</button>
-        <button class="mode" id="cinema" data-mode="cinema" aria-pressed="false" title="Live-action film · 2" hidden>Film</button>
-        <button class="mode" id="ai" data-mode="ai" aria-pressed="false" title="AI-generated video · 3" hidden>AI</button>
-        <button class="mode" id="film" data-mode="video" aria-pressed="false" title="Animated video · 4" hidden>Visuals</button>
-        <button class="mode" id="live" data-mode="live" aria-pressed="false" title="Live audio visualizer · 5" hidden>Live</button>
-        </div>
-        <div id="face-tools" hidden>
-          <span id="face-title"></span><div id="face-tabs" role="group" aria-label="Screens"></div>
-          <button id="face-auto" title="Switch screens every 18 seconds" aria-pressed="true">Auto</button>
-        </div>
-      </div>
+  </main>
+  <footer class="radio" aria-label="Плеер">
+    <audio id="audio" preload="none"></audio>
+    <button id="now" aria-label="Выбрать трек">
+      <span class="art"><img id="art" alt=""></span>
+      <span class="caption"><strong id="track"></strong><small id="artist"></small></span>
+    </button>
+    <div class="transport">
+      <button class="icon" id="prev" title="Предыдущий трек" aria-label="Предыдущий трек"><svg><use href="#next"/></svg></button>
+      <button class="icon" id="toggle" aria-label="Воспроизвести"><svg><use href="#play"/></svg></button>
+      <button class="icon" id="skip" title="Следующий трек" aria-label="Следующий трек"><svg><use href="#next"/></svg></button>
     </div>
-  </section>
-  <section id="track-panel" class="playlist" aria-labelledby="listTitle">
-    <div class="filters">
-      <h3 id="listTitle">Tracks</h3>
-      <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" autocomplete="off" placeholder="Search" aria-label="Search tracks" aria-controls="songs"></label>
+    <div class="scrub">
+      <span id="elapsed">0:00</span>
+      <div class="wave"><canvas id="peaks" aria-hidden="true"></canvas><input id="seek" aria-label="Позиция в треке" type="range" min="0" step="0.1" value="0"></div>
+      <span id="total"></span>
     </div>
-    <ol id="songs"></ol>
-    <div id="empty" hidden>No tracks found<button id="clear">Clear search</button></div>
-    <span id="results" class="sr" role="status"></span>
-  </section>
-</main>
-<footer class="dock" aria-label="Music player">
-  <button id="mobileTitle" aria-label="Back to artwork"></button>
-  <div class="transport">
-    <button class="icon" id="prev" title="Previous track" aria-label="Previous track"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-    <button class="primary" id="play" aria-label="Play" title="Play · Space"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-    <button class="icon" id="next" title="Next track" aria-label="Next track"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
-  </div>
-  <div class="seek">
-    <time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="1" step=".05" value="0" aria-label="Seek"><time id="total">0:00</time>
-  </div>
-  <div class="sounds">
-    <button class="icon" id="mute" aria-label="Mute" title="Mute · M"><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
-    <input id="volume" type="range" min="0" max="1" step=".01" value=".78" aria-label="Volume">
-    <button class="icon" id="repeat" aria-label="Repeat album" title="Repeat album" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg></button>
-  </div>
-</footer>
+    <div class="sound">
+      <button id="mute" class="icon" title="Выключить звук" aria-label="Выключить звук"><svg><use href="#sound"/></svg></button>
+      <input id="volume" type="range" min="0" max="1" step=".01" value=".75" aria-label="Громкость">
+    </div>
+    <button id="list" class="icon" aria-label="Все треки" title="Все треки"><svg><use href="#queue"/></svg></button>
+    <button id="mixer" class="pill" aria-label="Пульт"><svg><use href="#decks"/></svg>Пульт</button>
+  </footer>
 </div>
-<div id="world" hidden>
-  <canvas id="island" aria-hidden="true"></canvas>
-  <a id="back-home" class="window-key" href="#album" aria-label="Back to the player" title="Back to the player"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
-  <button id="open-list" class="window-key" aria-label="Track list" aria-controls="track-panel" aria-expanded="false" title="Tracks"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h9"/></svg></button>
-  <div id="forest-track"><small></small><strong></strong></div>
-</div>
-<dialog id="credits-sheet" aria-labelledby="credits-title">
-  <form method="dialog"><button class="window-key" aria-label="Close credits" autofocus>×</button></form>
-  <h2 id="credits-title">Film credits</h2>
-  <p>The footage was edited, cropped and color graded for this film. The music replaces the original sound.</p>
-  <ol id="sources"></ol>
+<dialog id="tracks" class="pop">
+  <header><h2>Треки</h2><button class="icon" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></header>
+  <input id="filter" type="search" placeholder="Найти трек" aria-label="Найти трек">
+  <div id="songs"></div>
 </dialog>
-<dialog id="yard-door" aria-label="inteonmteca courtyard">
-  <a class="window-key" href="#album" title="Back to the player" aria-label="Back to the player"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+<dialog id="prefs" class="pop">
+  <header><h2>Настройки</h2><button class="icon" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></header>
+  <h3>Память на этом устройстве</h3>
+  <p>Интеон сам разбирает разговор по темам. Недавние сообщения остаются в этом браузере и не идут в обучение. Если отключить память, старые записи сохранятся, но Интеон не будет их читать.</p>
+  <div class="pair"><label><input id="remember" type="checkbox" checked> Запоминать</label><button id="clear">Очистить память</button></div>
+  <hr>
+  <h3>Свободный разговор</h3>
+  <p>Встроенная сеть подбирает ответы из проверенной базы. Для других тем можно скачать Qwen3.5 0.8B с Hugging Face и запустить прямо в браузере. Модель может ошибаться.</p>
+  <button class="action" id="install">Скачать модель · 533 МБ</button>
+  <p id="load-status" role="status"></p>
+  <small>Голосовой ввод может использовать сервис распознавания речи твоего браузера.</small>
 </dialog>
-
+<dialog id="street" aria-label="Двор дома № 14"><button id="leave" class="pill">Вернуться</button></dialog>
+<noscript>Для чата и музыки нужен JavaScript.</noscript>
 </body>
 </html>

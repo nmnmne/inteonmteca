@@ -1,0 +1,148 @@
+"""Run after npm run build:bundle, or with --live after publishing."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+live = '--live' in sys.argv
+production = 'https://inteonmteca.online'
+out = Path(tempfile.mkdtemp(prefix='inteon-live-' if live else 'inteon-browser-'))
+print(out, flush=True)
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+if live:
+    url = production + '/?check=' + str(time.time_ns())
+else:
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=root))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}/index.bundled.html'
+
+
+def test(browser, width, height):
+    mobile = width < 600
+    ctx = browser.new_context(viewport={'width': width, 'height': height}, is_mobile=mobile, has_touch=mobile)
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('response', lambda r: errors.append(f'{r.status} {r.url[:110]}') if r.status >= 400 else None)
+    page.on('console', lambda m: print(m.type, m.text[:200], flush=True) if m.type == 'error' else None)
+    if not live:
+        # Original album masters are outside the git checkout.
+        page.route('**/media/chernovik/**', lambda r: r.fulfill(
+            response=r.fetch(url=production + '/media/' + r.request.url.split('/media/')[1], timeout=90000)))
+    page.set_default_timeout(45000)
+    page.add_init_script("""
+      window.mediaForTest=[];
+      window.Audio=class extends Audio {
+        constructor(...args){super(...args); window.mediaForTest.push(this)}
+      };
+    """)
+    def shot(name):
+        page.screenshot(path=out / f'{width}-{name}.png')
+
+    def wait(expression, arg=None, timeout=45000):
+        # wait_for_function uses eval, which the site's CSP forbids.
+        until = time.monotonic() + timeout / 1000
+        while time.monotonic() < until:
+            if page.evaluate(expression, arg):
+                return
+            page.wait_for_timeout(120)
+        raise AssertionError(expression)
+
+    def ask(text, answer=''):
+        n = page.locator('#messages .reply').count()
+        page.fill('#prompt', text)
+        page.press('#prompt', 'Enter')
+        if answer:
+            wait('n=>document.querySelectorAll("#messages .reply:not(.thinking)").length>n', arg=n, timeout=8000)
+            result = page.locator('#messages .reply').last.inner_text()
+            assert answer.lower() in result.lower(), (text, result)
+        else:
+            page.wait_for_timeout(300)
+            assert page.locator('#messages .reply').count() == n, text
+
+    try:
+        page.goto(url, wait_until='domcontentloaded')
+        page.evaluate('async()=>{await window.inteonBrain();await document.fonts.ready}')
+        wait('document.querySelector("#art").naturalWidth>0')
+        assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+        shot('welcome')
+        page.click('[data-topic=ml]')
+        assert 'обучить' in page.input_value('#prompt')
+        ask('Привет', '?')
+        ask('Меня зовут Коля', 'Коля')
+        ask('ыыы')
+        ask('Что такое Linux?', 'ядро')
+        ask('Как обучить нейросеть?', 'PyTorch')
+        ask('А пример?', 'optimizer.step')
+        assert page.locator('article a').count() == 3
+        shot('answers')
+        page.reload(wait_until='domcontentloaded')
+        assert not page.locator('article').count()
+        ask('Как меня зовут?', 'Коля')
+        ask('О чём мы говорили про Linux?', 'ядро')
+        page.click('#options')
+        page.click('#clear')
+        page.click('#clear')
+        assert not page.locator('article').count()
+        assert page.evaluate('!localStorage.getItem("inteon-memory-v1")')
+        print(width, 'chat / memory / silence / links OK', flush=True)
+        page.click('#now')
+        assert page.locator('#songs button').count() == 63
+        page.fill('#filter','Recursive')
+        page.locator('#songs button').first.click()
+        wait('document.getElementById("audio").currentTime>.15')
+        page.click('#mixer')
+        wait('window.mediaForTest[0].currentTime>.5 && !mediaForTest[0].paused')
+        assert page.locator('.bt-deck:visible').count() == 2
+        shot('mixer')
+        page.click('[aria-label="Четыре деки"]')
+        assert page.locator('.bt-deck:visible').count() == (2 if mobile else 4)
+        if mobile:
+            page.get_by_text('C D', exact=True).click()
+            assert page.locator('.bt-deck').nth(3).is_visible()
+            page.get_by_text('A B', exact=True).click()
+        shot('four')
+        page.locator('.bt-play').nth(1).click()
+        wait('mediaForTest[1].currentTime>.3')
+        page.locator('.bt-cross input').press('End')
+        page.click('.bt-head .bt-close')
+        wait('!audio.paused && audio.currentTime>.4 && mediaForTest.every(m=>m.paused)')
+        assert page.locator('#track').inner_text() == 'pvvmb'
+        print(width, 'music / mixer / two FLAC sources / handoff OK', flush=True)
+        page.click('#outside')
+        frame = page.frame_locator('#street iframe')
+        frame.locator('html[data-yard-ready="true"]').wait_for(timeout=90000)
+        page.wait_for_timeout(1500)
+        assert page.evaluate('!audio.paused && audio.currentTime>1')
+        shot('street')
+        frame.locator('#home').click()
+        page.wait_for_selector('#street iframe', state='detached')
+        page.click('#toggle')
+        assert page.evaluate('audio.paused')
+        assert not errors, errors
+        print(width, 'street / music / return OK', flush=True)
+    finally:
+        if errors:
+            print(errors, flush=True)
+        shot('end')
+        ctx.close()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel='msedge', headless=True, args=['--enable-unsafe-swiftshader'])
+    for size in [(1440, 900), (390, 844)]:
+        test(browser, *size)
+    browser.close()
+if not live:
+    server.shutdown()

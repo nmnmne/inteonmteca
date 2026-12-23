@@ -7,8 +7,10 @@ import json
 import gzip
 import base64
 import hashlib
+from fnmatch import fnmatchcase
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -20,6 +22,8 @@ YARD_ASSETS = {
     "yard/vendor/three.module.js": ("export const REVISION='170';", "application/javascript; charset=utf-8"),
     "yard/data/site-layout.json": ('{"buildings":[]}', "application/json; charset=utf-8"),
 }
+ENTRIES = ["courtyard.html", "listening-room.html", "yard/index.html", "index.html"]
+BUCKET = "s3://inteonmteca.online/"
 
 
 @unittest.skipUnless(POWERSHELL, "PowerShell is required for release execution tests")
@@ -29,7 +33,11 @@ class DeployReleaseTests(unittest.TestCase):
             root = Path(directory)
             shutil.copy2(ROOT / "deploy-site.ps1", root / "deploy-site.ps1")
             files = {
-                "index.html": '<meta name="inteonmteca-api" content=""><link href="styles.css"><script src="script.js"></script><script data-development-only defer src="development-debug.js"></script><script data-development-only src="private-dev.js"></script>',
+                "index.html": '<link href="conversation.css"><script defer src="radio.js"></script><script data-development-only defer src="development-debug.js"></script><script data-development-only src="private-dev.js"></script>',
+                "courtyard.html": '<meta name="inteonmteca-api" content=""><link href="styles.css?v=old"><script src="script.js"></script><script data-development-only src="private-dev.js"></script>',
+                "listening-room.html": '<meta name="inteonmteca-api" content=""><link href="styles.css"><script src="script.js"></script>',
+                "conversation.css": "body {color: white}", "radio.js": "void 1;",
+                "home-player.css": "audio {}",
                 "development-debug.js": "throw Error('development only');",
                 "yard/debug-pose.js": "throw Error('development only');",
                 "styles.css": "body {}", "script.js": "void 0;",
@@ -60,6 +68,7 @@ function aws {
     if ($args -contains "cp") {
         $i = [Array]::IndexOf($args, "cp")
         $source = $args[$i + 1]
+        if (!(Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing upload source: $source" }
         if ($args -contains "--content-encoding") { $record.gzip = [Convert]::ToBase64String([IO.File]::ReadAllBytes($source)) }
         if ($source -like "*.html") { $record.html = [IO.File]::ReadAllText($source) }
     }
@@ -78,6 +87,11 @@ catch { Write-Output $_; exit 1 }
                 env=env, capture_output=True, text=True, timeout=45,
             )
             calls = [json.loads(line) for line in log.read_text(encoding="utf-8-sig").splitlines()] if log.exists() else []
+            # Compressed HTML uploads use a temporary source without a .html suffix.
+            for call in calls:
+                args = call["args"]
+                if "gzip" in call and args[args.index("cp") + 2].endswith(".html"):
+                    call["html"] = gzip.decompress(base64.b64decode(call["gzip"])).decode("utf-8")
             preserved = all((root / name).read_text(encoding="utf-8") == content for name, content in files.items())
             return result, calls, preserved
 
@@ -88,7 +102,6 @@ catch { Write-Output $_; exit 1 }
         # AWS filters are ordered: the final exclusion must win over yard/*.
         self.assertEqual(sync[sync.index("--cache-control") - 2:sync.index("--cache-control")], ["--exclude", "*.html"])
         # Every actual root CSS/JS dependency must survive the public allowlist.
-        import re
         includes = [sync[i + 1] for i, value in enumerate(sync) if value == '--include']
         public_html = re.sub(r'<script data-development-only[^>]*></script>', '', (ROOT / 'index.html').read_text(encoding='utf-8'))
         for asset in re.findall(r'(?:src|href)="([^"/?]+\.(?:css|js))(?:\?[^" ]*)?"', public_html):
@@ -97,26 +110,30 @@ catch { Write-Output $_; exit 1 }
         for call in uploads:
             if 'html' in call:
                 self.assertNotIn('private-dev.js', call['html'])
-        self.assertNotIn('development-debug.js', uploads[-1]['html'], 'home debug stays private')
+                self.assertNotIn('development-debug.js', call['html'])
+                self.assertIn('no-store', call['args'][call['args'].index('--cache-control') + 1])
         self.assertNotIn('development-debug.js', includes)
         self.assertIn('yard/debug-pose.js', [sync[i + 1] for i, value in enumerate(sync) if value == '--exclude'])
         for call in uploads:
             self.assertNotIn('development-debug', call['args'][call['args'].index('cp') + 2])
-        self.assertNotIn('development-debug.js', uploads[-2]['html'], 'unrelated yard developer controls stay private')
         targets = [call["args"][call["args"].index("cp") + 2] for call in uploads]
-        self.assertEqual(targets[-2:], ["s3://inteonmteca.online/yard/index.html", "s3://inteonmteca.online/index.html"])
-        import re
-        html = uploads[-1]["html"]
-        self.assertIn('<meta name="inteonmteca-api" content="https://api.inteonmteca.online">', html)
-        for name in re.findall(r'(?:href|src)="((?:styles|script)\.[^"/]+)"', html):
-            self.assertIn("s3://inteonmteca.online/" + name, targets[:-2])
-        self.assertEqual(len(re.findall(r'(?:styles|script)\.[^"/]+', html)), 2)
+        self.assertEqual(targets[-len(ENTRIES):], [BUCKET + entry for entry in ENTRIES])
+        self.assertFalse(any(t.endswith('.html') for t in targets[:-len(ENTRIES)]))
+        entries = {name: call["html"] for name, call in zip(ENTRIES, uploads[-len(ENTRIES):])}
+        for entry in ["courtyard.html", "listening-room.html"]:
+            self.assertIn('<meta name="inteonmteca-api" content="https://api.inteonmteca.online">', entries[entry])
+        for entry in ["index.html", "courtyard.html", "listening-room.html"]:
+            names = re.findall(r'(?:href|src)="([^"/]+)"', entries[entry])
+            self.assertEqual(len(names), 2)
+            for name in names:
+                self.assertRegex(name, r'^[\w-]+\.[0-9a-f]{16}\.(?:css|js)$')
+                self.assertIn(BUCKET + name, targets[:-len(ENTRIES)])
 
     def test_compressed_assets_round_trip_and_match_content_names(self):
         result, calls, _ = self.run_release()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        compressed = [c for c in calls if 'gzip' in c and '/yard/' not in c['args'][c['args'].index('cp') + 2]]
-        self.assertGreaterEqual(len(compressed), 3)
+        compressed = [c for c in calls if 'gzip' in c and 'html' not in c and '/yard/' not in c['args'][c['args'].index('cp') + 2]]
+        self.assertGreaterEqual(len(compressed), 5)
         for call in compressed:
             raw = gzip.decompress(base64.b64decode(call['gzip']))
             target = call['args'][call['args'].index('cp') + 2]
@@ -131,6 +148,15 @@ catch { Write-Output $_; exit 1 }
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         sync = next(c['args'] for c in calls if 'sync' in c['args'])
         entry = next(i for i,c in enumerate(calls) if 'html' in c)
+        self.assertIn(BUCKET + "courtyard.html", calls[entry]["args"])
+        self.assertIn("gzip", calls[entry]["args"])
+        # A web-only release must leave the live music library untouched.
+        copies = [c["args"][c["args"].index("cp") + 2] for c in calls if "cp" in c["args"]]
+        for key in ["media/*", "assets/dj-audio/*", "assets/dj-spatial/*", "playlist.json",
+                    "playlist-data.js", "dj-loudness.js", "dj-spatial-tracks.js", "dj-analysis.js"]:
+            last = max(i for i, arg in enumerate(sync) if arg == key)
+            self.assertEqual(sync[last - 1], "--exclude")
+            self.assertFalse(any(fnmatchcase(target, BUCKET + key) for target in copies), key)
         for key, (content, mime) in YARD_ASSETS.items():
             with self.subTest(key=key):
                 self.assertEqual(sync[sync.index(key)-1], '--exclude')

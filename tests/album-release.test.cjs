@@ -43,28 +43,42 @@ test('Every live-action sequence has attribution and HTTPS source links', () => 
     assert.equal(t.vidsplay,t.credits.some(i=>credits[i].source.includes('vidsplay.com')));
   }
 });
-test('The first page loads the player alone. The courtyard and both entrances ship with it', () => {
-  const page=read('index.html'), yard=read('courtyard.html'), publish=read('deploy-site.ps1');
-  assert.match(page,/id="door-key" href="#yard"/);
-  assert.doesNotMatch(page,/src="(?:dj-studio|yard-desktop)\.js/);
-  assert.match(yard,/src="secret-fern.js/);
-  assert.match(yard,/src="eight-screens.js/);
+test('Chat, FLAC player and mixer share the homepage. The street loads on demand', () => {
+  const page=read('index.html'), radio=read('radio.js'), publish=read('deploy-site.ps1');
+  for (const id of ['ask','prompt','audio','mixer','outside','street']) {
+    assert.ok(page.includes('id="'+id+'"'), id);
+  }
+  assert.doesNotMatch(page,/src="(?:dj-studio|yard-desktop|album|album-analysis)\.js|src="yard\//);
+  assert.match(radio, /window\.openBooth\(/);
+  assert.match(radio, /album-analysis\.js/);
+  assert.match(read('conversation.js'), /yard\/index\.html\?street=1/);
+  assert.match(read('yard/index.html'), /href="\.\.\/"/);
+  const assets = ['conversation.css','conversation.js','booth.css','booth.js','radio.js',
+                  'recordings.js','signal-orb.js','brain.js','local-model.js'];
+  for (const name of assets) assert.ok(page.includes('"'+name+'"'), name);
+  for (const dependency of ['recordings.js','booth.js']) {
+    assert.ok(page.indexOf(dependency)<page.indexOf('radio.js'), dependency);
+  }
+  const legacy=read('courtyard.html');
+  assert.match(legacy,/src="secret-fern\.js/);
+  assert.match(legacy,/src="eight-screens\.js/);
   assert.ok(publish.includes('"courtyard.html"'));
-  for(const name of ['album.css','album.js','recordings.js','rainforest.js','eight-live.js','secret-fern.js','album-analysis.js']) {
+  for (const name of [...assets,'secret-fern.js','eight-screens.js','album-analysis.js']) {
     assert.ok(publish.includes('"--include", "'+name+'"'),name);
-    assert.ok(page.includes(name)||yard.includes(name),name);
   }
 });
 
-test('English titles and controls reach every album screen and both legacy players', () => {
-  for (const file of ['index.html','courtyard.html','listening-room.html','yard/index.html']) {
-    assert.match(read(file), /<html lang="en"/);
+test('The chat and street are Russian. Album titles and legacy players stay English', () => {
+  for (const file of ['index.html','yard/index.html']) {
+    assert.match(read(file), /<html lang="ru"/);
   }
-  for (const file of ['recordings.js','index.html','album.js','eight-screens.js','eight-live.js','secret-fern.js']) {
+  for (const file of ['recordings.js','album.js','eight-screens.js','eight-live.js','secret-fern.js']) {
     assert.doesNotMatch(read(file), /[А-Яа-яЁё]/u, file);
   }
   for (const file of ['courtyard.html','listening-room.html']) {
     const source=read(file);
+    assert.match(source, /<html lang="en"/);
+    assert.ok(source.includes('playlist-data.js'));
     assert.ok(source.indexOf('en-yard.js')>source.indexOf('playlist-data.js'));
     assert.ok(source.indexOf('en-yard.js')<source.indexOf('opening-track.js'));
   }
@@ -79,7 +93,7 @@ test('Withdrawn recordings stay out of the public album and DJ analysis', () => 
   }
 });
 
-test('The approved opening track, weather title and cover calibration survive a rebuild', () => {
+test('The approved first catalog entry, weather title and cover calibration survive a rebuild', () => {
   assert.equal(songs[0].title, 'newmelody_6');
   assert.equal(songs.find(t => t.audio.includes('/058-'))?.title, 'Before the Rain');
   for(const t of songs){

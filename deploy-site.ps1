@@ -112,6 +112,14 @@ $syncArgs = @(
   "--include", "compact-automix.js",
   "--include", "compact-player.js",
   "--include", "album.css",
+  "--include", "conversation.css",
+  "--include", "conversation.js",
+  "--include", "signal-orb.js",
+  "--include", "brain.js",
+  "--include", "local-model.js",
+  "--include", "radio.js",
+  "--include", "booth.js",
+  "--include", "booth.css",
   "--include", "album.js",
   "--include", "recordings.js",
   "--include", "album-analysis.js",
@@ -226,6 +234,11 @@ $roomHtml = if (Test-Path -LiteralPath $roomIndexPath -PathType Leaf) { Read-Pub
 # `npm install`; without them the release publishes the individual files as before.
 $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
 $bundleTool = Join-Path $root "tools\build-bundle.mjs"
+if (Test-Path (Join-Path $root 'tools/prepare-inference.mjs')) {
+  if (!$nodeCommand) { throw 'Install Node and run npm ci to prepare the local model runtime.' }
+  & $nodeCommand.Source (Join-Path $root 'tools/prepare-inference.mjs')
+  if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare inference runtime. Run npm ci.' }
+}
 if ($nodeCommand -and (Test-Path $bundleTool) -and (Test-Path (Join-Path $root "node_modules\esbuild"))) {
   $bundleInput = Join-Path $env:TEMP "inteonmteca-bundle-in-$version.html"
   $bundleOutput = Join-Path $env:TEMP "inteonmteca-bundle-out-$version.html"

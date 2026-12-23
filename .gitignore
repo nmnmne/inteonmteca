@@ -146,6 +146,7 @@ node_modules/
 site.bundle.css
 site.bundle.js
 index.bundled.html
+/assets/wllama-*/
 
 # Rendered from the tracked original music and spatial preset before deployment.
 /assets/dj-audio/*.flac
