@@ -94,7 +94,7 @@
   function refresh() {
     cancelAnimationFrame(handle);
     last=-Infinity;
-    if (seen && !document.hidden && !document.querySelector('dialog[open]')) paint(performance.now());
+    if (seen && !document.hidden && !document.querySelector('dialog:modal')) paint(performance.now());
   }
   new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;refresh()}).observe(canvas);
   new ResizeObserver(refresh).observe(canvas);

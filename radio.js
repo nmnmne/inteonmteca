@@ -6,8 +6,9 @@
   const clock = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   let index=0, loading, mixing=false, wave=[], frame;
   const peaks=$('peaks'), ctx=peaks.getContext('2d');
-  const phone=matchMedia('(max-width:740px)');
   const resolveTrack = name => album.findIndex(t=>t.title.toLowerCase()===name.toLowerCase());
+  const drawer=$('tracks'), now=$('now'), bar=now.closest('.radio');
+  const shell=$('shell'), thread=$('thread');
 
   window.loadAlbumAnalysis=()=>{
     if(!loading) loading = new Promise(resolve=>{
@@ -26,12 +27,12 @@
     peaks.height=h*density;
     ctx.setTransform(density,0,0,density,0,0);
     wave=[];
-    if(!phone.matches){
+    if(w && h){
       const samples=window.DJ_ANALYSIS?.[album[index].audio]?.peaks;
       if(samples) for(let x=0;x<w;x+=4){
         let max=0;
         for(let i=Math.floor(x/w*samples.length);i<Math.min(samples.length,(x+4)/w*samples.length);i++) max=Math.max(max,samples[i]);
-        wave.push(Math.max(3,Math.round(30*max)));
+        wave.push(Math.max(3,Math.round((h-6)*max)));
       }
     }
     paint();
@@ -51,15 +52,16 @@
       ctx.fillStyle='#ff623a';ctx.fillRect(0,h/2-1,x,3);
     }
     ctx.fillStyle='#ff693f';
-    ctx.fillRect(x,h/2-(phone.matches?3:16),2,phone.matches?6:32);
+    ctx.fillRect(x,2,2,h-4);
   }
   function renderTime(){
     const s=audio.currentTime || 0;
     $('elapsed').textContent=clock(s);
     $('seek').value=s;
+    bar.style.setProperty('--progress',100*Number($('seek').value)/$('seek').max+'%');
     $('seek').setAttribute('aria-valuetext',clock(s)+' из '+$('total').textContent);
     cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(paint);
+    if(drawer.open) frame=requestAnimationFrame(paint);
   }
   function button(id,glyph,label){
     $(id).querySelector('use').setAttribute('href','#'+glyph);
@@ -67,7 +69,9 @@
     $(id).title=label;
   }
   function reflect(){
-    button('toggle',audio.paused?'play':'pause',audio.paused?'Воспроизвести':'Пауза');
+    for (const id of ['toggle','drawer-toggle']) {
+      button(id,audio.paused?'play':'pause',audio.paused?'Воспроизвести':'Пауза');
+    }
     if(navigator.mediaSession && !mixing) navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
   }
   function play(){
@@ -83,10 +87,16 @@
       });
     }
     if(time || audio.currentTime) audio.currentTime=time;
-    $('track').textContent=t.title;
-    $('artist').textContent=t.artist||'inteonmteca';
-    $('art').hidden=!t.poster;
-    if(t.poster) $('art').src=t.poster;
+    for(const prefix of ['', 'drawer-']){
+      $(prefix+'track').textContent=t.title;
+      $(prefix+'artist').textContent=t.artist||'inteonmteca';
+      const art=$(prefix+'art');
+      art.hidden=!t.poster;
+      if(t.poster) art.src=t.poster;
+    }
+    now.title='Открыть плеер · '+t.title;
+    now.setAttribute('aria-label',now.title);
+    if(drawer.open) markCurrent();
     $('seek').max=t.duration;
     $('total').textContent=clock(t.duration);
     measure();renderTime();
@@ -99,6 +109,14 @@
     $('volume').style.setProperty('--vol',v*100+'%');
     button('mute',v?'sound':'muted',v?'Выключить звук':'Включить звук');
   }
+  function markCurrent(){
+    const songs=$('songs');
+    songs.querySelector('[aria-current=true]')?.setAttribute('aria-current','false');
+    const row=songs.querySelector('[data-index="'+index+'"]');
+    if(!row) return;
+    row.setAttribute('aria-current','true');
+    row.scrollIntoView({block:'nearest'});
+  }
   function list(){
     const filter=$('filter').value.toLowerCase().trim();
     const songs=$('songs');
@@ -106,25 +124,75 @@
     album.forEach((t,i)=>{
       if(!(t.title+' '+t.artist).toLowerCase().includes(filter)) return;
       const row=document.createElement('button');
+      row.dataset.index=i;
       row.setAttribute('aria-current',String(i===index));
-      const n=document.createElement('span'), duration=document.createElement('span');
+      const n=document.createElement('span'), title=document.createElement('b'), duration=document.createElement('span');
       n.textContent=String(i+1).padStart(2,'0');
       duration.textContent=clock(t.duration);
-      row.append(n,[t.artist,t.title].filter(Boolean).join(' — '),duration);
-      row.onclick=()=>{select(i,true);$('tracks').close()};
+      title.textContent=[t.artist,t.title].filter(Boolean).join(' — ');
+      row.append(n,title,duration);
+      row.onclick=()=>select(i,true);
       songs.append(row);
     });
     if(!songs.childElementCount) songs.textContent='Такого трека здесь нет';
   }
   $('filter').oninput=list;
-  $('list').onclick=$('now').onclick=()=>{
+
+  // Keep readers at their place. Only follow the bottom when it was visible
+  // before the player, keyboard or multiline composer shortened the thread.
+  const atEnd=()=>thread.scrollHeight-thread.scrollTop-thread.clientHeight<3;
+  let follow=true, previousHeight=0;
+  thread.addEventListener('scroll',()=>{
+    if(thread.clientHeight===previousHeight) follow=atEnd();
+  }, {passive:true});
+  new ResizeObserver(()=>{
+    const height=thread.clientHeight;
+    if(drawer.open && previousHeight && height && follow) thread.scrollTop=thread.scrollHeight;
+    previousHeight=height;
+    follow=atEnd();
+  }).observe(thread);
+
+  // On browsers where the on-screen keyboard only resizes the visual
+  // viewport, both panels must use that smaller rectangle. Leave zoom alone.
+  const viewport=window.visualViewport;
+  function fitPlayer(){
+    const inset=drawer.open && viewport && viewport.scale===1 &&
+      viewport.height<document.documentElement.clientHeight-2;
+    document.body.style.setProperty('--player-height',inset?viewport.height+'px':'');
+    document.body.style.setProperty('--player-top',inset?viewport.offsetTop+'px':'');
+    drawer.classList.toggle('short-screen',drawer.open && (inset?viewport.height:innerHeight)<280);
+  }
+  now.onclick=()=>{
+    follow=atEnd();
     $('filter').value='';
     list();
-    $('tracks').showModal();
-    $('songs').querySelector('[aria-current=true]').scrollIntoView({block:'center'});
+    drawer.show();
+    fitPlayer();
+    viewport?.addEventListener('resize',fitPlayer);
+    viewport?.addEventListener('scroll',fitPlayer);
+    now.setAttribute('aria-expanded','true');
+    markCurrent();
+    measure();
+    if(!window.DJ_ANALYSIS) window.loadAlbumAnalysis().then(measure);
   };
-  $('art').onerror=()=>{ $('art').hidden=true };
-  $('toggle').onclick=()=>audio.paused?play():audio.pause();
+  drawer.onclose=()=>{
+    viewport?.removeEventListener('resize',fitPlayer);
+    viewport?.removeEventListener('scroll',fitPlayer);
+    fitPlayer();
+    now.setAttribute('aria-expanded','false');
+    if(document.activeElement===document.body) now.focus({preventScroll:true});
+  };
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || event.defaultPrevented || event.isComposing ||
+       !drawer.open || mixing || document.querySelector('dialog:modal')) return;
+    event.preventDefault();
+    drawer.close();
+  });
+  shell.addEventListener('click',event=>{
+    if(drawer.open && event.target===shell) drawer.close();
+  });
+  $('art').onerror=$('drawer-art').onerror=e=>{ e.target.hidden=true };
+  $('toggle').onclick=$('drawer-toggle').onclick=()=>audio.paused?play():audio.pause();
   $('prev').onclick=()=>select(index-1,true);
   $('skip').onclick=audio.onended=()=>select(index+1,true);
   audio.onpause=audio.onplay=reflect;
@@ -152,8 +220,6 @@
   audio.volume=.75;
   refreshVolume();
   new ResizeObserver(measure).observe(peaks);
-  phone.addEventListener('change',()=> {if(!phone.matches) window.loadAlbumAnalysis().then(measure)});
-  if(!phone.matches) window.loadAlbumAnalysis().then(measure);
   window.inteonMusic=message=>{
     const cmd=message.toLowerCase().replace(/[.!?]+$/,'').trim();
     if(/^(что (за трек|сейчас играет|играет)|какой (сейчас )?трек)$/.test(cmd)) return 'Сейчас на плеере — '+[album[index].artist,album[index].title].filter(Boolean).join(' — ')+'.';

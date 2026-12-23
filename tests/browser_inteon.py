@@ -66,7 +66,8 @@ def test(browser, width, height):
         if answer:
             wait('n=>document.querySelectorAll("#messages .reply:not(.thinking)").length>n', arg=n, timeout=8000)
             result = page.locator('#messages .reply').last.inner_text()
-            assert answer.lower() in result.lower(), (text, result)
+            choices = (answer,) if isinstance(answer, str) else answer
+            assert any(a.lower() in result.lower() for a in choices), (text, result)
         else:
             page.wait_for_timeout(300)
             assert page.locator('#messages .reply').count() == n, text
@@ -77,8 +78,19 @@ def test(browser, width, height):
         wait('document.querySelector("#art").naturalWidth>0')
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         shot('welcome')
-        page.click('[data-topic=ml]')
-        assert 'обучить' in page.input_value('#prompt')
+        assert not page.locator('#shell h1, .hints, footer').count()
+        bar = page.locator('.mast .radio').bounding_box()
+        assert bar['y'] == 0 and bar['height'] <= 50
+        assert page.locator('#ask').bounding_box()['y'] > .8 * height
+        assert not page.locator('#tracks').is_visible()
+        ask('Как тебя зовут?', 'А ты звал?')
+        ask('А я тебя не звал', 'Показалось.')
+        ask('Что предлагаешь?', 'за хлебом')
+        ask('У меня хлеб есть', 'Быстро мы.')
+        shot('talk')
+        ask('Посиди со мной', 'Молча или пару слов')
+        ask('Молча')
+        ask('ты мой раб', ('Вася', 'Командир', 'молотишь'))
         ask('Привет', '?')
         ask('Меня зовут Коля', 'Коля')
         ask('ыыы')
@@ -99,9 +111,22 @@ def test(browser, width, height):
         print(width, 'chat / memory / silence / links OK', flush=True)
         page.click('#now')
         assert page.locator('#songs button').count() == 63
+        wait('document.getElementById("tracks").getBoundingClientRect().top===0')
+        player = page.locator('#tracks').bounding_box()
+        assert player['y'] == 0 and .55 < player['height'] / height < .62, player
+        assert page.locator('#now').get_attribute('aria-expanded') == 'true'
+        wait('document.getElementById("drawer-art").naturalWidth>0')
+        ask('Как тебя зовут?', 'А ты звал?')
+        assert page.locator('#tracks').is_visible()
+        assert page.locator('#thread').bounding_box()['y'] >= player['height'] - 1
+        shot('drawer')
         page.fill('#filter','Recursive')
         page.locator('#songs button').first.click()
         wait('document.getElementById("audio").currentTime>.15')
+        page.click('#drawer-toggle')
+        assert page.evaluate('audio.paused')
+        page.click('#drawer-toggle')
+        wait('!audio.paused')
         page.click('#mixer')
         wait('window.mediaForTest[0].currentTime>.5 && !mediaForTest[0].paused')
         assert page.locator('.bt-deck:visible').count() == 2
@@ -118,8 +143,12 @@ def test(browser, width, height):
         page.locator('.bt-cross input').press('End')
         page.click('.bt-head .bt-close')
         wait('!audio.paused && audio.currentTime>.4 && mediaForTest.every(m=>m.paused)')
-        assert page.locator('#track').inner_text() == 'pvvmb'
+        assert page.locator('#drawer-track').inner_text() == 'pvvmb'
         print(width, 'music / mixer / two FLAC sources / handoff OK', flush=True)
+        page.click('#tracks [data-close]')
+        wait('document.getElementById("now").getAttribute("aria-expanded")==="false"')
+        assert page.locator('#track').inner_text() == 'pvvmb'
+        assert page.evaluate('!audio.paused')
         page.click('#outside')
         frame = page.frame_locator('#street iframe')
         frame.locator('html[data-yard-ready="true"]').wait_for(timeout=90000)

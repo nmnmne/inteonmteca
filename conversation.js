@@ -4,6 +4,7 @@
   const main=document.querySelector('#shell main');
   const prompt=$('prompt'), thread=$('thread'), messages=$('messages');
   const local=window.InteonLocal;
+  const scenes=window.inteonScenes;
   const memoryKey='inteon-memory-v1', prefKey='inteon-remember', modelKey='inteon-qwen';
   let noticeTimer, confirmTimer, running, download, recognition;
   function notice(text) {
@@ -24,7 +25,13 @@
   function readMemory() {
     try {
       const data=JSON.parse(get(memoryKey));
-      if(data?.groups && typeof data.groups==='object') return data;
+      if(data?.groups && typeof data.groups==='object') {
+        // Old local conversations can contain the retired introduction.
+        for(const row of data.groups.talk || []) {
+          if(/^(?:Я Интеон\.|Меня не зовут\.)/i.test(row.answer)) row.answer='А зачем?';
+        }
+        return data;
+      }
     } catch {}
     return {groups:{}};
   }
@@ -53,9 +60,9 @@
   const topicPattern={
     linux:/linux|линукс|ubuntu|убунту/i, code:/программир|код|python|питон|javascript/i,
     ml:/нейро|обучени|машинно|модел/i, servers:/сервер|docker|докер/i,
-    blockchain:/блокчейн|биткоин|эфириум/i, security:/безопасност|защит|парол/i
+    blockchain:/блокчейн|биткоин|эфириум/i, security:/безопасност|защит|парол/i,
+    music:/музык|трек|бит[аеу]?\s|пульт|инструментал|барабан/i, yard:/двор|улиц|урал[ь]?ск/i
   };
-  const hintQuestions={code:'С чего начать программирование на Python?',linux:'Как пользоваться терминалом Linux?',ml:'Как обучить нейросеть?',security:'Как защитить сервер?'};
   const relatedQuestions=new Map([
     ['Что такое нейросеть?', 'Как обучить нейросеть?'],
     ['Как обучить нейросеть?', 'Пример цикла обучения PyTorch'],
@@ -88,15 +95,18 @@
   async function reply(text, signal) {
     const normalized=text.toLowerCase().replace(/[!?.]+$/g,'').trim();
     const direct=answer=>({topic:'talk',answer});
+    if(/^(?:ты (?:бот|нейросеть|настоящая нейросеть|человек|живой человек)|ты (?:бот или человек|человек или бот))$/.test(normalized))
+      return direct('Нейросеть. А что?');
+    if(/^(?:ты тут|ты здесь|ты живой|ау)$/.test(normalized)) return direct('Тут.');
     const music=window.inteonMusic(text);
-    if(music) return direct(music);
+    if(music) return {topic:'music',answer:music};
     const callMe=text.match(/(?:^|[,!\s])(?:меня зовут|зови меня|мо[её] имя)\s+([а-яёa-z][а-яёa-z-]{1,34})(?:[.!?,]|$)/i);
     if(callMe) {
       memory.name=callMe[1][0].toUpperCase()+callMe[1].slice(1);
-      return direct('Принято, '+memory.name+'. Какой у нас план?');
+      return direct(memory.name+'? Здорово.');
     }
     if(/^(?:ты помнишь[, ]+)?(?:как меня зовут|как мо[её] имя|мо[её] имя|кто я|назови мо[её] имя|помнишь мо[её] имя)$/.test(normalized))
-      return direct(memory.name?'Тебя зовут '+memory.name+'.':'Имя пока не знаю. Как тебя называть?');
+      return direct(memory.name?'Тебя зовут '+memory.name+'.':'А ты говорил?');
     if(/^(?:запомни|не забудь)[,: ]+/i.test(text) || /^я (?:люблю|занимаюсь|живу|работаю|пишу|изучаю) /i.test(text)){
       const fact=text.replace(/^(?:запомни|не забудь)[,: ]+(?:что )?/i,'').trim();
       const topic=Object.keys(topicPattern).find(t=>topicPattern[t].test(fact))||'talk';
@@ -123,14 +133,15 @@
       const last=recent().find(row=>row.source);
       if(last) return {topic:'talk',answer:'Вот первоисточник. Сверяй.',source:last.source};
     }
-    const query=text.replace(/^(?:привет|здравствуй|слушай|интеон)[,! ]+(.{5,})/i,'$1')
+    const query=text.replace(/^(?:привет|здравствуй|слушай|слышь|ладно|брат|вася)[,! ]+(.{5,})/i,'$1')
       .replace(/нейронн(?:ую|ые|ая|ых|ой) сет(?:ь|и|ей)/gi,'нейросеть')
       .replace(/(?:вкратце|в двух словах|суть |по-простому)/gi,'');
     const prediction=brain.predict(query);
     const selected=brain.lessons[prediction.index];
     if(selected && !/^(?:в каком году|когда родил|кто (?:создал|придумал|изобр[её]л)|какая цена|сколько стоит)/.test(normalized)) return responseOf(selected);
     // Keep ungrounded technical advice and current facts out of the small creative model.
-    const needsSource=prediction.topic!=='talk' || Object.values(topicPattern).some(pattern=>pattern.test(text)) ||
+    const needsSource=prediction.topic!=='talk' || Object.entries(topicPattern).some(([topic,pattern])=>
+      !['music','yard'].includes(topic) && pattern.test(text)) ||
       /(?:цен[ауы]|сегодня|завтра|новости|когда|сколько стоит|курс |парол|диагноз|лечени|инвестиц|лекарств|взлом|уязвимост)/i.test(text);
     if(needsSource) return {topic:prediction.topic};
     if(!local.ready) return {topic:prediction.topic,canExpand:true};
@@ -162,7 +173,7 @@
     item.className=mine?'mine':'reply';
     if(mine) item.textContent=text;
     else {
-      item.append(document.querySelector('.brand svg').cloneNode(true));
+      item.append($('signature').content.cloneNode(true));
       show(item,text);
       if(source && /^https:\/\//.test(source)){
         const link=document.createElement('a');
@@ -213,8 +224,9 @@
     function done(){clearTimeout(timer);pending?.remove();if(running===job) busy(false)}
     job.signal.addEventListener('abort',done,{once:true});
     try{
-      if(junk(text)) return;
-      const result=await reply(text,job.signal);
+      const scene=scenes?.respond(text);
+      if(!scene && junk(text)) return;
+      const result=scene ?? await reply(text,job.signal);
       if(job.signal.aborted) return;
       done();
       if(result.answer) {
@@ -243,18 +255,12 @@
       if(prompt.value.trim()) submit();
     }
   };
-  document.querySelectorAll('[data-topic]').forEach(button=>{
-    button.onclick=()=>{
-      prompt.value=hintQuestions[button.dataset.topic];
-      resizeInput();
-      prompt.focus();
-    };
-  });
 
   // One continuous conversation. A fresh visit starts with an empty viewport.
   $('expand-model').onclick=$('options').onclick=()=>$('prefs').showModal();
   function forget(){
     running?.abort();
+    scenes?.reset();
     memory={groups:{}};
     put(memoryKey,null);
     $('expand-model').hidden=true;
@@ -273,6 +279,7 @@
     }
   };
   $('remember').onchange=()=>{
+    scenes?.reset();
     put(prefKey,$('remember').checked?'on':'off');
     memory=$('remember').checked ? readMemory() : {groups:{}};
   };
