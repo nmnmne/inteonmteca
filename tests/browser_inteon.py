@@ -123,6 +123,9 @@ def test(browser, width, height):
         page.click('#outside')
         frame = page.frame_locator('#street iframe')
         frame.locator('html[data-yard-ready="true"]').wait_for(timeout=90000)
+        assert frame.locator('#location').inner_text() == 'Уральск · Жданова, 14'
+        assert frame.locator('#location').evaluate(
+            "el=>el.getBoundingClientRect().left>document.querySelector('#home').getBoundingClientRect().right")
         page.wait_for_timeout(1500)
         assert page.evaluate('!audio.paused && audio.currentTime>1')
         shot('street')

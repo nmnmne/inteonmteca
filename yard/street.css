@@ -56,6 +56,10 @@ svg { width: 19px; height: 19px }
   }
   #stick div { border-radius: 50%; width: 52px; aspect-ratio: 1; background: #fffc; box-shadow: 0 2px 6px #0004; pointer-events: none }
 }
+@media (max-width: 360px) {
+  #location, #home { padding-inline: 12px; font-size: 13px }
+  #location span { padding: 0 1px }
+}
 @media (max-height: 480px) {
   #hint { display: none }
   #stick { bottom: 15px }
