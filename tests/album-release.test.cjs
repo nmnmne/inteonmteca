@@ -10,6 +10,15 @@ for (const name of ['recordings.js', 'album-analysis.js']) {
   vm.runInNewContext(read(name), sandbox, {filename: name, timeout: 5000});
 }
 const {INTEON_ALBUM: songs, INTEON_FOOTAGE: credits, DJ_ANALYSIS: analysis} = sandbox.window;
+const single = songs.find(t => t.title === 'Никто не выходил' && t.artist === 'Матт');
+
+test('The Russian single keeps its label master and artwork alongside the previous album', () => {
+  assert.ok(single && single.number === 64);
+  assert.equal(songs.filter(t => t.title === single.title).length, 1);
+  assert.equal(single.audio, 'media/chernovik/116-6bfaac8ab1359419.flac');
+  assert.equal(single.poster, 'media/chernovik/116-poster-f2b0c1016d1e8789.jpg');
+  assert.equal(analysis[single.audio].sourceHash, '6bfaac8ab1359419843a255caa241b05e65b34f37cd56fefc82cc1a99c30d575');
+});
 
 test('Each public player entry has unique, immutable masters and correctly paired video', () => {
   assert.ok(songs.length);
@@ -21,7 +30,7 @@ test('Each public player entry has unique, immutable masters and correctly paire
     assert.ok(stem && !keys.has(stem), t.title);
     keys.add(stem);
     for(const [field, suffix] of Object.entries({poster:'poster',video:'art',cinema:'cine',ai:'ai'})) {
-      if((field==='cinema'||field==='ai') && !t[field])continue;
+      if((field==='cinema'||field==='ai'||(field==='video' && t===single)) && !t[field])continue;
       const ext=field==='poster'?'jpg':'mp4';
       assert.match(t[field],new RegExp('^media/chernovik/'+stem+'-'+suffix+'-[a-f0-9]{16}\\.'+ext+'$'));
     }
@@ -68,11 +77,14 @@ test('Chat, FLAC player and mixer share the homepage. The street loads on demand
   }
 });
 
-test('The chat and street are Russian. Album titles and legacy players stay English', () => {
+test('The chat and street are Russian. The original album and legacy players stay English', () => {
   for (const file of ['index.html','yard/index.html']) {
     assert.match(read(file), /<html lang="ru"/);
   }
-  for (const file of ['recordings.js','album.js','eight-screens.js','eight-live.js','secret-fern.js']) {
+  for (const song of songs) {
+    if (song !== single) assert.doesNotMatch(song.artist + song.title, /[А-Яа-яЁё]/u);
+  }
+  for (const file of ['album.js','eight-screens.js','eight-live.js','secret-fern.js']) {
     assert.doesNotMatch(read(file), /[А-Яа-яЁё]/u, file);
   }
   for (const file of ['courtyard.html','listening-room.html']) {

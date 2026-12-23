@@ -2069,6 +2069,20 @@ window.INTEON_ALBUM = [
       152,
       200
     ]
+  },
+  {
+    "number": 64,
+    "title": "Никто не выходил",
+    "artist": "Матт",
+    "duration": 350.9558,
+    "lufs": -9.96,
+    "audio": "media/chernovik/116-6bfaac8ab1359419.flac",
+    "poster": "media/chernovik/116-poster-f2b0c1016d1e8789.jpg",
+    "tone": [
+      2,
+      124,
+      207
+    ]
   }
 ];
 window.INTEON_FOOTAGE = [
