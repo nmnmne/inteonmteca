@@ -5,6 +5,16 @@
   const prompt=$('prompt'), thread=$('thread'), messages=$('messages');
   const local=window.InteonLocal;
   const scenes=window.inteonScenes;
+  const listener=window.inteonListener;
+  const free=$('free-chat');
+  // A new visit always starts with the discreet listener.
+  free.checked=false;
+  free.onchange=()=>{
+    running?.abort();
+    listener.reset();
+    scenes?.reset();
+    $('expand-model').hidden=true;
+  };
   const memoryKey='inteon-memory-v1', prefKey='inteon-remember', modelKey='inteon-qwen';
   let noticeTimer, confirmTimer, running, download, recognition;
   function notice(text) {
@@ -224,20 +234,20 @@
     function done(){clearTimeout(timer);pending?.remove();if(running===job) busy(false)}
     job.signal.addEventListener('abort',done,{once:true});
     try{
-      const scene=scenes?.respond(text);
-      if(!scene && junk(text)) return;
-      const result=scene ?? await reply(text,job.signal);
+      let result;
+      if(free.checked){
+        result=scenes?.respond(text) ?? (junk(text) ? null : await reply(text,job.signal));
+      }else{
+        const playback=window.inteonMusic?.(text);
+        if(playback) result={topic:'music',answer:playback};
+      }
+      if(!result?.answer) result=listener.respond(text);
       if(job.signal.aborted) return;
       done();
-      if(result.answer) {
-        bubble(false,result.answer,result.source,result.generated);
-        store(result.topic,text,result.answer,result.source);
-      } else {
-        if(result.topic!=='talk') store(result.topic,text,'');
-        if(result.canExpand && !download && text.length>10 && /\?|придумай|сочини|напиши/i.test(text)) $('expand-model').hidden=false;
-      }
+      bubble(false,result.answer,result.source,result.generated);
+      store(result.topic,text,result.answer,result.source);
     }catch(error){
-      if(!job.signal.aborted) notice('Не удалось запустить модель. Попробуй ещё раз.');
+      if(!job.signal.aborted) bubble(false,'А что ты сам об этом думаешь?');
     }finally{
       done();
       if(running===job) running=null;
@@ -261,6 +271,7 @@
   function forget(){
     running?.abort();
     scenes?.reset();
+    listener.reset();
     memory={groups:{}};
     put(memoryKey,null);
     $('expand-model').hidden=true;
@@ -280,6 +291,7 @@
   };
   $('remember').onchange=()=>{
     scenes?.reset();
+    listener.reset();
     put(prefKey,$('remember').checked?'on':'off');
     memory=$('remember').checked ? readMemory() : {groups:{}};
   };
@@ -326,7 +338,9 @@
     }finally{download=null}
   }
   button.onclick=install;
-  if(get(modelKey)==='on') install();
+  if(get(modelKey)==='on') free.addEventListener('change',()=>{
+    if(free.checked && !download && !local.ready && get(modelKey)==='on') install();
+  },{once:true});
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
   $('speak').hidden=!Speech;
   $('speak').onclick=()=>{
