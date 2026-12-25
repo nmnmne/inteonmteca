@@ -7,10 +7,45 @@
   const scenes=window.inteonScenes;
   const listener=window.inteonListener;
   const free=$('free-chat');
+  const phone=$('phone-chat'), phoneState=$('phone-state');
+  const explanation=phoneState.textContent;
+  let phoneTurns=[];
+  phone.checked=false;
+  phone.onchange=()=>{
+    running?.abort();
+    phoneState.textContent=explanation;
+    phoneTurns=[];
+    listener.reset();
+    if(phone.checked) free.checked=false;
+  };
+  async function askPhone(text,signal){
+    const controller=new AbortController();
+    const stop=()=>controller.abort();
+    signal.addEventListener('abort',stop,{once:true});
+    const timeout=setTimeout(stop,7000);
+    try{
+      const response=await fetch('http://127.0.0.1:18652/story',{
+        method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},signal:controller.signal,
+        body:JSON.stringify({text:[...phoneTurns,text].join('\n').slice(-900)})
+      });
+      if(!response.ok) return;
+      const {answer,source}=await response.json();
+      if(signal.aborted || typeof answer!=='string' || !/^(?:…|[а-яё ,—–«»-]{3,88}\?)$/iu.test(answer)) return;
+      phoneState.textContent=source==='qwen4'?'OnePlus · Qwen4 на ПК':source==='qwen3'?'OnePlus · Qwen3 на телефоне':'OnePlus · закрытый режим';
+      return {topic:'story',answer};
+    }catch{}finally{
+      clearTimeout(timeout);
+      signal.removeEventListener('abort',stop);
+    }
+  }
   // A new visit always starts with the discreet listener.
   free.checked=false;
   free.onchange=()=>{
+    phone.checked=false;
+    phoneState.textContent=explanation;
     running?.abort();
+    phoneTurns=[];
     listener.reset();
     scenes?.reset();
     $('expand-model').hidden=true;
@@ -240,6 +275,16 @@
       }else{
         const playback=window.inteonMusic?.(text);
         if(playback) result={topic:'music',answer:playback};
+        else if(phone.checked){
+          const backup=listener.respond(text);
+          result=await askPhone(text,job.signal);
+          if(job.signal.aborted) return;
+          if(!result){
+            phoneState.textContent='Вопрос подобрал браузер. При следующем сообщении повторим подключение.';
+            result=backup;
+          }
+          phoneTurns=[...phoneTurns,text,result.answer].slice(-4);
+        }
       }
       if(!result?.answer) result=listener.respond(text);
       if(job.signal.aborted) return;
@@ -271,6 +316,7 @@
   function forget(){
     running?.abort();
     scenes?.reset();
+    phoneTurns=[];
     listener.reset();
     memory={groups:{}};
     put(memoryKey,null);
@@ -291,6 +337,7 @@
   };
   $('remember').onchange=()=>{
     scenes?.reset();
+    phoneTurns=[];
     listener.reset();
     put(prefKey,$('remember').checked?'on':'off');
     memory=$('remember').checked ? readMemory() : {groups:{}};
