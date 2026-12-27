@@ -92,7 +92,10 @@ def test(browser, width, height):
         assert not page.locator('#tracks').is_visible()
         ask('Вчера я был во дворе', 'один')
         ask('Нет', 'рядом')
+        ask('Что это за двор?', 'Двор выдуман')
         free_chat()
+        ask('Где находится этот двор?', 'по мотивам реальных мест')
+        ask('Как выйти на улицу?', 'На улицу')
         ask('Как тебя зовут?', 'А ты звал?')
         ask('А я тебя не звал', 'Показалось.')
         ask('Что предлагаешь?', 'за хлебом')
@@ -124,6 +127,7 @@ def test(browser, width, height):
         print(width, 'chat / memory / silence / links OK', flush=True)
         page.click('#now')
         assert page.locator('#songs button').count() == 64
+        assert page.locator('#songs button b').nth(1).inner_text() == 'Матт — Никто не выходил'
         wait('document.getElementById("tracks").getBoundingClientRect().top===0')
         player = page.locator('#tracks').bounding_box()
         assert player['y'] == 0 and .55 < player['height'] / height < .62, player
@@ -173,9 +177,10 @@ def test(browser, width, height):
         page.click('#outside')
         frame = page.frame_locator('#street iframe')
         frame.locator('html[data-yard-ready="true"]').wait_for(timeout=90000)
-        assert frame.locator('#location').inner_text() == 'Уральск · Жданова, 14'
-        assert frame.locator('#location').evaluate(
-            "el=>el.getBoundingClientRect().left>document.querySelector('#home').getBoundingClientRect().right")
+        assert not frame.locator('#location').count()
+        assert frame.locator('title').text_content() == 'Ночной двор'
+        assert page.locator('#street iframe').get_attribute('title') == 'Ночной двор'
+        assert 'Вымышленный двор' in frame.locator('meta[name=description]').get_attribute('content')
         page.wait_for_timeout(4800)
         assert page.evaluate('!audio.paused && audio.currentTime>1')
         canvas = frame.locator('#yard-view')

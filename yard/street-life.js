@@ -14,27 +14,6 @@ function label(width,height,paint){
   return new THREE.MeshStandardMaterial({map:texture,roughness:.72});
 }
 
-function enamel(number){
-  return label(384,320,ctx=>{
-    ctx.fillStyle='#183d65';
-    ctx.fillRect(0,0,384,320);
-    ctx.strokeStyle='#e2e8de';
-    ctx.lineWidth=7;
-    ctx.strokeRect(13,13,358,294);
-    ctx.fillStyle='#e7e6d9';
-    ctx.font='bold 34px Arial';
-    ctx.textAlign='center';
-    ctx.fillText('ЖДАНОВА',192,69);
-    ctx.fillRect(44,91,296,4);
-    ctx.font='bold 228px Arial';
-    ctx.fillText(number,192,277);
-    for(const x of [30,354]) for(const y of [30,290]){
-      ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2);
-      ctx.fillStyle='#807762'; ctx.fill();
-    }
-  });
-}
-
 function board(random){
   return label(512,512,ctx=>{
     ctx.fillStyle='#38545a'; ctx.fillRect(0,0,512,512);
@@ -209,10 +188,6 @@ function addApartments(world,layout,p,random){
   const {scene} = world;
   const {box,rod,sign,orient,curve}=p;
   const building=layout.buildings.find(b=>b.id==='house-14');
-  const corner=resolveFacadeAnchor(layout,{buildingId:building.id,edgeIndex:10,alongM:.95,offsetM:.12});
-  orient(corner.x,corner.z,corner.yaw);
-  const address=enamel('14');
-  sign(0,4.35,0,.92,.78,address);
   const news = board(random);
   for(const entry of layout.entrances.filter(e=>e.buildingId===building.id)){
     const {x,z,yaw}=resolveFacadeAnchor(layout,entry);
@@ -240,7 +215,6 @@ function addApartments(world,layout,p,random){
     box(0,2.885,.65,.41,.057,.21,0xeee4c6);
     box(0,2.94,1.42,entry.widthM+1.23,.155,.05,0x4d786e);
     if(entry.number===5) {
-      sign(1.08,4.16,.058,1.12,.93,address);
       curve([-1.1,3.14,.2],[-2.65,4.41,.2],.47,.014,0x3c3934);
     }
   }

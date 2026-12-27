@@ -185,32 +185,10 @@ function addCornerDetails(scene, materials, layout, street) {
   const nearB = layout.musicWall.segment[1];
   const blankA = layout.musicWall.blank[0];
   const blankB = layout.musicWall.blank[1];
-  const near = edgeFrame(nearA, nearB);
   const blank = edgeFrame(blankA, blankB);
   addWall(scene, [], nearA, nearB, 0.9, materials.mineral(0xc4b6a2), { outset: 0.016 });
   addWall(scene, [], blankA, blankB, 0.9, materials.mineral(0xc4897a), { outset: 0.016 });
   if (street) return;
-
-  const signCanvas = document.createElement("canvas");
-  signCanvas.width = 128;
-  signCanvas.height = 160;
-  const signPaint = signCanvas.getContext("2d");
-  signPaint.fillStyle = "#f7f4ee";
-  signPaint.fillRect(0, 0, 128, 160);
-  signPaint.fillStyle = "#1d4e89";
-  signPaint.font = "700 96px sans-serif";
-  signPaint.textAlign = "center";
-  signPaint.fillText("14", 64, 112);
-  const signMap = new THREE.CanvasTexture(signCanvas);
-  signMap.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.55, 0.7),
-    new THREE.MeshBasicMaterial({ map: signMap }),
-  );
-  const signAt = pointOnEdge(near, nearA, Math.max(0.4, near.length - 0.55), 4.6, 0.2);
-  sign.position.set(signAt.x, signAt.y, signAt.z);
-  sign.rotation.y = near.yaw;
-  scene.add(sign);
 
   const air = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.35), materials.paintedMetal(0xe7e4dc));
   const airAt = pointOnEdge(blank, blankA, 2.4, 2.7, 0.28);

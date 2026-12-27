@@ -74,6 +74,7 @@
         // Old local conversations can contain the retired introduction.
         for(const row of data.groups.talk || []) {
           if(/^(?:Я Интеон\.|Меня не зовут\.)/i.test(row.answer)) row.answer='А зачем?';
+          if(row.answer?.startsWith('Жми на домик. ')) row.answer='Вымышленный двор по мотивам реальных мест.';
         }
         return data;
       }
@@ -415,7 +416,7 @@
   $('outside').onclick=()=>{
     recognition?.stop();
     const frame=document.createElement('iframe');
-    frame.title='Двор дома № 14';
+    frame.title='Ночной двор';
     frame.src='yard/index.html?street=1';
     $('leave').hidden=false;
     frame.onload=()=>{

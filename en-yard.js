@@ -138,7 +138,7 @@
   "Сведения о дворе и источники карты": "About the courtyard and map credits",
   "О дворе": "About the courtyard",
   "Источники карты": "Map credits",
-  "Двор и голограмма Уральска": "The courtyard and the Uralsk hologram",
+  "Двор и голограмма города": "The courtyard and the city hologram",
   "Контуры двора и улицы": "Courtyard and street outlines",
   "Городской слой улиц": "City streets",
   "и": "and",

@@ -4,7 +4,7 @@ import { createInputController } from './input-controller.js';
 import { moveCircle, pointInRing } from './navigation.js';
 import { createAdaptiveQuality, createQualityMeter } from './quality.js';
 import { createLight, createLens } from './street-light.js?v=rain1';
-import { dressStreet } from './street-life.js?v=rain1';
+import { dressStreet } from './street-life.js?v=rain2';
 import { createSignal } from './night-signal.js';
 import { createRainMirror } from './night-water.js';
 import { dressHouses } from './night-houses.js';
