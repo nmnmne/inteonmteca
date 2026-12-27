@@ -90,7 +90,7 @@ class SiteContentTests(unittest.TestCase):
         self.assertNotIn("музыка в движении", html)
 
     def test_search_snippet_metadata_is_exact(self):
-        html = (ROOT / "listening-room.html").read_text(encoding="utf-8")
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
         description = "Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри."
 
         title = "Интеонмтека — Погрузись в глубину звука"
@@ -98,8 +98,13 @@ class SiteContentTests(unittest.TestCase):
         self.assertIn('<meta name="description" content="' + description + '">', html)
         self.assertIn(f'<meta property="og:title" content="{title}">', html)
         self.assertIn(f'<meta name="twitter:title" content="{title}">', html)
-        self.assertIn('<p class="visually-hidden">' + description + '</p>', html)
-        self.assertIn('"description": "' + description + '"', html)
+        self.assertIn(f'<meta property="og:description" content="{description}">', html)
+        self.assertIn(f'<meta name="twitter:description" content="{description}">', html)
+        self.assertIn(f'<p>{description}</p>', html)
+        schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])
+        self.assertEqual(schema["description"], description)
+        self.assertEqual(schema["url"], "https://inteonmteca.online/")
+        self.assertNotIn("Listen to Draft", html)
         self.assertNotIn("sound / matter / motion", html)
         self.assertNotIn("live field 001", html)
         self.assertNotIn("different music", html)

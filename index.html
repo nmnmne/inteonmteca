@@ -7,14 +7,45 @@
   <meta name="theme-color" content="#101011">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' http://127.0.0.1:18652 https://huggingface.co https://*.hf.co https://*.huggingface.co; base-uri 'none'; object-src 'none'; form-action 'none'">
-  <title>inteonmteca</title>
-  <meta name="description" content="Загляни в чат, послушай музыку или собери свой микс на пульте. А потом выйди в ночной двор.">
+  <title>Интеонмтека — Погрузись в глубину звука</title>
+  <meta name="description" content="Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри.">
   <link rel="canonical" href="https://inteonmteca.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="inteonmteca">
+  <meta property="og:title" content="Интеонмтека — Погрузись в глубину звука">
+  <meta property="og:description" content="Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри.">
+  <meta property="og:url" content="https://inteonmteca.online/">
+  <meta property="og:image" content="https://inteonmteca.online/assets/og-image.png">
+  <meta property="og:image:alt" content="Интеонмтека">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Интеонмтека — Погрузись в глубину звука">
+  <meta name="twitter:description" content="Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри.">
+  <meta name="twitter:image" content="https://inteonmteca.online/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Интеонмтека">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Интеонмтека",
+      "alternateName": "inteonmteca",
+      "url": "https://inteonmteca.online/",
+      "inLanguage": "ru",
+      "description": "Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри."
+    }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101011'/%3E%3Cpath d='M6 17v4M11 12v13M16 7v15M21 10v10M26 13v3' stroke='%23ff643e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/Manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="conversation.css">
   <link rel="stylesheet" href="player-drawer.css">
   <link rel="stylesheet" href="booth.css">
+  <noscript>
+    <style>
+      #shell { display: none }
+      body { display: grid; min-height: 100dvh; place-items: center }
+      body > noscript { display: block; max-width: 32rem; padding: 2rem; text-align: center }
+    </style>
+  </noscript>
   <script defer src="recordings.js"></script>
   <script defer src="signal-orb.js"></script>
   <script defer src="brain.js"></script>
@@ -121,6 +152,10 @@
   <small>Голосовой ввод может использовать сервис распознавания речи твоего браузера.</small>
 </dialog>
 <dialog id="street" aria-label="Ночной двор"><button id="leave" class="pill">Вернуться</button></dialog>
-<noscript>Для чата и музыки нужен JavaScript.</noscript>
+<noscript>
+  <strong>Интеонмтека</strong>
+  <p>Погрузись в глубину звука. Почувствуй волновую природу мира — музыку, которая остаётся внутри.</p>
+  <p>Для чата и музыки нужен JavaScript.</p>
+</noscript>
 </body>
 </html>

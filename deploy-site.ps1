@@ -180,6 +180,8 @@ $syncArgs = @(
   "--include", "playlist-data.js",
   "--include", "robots.txt",
   "--include", "sitemap.xml",
+  # Public IndexNow domain verification file, served at /<key>.txt.
+  "--include", "017d15c806624757b3fd2975ab51a74c.txt",
   "--include", "assets/*",
   "--include", "assets/*/*",
   "--include", "assets/*/*/*",
