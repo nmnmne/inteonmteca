@@ -35,7 +35,8 @@ def test(browser, width, height):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('response', lambda r: errors.append(f'{r.status} {r.url[:110]}') if r.status >= 400 else None)
-    page.on('console', lambda m: print(m.type, m.text[:200], flush=True) if m.type == 'error' else None)
+    page.on('console', lambda m: errors.append(m.text[:240])
+            if m.type == 'error' or 'WebGL: INVALID_' in m.text else None)
     if not live:
         # Original album masters are outside the git checkout.
         page.route('**/media/chernovik/**', lambda r: r.fulfill(
@@ -72,6 +73,12 @@ def test(browser, width, height):
             page.wait_for_timeout(300)
             assert page.locator('#messages .reply').count() == n, text
 
+    def free_chat():
+        page.click('#options')
+        assert not page.is_checked('#free-chat') and not page.is_checked('#phone-chat')
+        page.check('#free-chat')
+        page.click('#prefs [data-close]')
+
     try:
         page.goto(url, wait_until='domcontentloaded')
         page.evaluate('async()=>{await window.inteonBrain();await document.fonts.ready}')
@@ -83,6 +90,9 @@ def test(browser, width, height):
         assert bar['y'] == 0 and bar['height'] <= 50
         assert page.locator('#ask').bounding_box()['y'] > .8 * height
         assert not page.locator('#tracks').is_visible()
+        ask('Вчера я был во дворе', 'один')
+        ask('Нет', 'рядом')
+        free_chat()
         ask('Как тебя зовут?', 'А ты звал?')
         ask('А я тебя не звал', 'Показалось.')
         ask('Что предлагаешь?', 'за хлебом')
@@ -99,8 +109,11 @@ def test(browser, width, height):
         ask('А пример?', 'optimizer.step')
         assert page.locator('article a').count() == 3
         shot('answers')
+        ask('А меня как зовут?', 'Коля')
+        ask('А дальше?')
         page.reload(wait_until='domcontentloaded')
         assert not page.locator('article').count()
+        free_chat()
         ask('Как меня зовут?', 'Коля')
         ask('О чём мы говорили про Linux?', 'ядро')
         page.click('#options')
@@ -110,7 +123,7 @@ def test(browser, width, height):
         assert page.evaluate('!localStorage.getItem("inteon-memory-v1")')
         print(width, 'chat / memory / silence / links OK', flush=True)
         page.click('#now')
-        assert page.locator('#songs button').count() == 63
+        assert page.locator('#songs button').count() == 64
         wait('document.getElementById("tracks").getBoundingClientRect().top===0')
         player = page.locator('#tracks').bounding_box()
         assert player['y'] == 0 and .55 < player['height'] / height < .62, player
@@ -120,9 +133,17 @@ def test(browser, width, height):
         assert page.locator('#tracks').is_visible()
         assert page.locator('#thread').bounding_box()['y'] >= player['height'] - 1
         shot('drawer')
+        page.fill('#filter','Никто не выходил')
+        assert page.locator('#songs button b').all_text_contents() == ['Матт — Никто не выходил']
+        ask('Включи Матт — Никто не выходил', 'Никто не выходил')
+        wait('document.getElementById("audio").currentTime>.15')
+        wait('document.getElementById("drawer-art").naturalWidth>0')
+        assert page.locator('#drawer-track').inner_text() == 'Никто не выходил'
+        ask('Как называется этот трек?', 'Матт — Никто не выходил')
         page.fill('#filter','Recursive')
         page.locator('#songs button').first.click()
         wait('document.getElementById("audio").currentTime>.15')
+        ask('Что играет?', 'Recursive')
         page.click('#drawer-toggle')
         assert page.evaluate('audio.paused')
         page.click('#drawer-toggle')
@@ -155,9 +176,37 @@ def test(browser, width, height):
         assert frame.locator('#location').inner_text() == 'Уральск · Жданова, 14'
         assert frame.locator('#location').evaluate(
             "el=>el.getBoundingClientRect().left>document.querySelector('#home').getBoundingClientRect().right")
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(4800)
         assert page.evaluate('!audio.paused && audio.currentTime>1')
+        canvas = frame.locator('#yard-view')
+        assert canvas.evaluate("""el=>{
+            const scene=window.__yard.scene, wave=scene.getObjectByName('night-signal');
+            return wave?.isPoints && wave.material.uniforms.energy.value>0
+                && scene.userData.litWindows?.length>=2 && scene.getObjectByName('dew-on-leaves')?.isPoints
+                && el.getContext('webgl2').getError()===0;
+        }""")
         shot('street')
+        x, yaw = canvas.evaluate('()=>[__yard.body.x,__yard.body.yaw]')
+        if mobile:
+            stick = frame.locator('#stick').bounding_box()
+            mid = stick['x'] + stick['width']/2, stick['y'] + stick['height']/2
+            page.mouse.move(*mid)
+            page.mouse.down()
+            page.mouse.move(mid[0],mid[1]-40)
+        else:
+            canvas.focus()
+            page.keyboard.down('w')
+        page.wait_for_timeout(600)
+        if mobile:
+            page.mouse.up()
+        else:
+            page.keyboard.up('w')
+        assert canvas.evaluate('()=>__yard.body.x') < x-.05
+        page.mouse.move(width/2,height/2)
+        page.mouse.down()
+        page.mouse.move(width/2+68,height/2)
+        page.mouse.up()
+        assert abs(canvas.evaluate('()=>__yard.body.yaw')-yaw) > .1
         frame.locator('#home').click()
         page.wait_for_selector('#street iframe', state='detached')
         page.click('#toggle')

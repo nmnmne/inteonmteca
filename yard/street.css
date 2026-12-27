@@ -5,7 +5,7 @@ body {
   margin: 0;
   overflow: hidden;
   color: #fff;
-  background: #141412;
+  background: #030819;
   font: 600 14px/1.45 Manrope, system-ui, sans-serif;
   user-select: none;
   -webkit-user-select: none;
@@ -20,7 +20,7 @@ canvas:active { cursor: grabbing }
   top: calc(var(--gap) + env(safe-area-inset-top));
   border-radius: 24px;
   padding: 12px 18px;
-  background: rgb(17 16 15 / .56);
+  background: rgb(4 13 24 / .56);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: inset 0 0 0 1px #fff2;
@@ -29,16 +29,16 @@ canvas:active { cursor: grabbing }
 #home:hover { background: #131211d6 }
 svg { width: 19px; height: 19px }
 #location { right: calc(var(--gap) + env(safe-area-inset-right)); pointer-events: none }
-#location span { padding: 0 4px; color: #ffda9d }
+#location span { padding: 0 4px; color: #66d8ff }
 #status, #hint { text-align: center; position: fixed; width: max-content; max-width: 80vw; left: 50%; transform: translateX(-50%); pointer-events: none }
-#status { top: 48%; color: #ded8d2 }
+#status { top: 48%; color: #d7ecf8 }
 #hint { font-size: 13px; top: auto; bottom: calc(var(--gap) + env(safe-area-inset-bottom)); opacity: 0 }
 #stick, #hint span + span { display: none }
 [data-yard-ready] canvas { opacity: 1 }
-[data-yard-ready] #hint { animation: hint 6s ease-out }
-@keyframes hint { 10%, 80% { opacity: 1 } 100% { opacity: 0 } }
+[data-yard-ready] #hint { animation: hint 4.5s ease-out }
+@keyframes hint { 9%, 60% { opacity: 1 } 100% { opacity: 0 } }
 @media (any-pointer: coarse) {
-  #hint { bottom: auto; top: calc(80px + env(safe-area-inset-top)) }
+  #hint { bottom: calc(19px + env(safe-area-inset-bottom)); left:auto; right:12px; transform:none; max-width:49vw; font-size:12px; padding:9px 13px; border-radius:17px }
   #hint span:first-child { display: none }
   #hint span + span { display: block }
   [data-yard-ready] #stick {
@@ -47,14 +47,14 @@ svg { width: 19px; height: 19px }
     bottom: calc(32px + env(safe-area-inset-bottom));
     display: grid;
     place-items: center;
-    width: 126px;
+    width: 112px;
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 1px solid #fff9;
-    background: #14141355;
+    border: 1px solid #a9eaff59;
+    background: #06142755;
     touch-action: none;
   }
-  #stick div { border-radius: 50%; width: 52px; aspect-ratio: 1; background: #fffc; box-shadow: 0 2px 6px #0004; pointer-events: none }
+  #stick div { border-radius: 50%; width: 42px; aspect-ratio: 1; background: #ddf5ffd4; box-shadow: 0 2px 6px #0004; pointer-events: none }
 }
 @media (max-width: 360px) {
   #location, #home { padding-inline: 12px; font-size: 13px }

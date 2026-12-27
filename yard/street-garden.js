@@ -115,7 +115,7 @@ function leaves(map,time,amplitude) {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>', `
       // Add a small transmitted component through the tips in backlight.
-      outgoingLight += diffuseColor.rgb * vec3(.34,.27,.12)*vMapUv.y;
+      outgoingLight = outgoingLight * vec3(.64,1.24,1.55) + diffuseColor.rgb * vec3(.008,.056,.084)*vMapUv.y;
       outgoingLight *= .54 + .46*smoothstep(0.,.61,vMapUv.y);
       #include <opaque_fragment>`);
   };
@@ -143,7 +143,7 @@ function treeGroup(scene, trees, bark, foliage, random, coarse, name) {
     for(let i=1;i<=9;i++) {
       const t=i/9;
       const next = new THREE.Vector3(x+lean*t+.09*Math.sin(i),height*.96*t,z+.18*Math.sin(t*4.2));
-      twig(prev,next,.022+.19*(1-t*t),i===1?0xf9f6ec:0x706761);
+      twig(prev,next,.022+.19*(1-t*t),i===1 ? 0xf9f6ec : i<8 ? 0xb5b6b7 : 0x7d817d);
       trunk.push(next);
       prev=next;
     }
@@ -155,7 +155,7 @@ function treeGroup(scene, trees, bark, foliage, random, coarse, name) {
       const width=radius*(.75+random()*.35)*Math.sin(.81+t*2.14);
       const reach=height*(.085+random()*.14);
       const fork = origin.clone().add(new THREE.Vector3(Math.cos(a)*width*.61,reach*.52,Math.sin(a)*width*.61));
-      twig(origin,fork,.027+.059*(1-t),0x6d5f48);
+      twig(origin,fork,.027+.059*(1-t),0x908676);
       for(const side of [-1,1]){
         const theta=a+side*.74;
         const tip=fork.clone().add(new THREE.Vector3(Math.cos(theta)*width*.51,reach*.51,Math.sin(theta)*width*.51));
@@ -170,7 +170,7 @@ function treeGroup(scene, trees, bark, foliage, random, coarse, name) {
           const size=(1.03+random()*.84)*(coarse?1.14:1);
           pose.scale.set(size,size*.96,size);
           pose.updateMatrix();
-          const color = new THREE.Color(j%8===0 ? 0xf6cb80 : 0xe7eece);
+          const color = new THREE.Color(j%8===0 ? 0xf6cb80 : 0xc3ebff);
           sprays.push([pose.matrix.clone(),color.multiplyScalar((.35+random()*.75)*(.74+.47*t))]);
         }
       }

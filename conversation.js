@@ -145,13 +145,13 @@
     if(/^(?:ты тут|ты здесь|ты живой|ау)$/.test(normalized)) return direct('Тут.');
     const music=window.inteonMusic(text);
     if(music) return {topic:'music',answer:music};
-    const callMe=text.match(/(?:^|[,!\s])(?:меня зовут|зови меня|мо[её] имя)\s+([а-яёa-z][а-яёa-z-]{1,34})(?:[.!?,]|$)/i);
+    if(/^(?:а )?(?:(?:ты )?помнишь[, ]+)?(?:как меня зовут|меня как зовут|как мо[её] имя|мо[её] имя|кто я|назови мо[её] имя)$/.test(normalized))
+      return direct(memory.name?'Тебя зовут '+memory.name+'.':'А ты говорил?');
+    const callMe=text.match(/^(?:(?:привет|здравствуй|кстати|а|запомни)[,!\s]+)?(?:меня зовут|зови меня|мо[её] имя)\s+([а-яёa-z][а-яёa-z-]{1,34})(?:[.!,]|$)/i);
     if(callMe) {
       memory.name=callMe[1][0].toUpperCase()+callMe[1].slice(1);
       return direct(memory.name+'? Здорово.');
     }
-    if(/^(?:ты помнишь[, ]+)?(?:как меня зовут|как мо[её] имя|мо[её] имя|кто я|назови мо[её] имя|помнишь мо[её] имя)$/.test(normalized))
-      return direct(memory.name?'Тебя зовут '+memory.name+'.':'А ты говорил?');
     if(/^(?:запомни|не забудь)[,: ]+/i.test(text) || /^я (?:люблю|занимаюсь|живу|работаю|пишу|изучаю) /i.test(text)){
       const fact=text.replace(/^(?:запомни|не забудь)[,: ]+(?:что )?/i,'').trim();
       const topic=Object.keys(topicPattern).find(t=>topicPattern[t].test(fact))||'talk';
@@ -171,9 +171,10 @@
     const brain=await window.inteonBrain();
     signal.throwIfAborted();
     if(/^(?:а |давай )?(?:пример|покажи пример|покажи код|дальше|продолжай|ещ[её]|подробнее|расскажи подробнее|что дальше|продолжим|можно пример)$/.test(normalized)){
-      const next=followUp(brain,recent().find(row=>row.source && brain.lessons.some(d=>d.answer===row.answer)));
-      if(next) return responseOf(next);
+      const next=followUp(brain,recent()[0]);
+      return next ? responseOf(next) : direct('');
     }
+    if(/^(?:да|нет|(?:а )?почему|и что|зачем)$/.test(normalized)) return direct('');
     if(/^(?:откуда (ты )?(?:это )?знаешь|источник|дай ссылку|где почитать|пруфы)$/.test(normalized)){
       const last=recent().find(row=>row.source);
       if(last) return {topic:'talk',answer:'Вот первоисточник. Сверяй.',source:last.source};
@@ -272,6 +273,11 @@
       let result;
       if(free.checked){
         result=scenes?.respond(text) ?? (junk(text) ? null : await reply(text,job.signal));
+        if(job.signal.aborted) return;
+        if(!result?.answer){
+          // A deliberate silence in free chat must not trigger the listener's fallback.
+          return;
+        }
       }else{
         const playback=window.inteonMusic?.(text);
         if(playback) result={topic:'music',answer:playback};
@@ -292,7 +298,7 @@
       bubble(false,result.answer,result.source,result.generated);
       store(result.topic,text,result.answer,result.source);
     }catch(error){
-      if(!job.signal.aborted) bubble(false,'А что ты сам об этом думаешь?');
+      if(!job.signal.aborted && !free.checked) bubble(false,'А что ты сам об этом думаешь?');
     }finally{
       done();
       if(running===job) running=null;

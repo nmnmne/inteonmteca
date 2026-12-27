@@ -6,7 +6,12 @@
   const clock = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   let index=0, loading, mixing=false, wave=[], frame;
   const peaks=$('peaks'), ctx=peaks.getContext('2d');
-  const resolveTrack = name => album.findIndex(t=>t.title.toLowerCase()===name.toLowerCase());
+  const credit = track => [track.artist,track.title].filter(Boolean).join(' — ');
+  const trackKey = text => text.toLowerCase().replace(/[\s—–-]+/g,' ').trim();
+  function resolveTrack(name){
+    const key=trackKey(name);
+    return album.findIndex(t=>trackKey(t.title)===key || trackKey(credit(t))===key);
+  }
   const drawer=$('tracks'), now=$('now'), bar=now.closest('.radio');
   const shell=$('shell'), thread=$('thread');
 
@@ -129,7 +134,7 @@
       const n=document.createElement('span'), title=document.createElement('b'), duration=document.createElement('span');
       n.textContent=String(i+1).padStart(2,'0');
       duration.textContent=clock(t.duration);
-      title.textContent=[t.artist,t.title].filter(Boolean).join(' — ');
+      title.textContent=credit(t);
       row.append(n,title,duration);
       row.onclick=()=>select(i,true);
       songs.append(row);
@@ -221,8 +226,8 @@
   refreshVolume();
   new ResizeObserver(measure).observe(peaks);
   window.inteonMusic=message=>{
-    const cmd=message.toLowerCase().replace(/[.!?]+$/,'').trim();
-    if(/^(что (за трек|сейчас играет|играет)|какой (сейчас )?трек)$/.test(cmd)) return 'Сейчас на плеере — '+[album[index].artist,album[index].title].filter(Boolean).join(' — ')+'.';
+    const cmd=message.toLowerCase().replace(/[.!?]+$/,'').trim().replace(/\s+/g,' ');
+    if(/^(?:что (?:за (?:трек|песня)|(?:сейчас )?играет)|какой (?:сейчас )?трек|как (?:у тебя )?называется (?:этот |эта )?(?:трек|песня)|(?:назови )?(?:имя|название) (?:трека|песни))$/.test(cmd)) return credit(album[index])+'.';
     if(/^(пауза|останови музыку|поставь на паузу|выключи музыку)$/.test(cmd)){
       audio.pause();return 'Тишина. Тоже трек.';
     }
@@ -230,8 +235,9 @@
     else if(/^(включи (музыку|трек)|играй|продолжи музыку)$/.test(cmd)) play();
     else {
       const match=cmd.match(/^(?:включи|поставь) (?:трек )?(.+)$/);
-      if(!match || resolveTrack(match[1])<0) return '';
-      select(resolveTrack(match[1]),true);
+      const target=match ? resolveTrack(match[1]) : -1;
+      if(target<0) return '';
+      select(target,true);
     }
     return 'На очереди — '+album[index].title+'.';
   };

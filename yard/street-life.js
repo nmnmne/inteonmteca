@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { addGarden } from './street-garden.js';
+import { addGarden } from './street-garden.js?v=rain1';
 import { resolveFacadeAnchor } from './site-details.js';
 import { parkCars } from './street-cars.js';
 import { weatherSurfaces } from './street-surfaces.js';
@@ -187,7 +187,7 @@ function addBicycle(layout,p){
 
 function addStreetlights(layout,p){
   const {orient,rod,curve,box,sphere}=p;
-  const poles=[[-26.5,26.7],[-2.2,21.8],[16.9,17.4],[32.6,11.15]];
+  const poles=[[-26.5,26.7],[-2.2,21.8],[16.9,26.8],[32.6,30.5]];
   orient(0,0,0);
   for(const [i,[x,z]] of poles.entries()){
     rod([x,0,z],[x,7.64,z],.086,0x85817c,true);
@@ -316,6 +316,7 @@ export function dressStreet(world,layout,coarse){
   addApartments(world,layout,p,random);
   addBicycle(layout,p);
   addStreetlights(layout,p);
+  world.scene.userData.streetLamps=layout.circles.filter(c=>/^light-\d+$/.test(c.id)).map(c=>new THREE.Vector3(c.x,7.23,c.z-1.85));
   parkCars(world,layout,p);
   p.bake();
   weatherSurfaces(world,layout,random);

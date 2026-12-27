@@ -3,8 +3,12 @@ import { createYardScene } from './scene.js';
 import { createInputController } from './input-controller.js';
 import { moveCircle, pointInRing } from './navigation.js';
 import { createAdaptiveQuality, createQualityMeter } from './quality.js';
-import { createLight, createLens } from './street-light.js';
-import { dressStreet } from './street-life.js';
+import { createLight, createLens } from './street-light.js?v=rain1';
+import { dressStreet } from './street-life.js?v=rain1';
+import { createSignal } from './night-signal.js';
+import { createRainMirror } from './night-water.js';
+import { dressHouses } from './night-houses.js';
+import { eveningGarden } from './night-garden.js';
 
 const canvas = document.querySelector('#yard-view');
 const status = document.querySelector('#status');
@@ -49,30 +53,58 @@ function controls(body) {
   return input;
 }
 
+// Only read the same-origin player clock and its existing offline bass envelope.
+function playbackMeter() {
+  let player;
+  try { if (window.parent !== window) player=window.parent.document.getElementById('audio'); }
+  catch { /* The standalone walk also works without a player. */ }
+  if (!player) return () => 0;
+  let requested = false;
+  return () => {
+    if (player.paused || !(player.duration>0)) return 0;
+    if (!requested) {
+      requested=true;
+      window.parent.loadAlbumAnalysis?.();
+    }
+    const envelope=window.parent.DJ_ANALYSIS?.[player.getAttribute('src')]?.bass;
+    return envelope?.[Math.floor(player.currentTime/player.duration*envelope.length)] || 0;
+  };
+}
+
 async function start() {
   const response = await fetch(new URL('./data/site-layout.json', import.meta.url));
   if (!response.ok) throw new Error('Missing courtyard layout');
   const layout = await response.json();
+  // Face a second slatted bench towards the wet drive. The existing
+  // furniture builder reads this same footprint as the collision code.
+  layout.obstacles.push({kind:'bench',id:'street-bench-east',
+    footprint:[[-1.89,11.02],[.91,9.39],[1.41,10.25],[-1.39,11.88]]});
   const portrait = innerWidth/innerHeight < .85;
-  const body = portrait ? {x:1.1,z:16.4,yaw:-1.31,pitch:.15} : {x:2.8,z:17.2,yaw:-1.45,pitch:.133};
+  const body = {x:15.3,z:17.65,yaw:portrait ? -1.39 : -1.49,pitch:portrait ? .32 : .31};
   const renderer = new THREE.WebGLRenderer({canvas, powerPreference: 'high-performance'});
   const camera = new THREE.PerspectiveCamera(61, 1, .085, 300);
-  const world = createYardScene(layout, undefined, {street: true, progressive: true, origin: body});
+  const world = createYardScene(layout, undefined, {street: true, progressive: true, origin: {x:-4,z:12}});
   const {scene, roofPigeons} = world;
   scene.getObjectByName('uralsk-courtyard')?.userData.setQuality(coarse ? 2 : 5);
   dressStreet(world, layout, coarse);
+  dressHouses(world, layout, coarse);
+  const garden = eveningGarden(world,coarse);
   const light = createLight(world, renderer, coarse);
+  const signal = createSignal(scene,camera,coarse);
+  const mirror = createRainMirror(renderer,world,camera,coarse);
+  const bass = playbackMeter();
   const lens = createLens(renderer, camera, scene, coarse);
   const meter = createQualityMeter();
   const quality = createAdaptiveQuality(ratioCap(), coarse);
   const input = controls(body);
   const resize = (ratio = quality.resize(ratioCap())) => {
     camera.aspect = innerWidth/innerHeight;
-    camera.fov = camera.aspect < .85 ? 77 : 61;
+    camera.fov = camera.aspect < .85 ? 87 : 76;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(ratio);
     renderer.setSize(innerWidth, innerHeight, false);
     lens.resize();
+    mirror.resize();
   };
   resize();
   window.addEventListener('resize', () => resize());
@@ -111,6 +143,11 @@ async function start() {
       if (scene.userData.grassWind && !reduced) scene.userData.grassWind.value = now*.001;
       roofPigeons.update(reduced ? 0 : Math.min(.1,(now-lastDraw)*.001),camera);
       light.update(body);
+      const seconds=reduced ? 0 : now*.001;
+      const level=reduced ? 0 : bass();
+      signal.update(seconds,level);
+      garden.update(seconds,level);
+      mirror.render(seconds, loading || active);
       lens.render();
       meter.tick(now);
       previousPose = pose;
@@ -144,6 +181,9 @@ async function start() {
     disposed = true;
     cancelAnimationFrame(frame);
     roofPigeons.dispose();
+    mirror.dispose();
+    garden.dispose();
+    signal.dispose();
     lens.dispose();
     renderer.dispose();
   });
