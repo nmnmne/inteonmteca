@@ -12,8 +12,9 @@ for (const name of ['recordings.js', 'album-analysis.js']) {
 const {INTEON_ALBUM: songs, INTEON_FOOTAGE: credits, DJ_ANALYSIS: analysis} = sandbox.window;
 const single = songs.find(t => t.title === 'Никто не выходил' && t.artist === 'Матт');
 
-test('The Russian single keeps its label master and artwork alongside the previous album', () => {
-  assert.ok(single && single.number === 64);
+test('The Russian single plays second with its label master and artwork', () => {
+  assert.ok(single && single.number === 2);
+  assert.equal(songs[1], single);
   assert.equal(songs.filter(t => t.title === single.title).length, 1);
   assert.equal(single.audio, 'media/chernovik/116-6bfaac8ab1359419.flac');
   assert.equal(single.poster, 'media/chernovik/116-poster-f2b0c1016d1e8789.jpg');
