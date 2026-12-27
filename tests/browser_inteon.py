@@ -85,11 +85,35 @@ def test(browser, width, height):
         wait('document.querySelector("#art").naturalWidth>0')
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         shot('welcome')
+        ball = page.locator('.signal.interactive')
+        box = ball.bounding_box()
+        x0, y0 = box['x'] + box['width']/2, box['y'] + box['height']/2
+        if mobile:
+            cdp = ctx.new_cdp_session(page)
+            def touch(action, points):
+                cdp.send('Input.dispatchTouchEvent', {'type':'touch'+action,'touchPoints':points})
+            touch('Start', [{'x':x0,'y':y0}])
+            touch('Move', [{'x':x0+78,'y':y0-42}])
+        else:
+            page.mouse.move(x0, y0)
+            page.mouse.down()
+            page.mouse.move(x0+110,y0-42,steps=6)
+        wait('x=>document.querySelector(".signal.dragging")?.getBoundingClientRect().x>x+25',box['x'])
+        shot('drag')
+        if mobile:
+            touch('End', [])
+        else:
+            page.mouse.up()
+        wait('x=>!document.querySelector(".dragging") && Math.abs(document.querySelector(".signal").getBoundingClientRect().x-x)<1',box['x'])
         assert not page.locator('#shell h1, .hints, footer').count()
         bar = page.locator('.mast .radio').bounding_box()
         assert bar['y'] == 0 and bar['height'] <= 50
         assert page.locator('#ask').bounding_box()['y'] > .8 * height
         assert not page.locator('#tracks').is_visible()
+        ask('ыыы', 'Слушаю.')
+        for _ in range(5):
+            ask('ыыы')
+        ask('ыыы', 'Слушаю.')
         ask('Вчера я был во дворе', 'один')
         ask('Нет', 'рядом')
         ask('Что это за двор?', 'Двор выдуман')
@@ -119,11 +143,28 @@ def test(browser, width, height):
         free_chat()
         ask('Как меня зовут?', 'Коля')
         ask('О чём мы говорили про Linux?', 'ядро')
-        page.click('#options')
-        page.click('#clear')
-        page.click('#clear')
+
+        def clear_chat():
+            page.click('#options')
+            page.click('#clear')
+            page.click('#clear')
+            assert not page.locator('article').count()
+            assert page.evaluate('!localStorage.getItem("inteon-memory-v1")')
+
+        clear_chat()
+        ask('   ')
         assert not page.locator('article').count()
-        assert page.evaluate('!localStorage.getItem("inteon-memory-v1")')
+        ask('Помолчи', 'Ладно.')
+        ask('ыыы')
+        ask('Ты тут?', 'Тут.')
+        for _ in range(5):
+            ask('ыыы')
+        ask('ыыы', 'Слушаю.')
+        ask('ыыы')
+        page.reload(wait_until='domcontentloaded')
+        free_chat()
+        ask('ыыы', 'Слушаю.')
+        clear_chat()
         print(width, 'chat / memory / silence / links OK', flush=True)
         page.click('#now')
         assert page.locator('#songs button').count() == 64
@@ -212,6 +253,37 @@ def test(browser, width, height):
         page.mouse.move(width/2+68,height/2)
         page.mouse.up()
         assert abs(canvas.evaluate('()=>__yard.body.yaw')-yaw) > .1
+        def place(x,z,yaw,pitch):
+            return canvas.evaluate("""async (_,pose)=>{
+                const {body,scene,boundary}=window.__yard;
+                Object.assign(body,pose);
+                for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);
+                const s=scene.userData;
+                return [s.virtuality, s.passagePace, s.outsideOuterDome,
+                        boundary.scene.getObjectByName('digital-dome-1').visible,
+                        boundary.scene.getObjectByName('digital-dome-2').visible];
+            }""",dict(x=x,z=z,yaw=yaw,pitch=pitch))
+        assert place(-25,17.65,-1.55,0)[1] < .5
+        canvas.focus()
+        page.keyboard.down('w')
+        page.wait_for_timeout(1050)
+        page.keyboard.up('w')
+        assert canvas.evaluate('()=>__yard.body.x < -25.25 && __yard.scene.userData.houseInterior===1')
+        state = place(-34,17.65,-1.1,.05)
+        assert state[0] == 1 and .45 < state[1] < .8
+        assert canvas.evaluate("""()=>__yard.boundary.scene.getObjectByName('projected-tesseracts')
+                                  .geometry.getAttribute('fourth').count>0""")
+        shot('interior')
+        assert 0 < place(-68,0,-1.57,.14)[0] < 1
+        assert place(-82,0,-1.57,.16)[2:] == [False, True, False]
+        shot('seam')
+        assert place(-260,0,1.57,.28)[2:] == [False, True, True]
+        assert place(-540,0,-1.57,.24)[2:] == [True, True, True]
+        frame.locator('#turn-back').click()
+        frame.locator('#turn-back').wait_for(state='hidden')
+        shot('domes')
+        assert place(15.3,17.65,-1.49,.31)[:3] == [0,1,False]
+        assert canvas.evaluate("el=>el.getContext('webgl2').getError()===0")
         frame.locator('#home').click()
         page.wait_for_selector('#street iframe', state='detached')
         page.click('#toggle')

@@ -22,9 +22,11 @@ body{margin:0;overscroll-behavior:none}
 #shell #outside svg{width:18px;height:18px}
 #shell #outside svg:last-child{width:14px;height:14px;color:#aaa9a8}
 #shell main{position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;min-height:0;padding:0 var(--gutter) max(34px,env(safe-area-inset-bottom))}
-#shell .intro{flex:1;display:grid;place-items:center;min-height:0;pointer-events:none}
-#shell .signal{height:clamp(124px,20dvh,225px);position:relative}
-#orb{height:154%;width:auto;aspect-ratio:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#shell .intro{flex:1;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;width:100%;min-height:0;pointer-events:none;overflow:clip}
+#shell .signal{height:clamp(124px,20dvh,225px);max-height:100%;aspect-ratio:1;position:relative;border-radius:50%}
+#shell .signal.interactive{cursor:grab;pointer-events:auto;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#shell .signal.dragging{cursor:grabbing}
+#orb{height:231%;width:auto;aspect-ratio:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 #shell .compose,#messages{position:relative;width:min(100%,740px)}
 #ask{display:flex;align-items:flex-end;gap:6px;border:1px solid #ffffff21;border-radius:26px;background:linear-gradient(112deg,#212122,#202021);padding:10px 11px 10px 24px;box-shadow:0 6px 26px #0001,inset 0 1px 0 #ffffff03;transition:border-color .2s,box-shadow .3s}
 #ask:focus-within{border-color:#ffffff47;box-shadow:0 8px 26px #0002,inset 0 1px 0 #ffffff0a}
@@ -111,5 +113,5 @@ body{margin:0;overscroll-behavior:none}
   #shell *, .pop *{transition:none!important;animation:none!important}
 }
 
-#orb {background:radial-gradient(closest-side,#fe3d121c 0%,#ed330815 48%,transparent 99%)}
+#orb {background:radial-gradient(closest-side,#fe3d121c 0%,#ed330815 32%,transparent 66%)}
 #orb.still {border-radius:50%;height:90%;background:repeating-radial-gradient(ellipse at 38% 30%,#ffb47677,transparent 2px,transparent 4px),radial-gradient(circle at 35% 20%,#ffbe87,#ff512b 38%,#8c1f0e 63%,#21100d 78%);box-shadow:0 0 70px #ff4c2126}

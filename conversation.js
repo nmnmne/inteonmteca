@@ -248,6 +248,14 @@
     $('send').title=value?'Остановить':'Отправить';
     $('send').setAttribute('aria-label',$('send').title);
   }
+  // Only a completed reply grants another five silent turns in this visit.
+  const maxSkips=5;
+  let skipsLeft=0;
+  function shortReply(text,quiet){
+    if(quiet) return 'Ладно.';
+    if(junk(text)) return 'Слушаю.';
+    return text.includes('?') ? 'Не знаю.' : 'А подробнее?';
+  }
   async function submit(){
     const text=prompt.value.trim();
     if(!text) {prompt.focus();return}
@@ -261,6 +269,9 @@
     main.classList.add('active');
     thread.hidden=false;
     bubble(true,text);
+    // Reserve the turn now so a superseded request cannot extend the silence.
+    const mustReply=skipsLeft===0;
+    if(!mustReply) skipsLeft--;
     if(!matchMedia('(pointer:coarse)').matches) prompt.focus();
     let pending;
     const timer=setTimeout(()=>{
@@ -270,15 +281,12 @@
     },350);
     function done(){clearTimeout(timer);pending?.remove();if(running===job) busy(false)}
     job.signal.addEventListener('abort',done,{once:true});
+    let result, quiet=false;
     try{
-      let result;
       if(free.checked){
-        result=scenes?.respond(text) ?? (junk(text) ? null : await reply(text,job.signal));
-        if(job.signal.aborted) return;
-        if(!result?.answer){
-          // A deliberate silence in free chat must not trigger the listener's fallback.
-          return;
-        }
+        const scene=scenes?.respond(text);
+        quiet=scene?.answer==='';
+        result=scene ?? (junk(text) ? null : await reply(text,job.signal));
       }else{
         const playback=window.inteonMusic?.(text);
         if(playback) result={topic:'music',answer:playback};
@@ -292,18 +300,27 @@
           }
           phoneTurns=[...phoneTurns,text,result.answer].slice(-4);
         }
+        // Keep short replies such as "3" available to the story listener.
+        if(!result?.answer && (!junk(text) || /\d/.test(text))) result=listener.respond(text);
+        if(result?.answer==='…'){
+          quiet=true;
+          result=null;
+        }
       }
-      if(!result?.answer) result=listener.respond(text);
-      if(job.signal.aborted) return;
-      done();
-      bubble(false,result.answer,result.source,result.generated);
-      store(result.topic,text,result.answer,result.source);
-    }catch(error){
-      if(!job.signal.aborted && !free.checked) bubble(false,'А что ты сам об этом думаешь?');
+    }catch{
+      if(!free.checked) result={topic:'story',answer:'А что ты сам об этом думаешь?'};
     }finally{
       done();
       if(running===job) running=null;
     }
+    if(job.signal.aborted) return;
+    if(!result?.answer?.trim()){
+      if(!mustReply) return;
+      result={topic:'talk',answer:shortReply(text,quiet)};
+    }
+    bubble(false,result.answer,result.source,result.generated);
+    skipsLeft=maxSkips;
+    store(result.topic,text,result.answer,result.source);
   }
   $('ask').onsubmit=event=>{
     event.preventDefault();
@@ -322,6 +339,7 @@
   $('expand-model').onclick=$('options').onclick=()=>$('prefs').showModal();
   function forget(){
     running?.abort();
+    skipsLeft=0;
     scenes?.reset();
     phoneTurns=[];
     listener.reset();

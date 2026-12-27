@@ -1,9 +1,10 @@
 import * as THREE from './vendor/three.module.js';
 import { createYardScene } from './scene.js';
 import { createInputController } from './input-controller.js';
-import { moveCircle, pointInRing } from './navigation.js';
+import { moveCircle } from './navigation.js';
+import { createNightBoundary } from './night-boundary.js';
 import { createAdaptiveQuality, createQualityMeter } from './quality.js';
-import { createLight, createLens } from './street-light.js?v=rain1';
+import { createLight, createLens } from './street-light.js?v=projection1';
 import { dressStreet } from './street-life.js?v=rain2';
 import { createSignal } from './night-signal.js';
 import { createRainMirror } from './night-water.js';
@@ -14,6 +15,7 @@ const canvas = document.querySelector('#yard-view');
 const status = document.querySelector('#status');
 const home = document.querySelector('#home');
 const stick = document.querySelector('#stick');
+const turnBack = document.querySelector('#turn-back');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ratioCap = () => Math.min(devicePixelRatio, coarse ? 1.4 : 1.5, Math.sqrt(3200000 / (innerWidth * innerHeight)));
@@ -25,7 +27,17 @@ window.addEventListener('keydown', event => {
 function controls(body) {
   const input = createInputController(window, { walkSpeed: 2.45, sprintSpeed: 5.2 });
   input.setMode('walking');
-  const originYaw = body.yaw, originPitch = body.pitch;
+  let originYaw = body.yaw, originPitch = body.pitch;
+  turnBack.onclick=()=>{
+    const yaw=Math.atan2(39-body.x,body.z+2.5);
+    const pitch=Math.atan2(116,Math.hypot(body.x-39,body.z+2.5));
+    const look=input.mouseLook(0,0);
+    originYaw=yaw-look.yaw;
+    originPitch=pitch-look.pitch;
+    body.yaw=yaw;
+    body.pitch=pitch;
+    canvas.focus({preventScroll:true});
+  };
   for (const target of [canvas, stick]) {
     target.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
@@ -94,6 +106,8 @@ async function start() {
   const mirror = createRainMirror(renderer,world,camera,coarse);
   const bass = playbackMeter();
   const lens = createLens(renderer, camera, scene, coarse);
+  const boundary = createNightBoundary(world,layout,coarse);
+  const collisions = {...layout, buildings:[]};
   const meter = createQualityMeter();
   const quality = createAdaptiveQuality(ratioCap(), coarse);
   const input = controls(body);
@@ -125,30 +139,36 @@ async function start() {
     const sine = Math.sin(body.yaw), cosine = Math.cos(body.yaw);
     const moving = !!(forward || strafe);
     if (moving) {
-      const dx = (sine*forward + cosine*strafe)*speed*dt;
-      const dz = (-cosine*forward + sine*strafe)*speed*dt;
-      const next = moveCircle(layout, body.x, body.z, dx, dz, .31);
-      if (pointInRing(next.x,next.z,layout.walkable)) {
-        steps += Math.hypot(next.x-body.x, next.z-body.z);
-        Object.assign(body, next);
-      }
+      const step=speed*dt*boundary.pace;
+      const dx = (sine*forward + cosine*strafe)*step;
+      const dz = (-cosine*forward + sine*strafe)*step;
+      const next = moveCircle(collisions, body.x, body.z, dx, dz, .31);
+      steps += Math.hypot(next.x-body.x, next.z-body.z);
+      Object.assign(body, next);
     }
     sway += ((moving && !reduced ? 1 : 0)-sway) * Math.min(1, dt*11);
     const pose = [body.x,body.z,body.yaw,body.pitch,canvas.width,canvas.height].join();
     const active = previousPose !== pose || sway > .01;
     if (active || loading || now-lastDraw > (reduced ? 750 : coarse ? 66 : 41)) {
-      camera.position.set(body.x, 1.61 + Math.sin(steps*8.6)*.021*sway, body.z);
-      camera.rotation.set(body.pitch, -body.yaw, .003*Math.sin(steps*4.3)*sway, 'YXZ');
-      scene.userData.updateLandscapingDetail?.(camera.position, coarse ? 3 : 6);
-      if (scene.userData.grassWind && !reduced) scene.userData.grassWind.value = now*.001;
-      roofPigeons.update(reduced ? 0 : Math.min(.1,(now-lastDraw)*.001),camera);
-      light.update(body);
+      const bob=sway*(1-boundary.amount);
+      camera.position.set(body.x, 1.61 + Math.sin(steps*8.6)*.021*bob, body.z);
+      camera.rotation.set(body.pitch, -body.yaw, .003*Math.sin(steps*4.3)*bob, 'YXZ');
       const seconds=reduced ? 0 : now*.001;
       const level=reduced ? 0 : bass();
-      signal.update(seconds,level);
-      garden.update(seconds,level);
-      mirror.render(seconds, loading || active);
-      lens.render();
+      boundary.update(camera,seconds,level);
+      // Outside the last shell a visitor facing away sees only darkness.
+      turnBack.hidden=!scene.userData.outsideOuterDome ||
+        Math.cos(body.yaw-Math.atan2(39-body.x,body.z+2.5))>.52;
+      if(boundary.amount<1){
+        scene.userData.updateLandscapingDetail?.(camera.position, coarse ? 3 : 6);
+        if (scene.userData.grassWind && !reduced) scene.userData.grassWind.value = seconds;
+        roofPigeons.update(reduced ? 0 : Math.min(.1,(now-lastDraw)*.001),camera);
+        light.update(body);
+        signal.update(seconds,level);
+        garden.update(seconds,level);
+        mirror.render(seconds, loading || active);
+      }
+      lens.render(boundary);
       meter.tick(now);
       previousPose = pose;
       lastDraw = now;
@@ -184,10 +204,11 @@ async function start() {
     mirror.dispose();
     garden.dispose();
     signal.dispose();
+    boundary.dispose();
     lens.dispose();
     renderer.dispose();
   });
-  window.__yard = { layout, body, renderer, scene, camera, meter, quality };
+  window.__yard = { layout, body, renderer, scene, camera, meter, quality, boundary };
   tick(performance.now());
 }
 start().catch(error => {

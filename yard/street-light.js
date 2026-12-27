@@ -143,10 +143,13 @@ export function createLens(renderer,camera,scene,coarse) {
     generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,
     samples:samples || 0,
   });
+  // Only allocate the other side of a crossing while both worlds are visible.
+  let projection;
   const shader = new THREE.ShaderMaterial({
     depthTest:false,depthWrite:false,
     uniforms:{
       frame:{value:capture.texture}, depthMap:{value:capture.depthTexture},
+      virtualFrame:{value:null}, crossing:{value:0}, interior:{value:0}, eye:{value:camera.matrixWorld},
       clip:{value:new THREE.Vector2(camera.near,camera.far)}, pixel:{value:new THREE.Vector2()},
       projection:{value:new THREE.Vector2()},
     },
@@ -159,7 +162,9 @@ export function createLens(renderer,camera,scene,coarse) {
       }`,
     fragmentShader:`
       varying vec2 coord;
-      uniform sampler2D frame,depthMap;
+      uniform sampler2D frame,depthMap,virtualFrame;
+      uniform mat4 eye;
+      uniform float crossing,interior;
       uniform vec2 clip, pixel, projection;
       float depthAt(vec2 uv) {
         float z = textureLod(depthMap,uv,0.).r;
@@ -210,6 +215,25 @@ export function createLens(renderer,camera,scene,coarse) {
                  +.42*max(vec3(0.),halo(4.35+radius)-.025)
                  +.34*max(vec3(0.),halo(6.+radius)-.018);
         vec3 color=raw*ao+glow;
+        if(crossing>0.){
+          // Project onto a sphere. The sky and distant walls get the same
+          // angular resolution, even at grazing angles on the wet road.
+          vec3 q=mat3(eye)*normalize(p);
+          vec2 uvCell=vec2(atan(q.z,q.x)*11.459156,q.y*12.);
+          uvCell.x+=.5*uvCell.y;
+          vec2 f=fract(uvCell);
+          float tri=step(1.,f.x+f.y);
+          float grain=noise(floor(mod(uvCell,72.))+tri*37.);
+          float phase=crossing+(grain-.5)*.21-.115*q.y;
+          float k=smoothstep(.225,.775,phase);
+          float rim=1.-smoothstep(.0,.075,abs(phase-.5));
+          float side=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
+          float edge=1.-smoothstep(.012,.065,min(side,abs(f.x+f.y-1.)));
+          vec3 projected=textureLod(virtualFrame,coord,0.).rgb;
+          projected+=.72*max(vec3(0.),textureLod(virtualFrame,coord,4.).rgb-.022);
+          color=mix(color,projected,k)+rim*(.018+.52*edge)*vec3(.09,.8,1.);
+        }
+        color=mix(color,color*smoothstep(vec3(.015),vec3(.38),color)*vec3(.77,.94,1.08),.78*interior);
         float luma = dot(color,vec3(.2126,.7152,.0722));
         // More separation between the blue half-tones and tungsten highlights.
         color=shoulder(max(vec3(0.),mix(vec3(luma),color,1.04)*1.24));
@@ -228,13 +252,29 @@ export function createLens(renderer,camera,scene,coarse) {
     resize(){
       const {width,height} = renderer.domElement;
       capture.setSize(width,height);
+      projection?.setSize(width,height);
       shader.uniforms.pixel.value.set(1/width,1/height);
       const m = camera.projectionMatrix.elements;
       shader.uniforms.projection.value.set(1/m[0],1/m[5]);
     },
-    render(){
+    render(virtual){
+      const amount=virtual?.amount || 0;
+      const full=amount>=1;
+      shader.uniforms.interior.value=virtual?.interior || 0;
+      shader.uniforms.crossing.value=0;
+      shader.uniforms.clip.value.y=full ? virtual.camera.far : camera.far;
+      if(amount>0 && !full){
+        projection??=new THREE.WebGLRenderTarget(capture.width,capture.height,{
+          type:capture.texture.type,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter
+        });
+        renderer.setRenderTarget(projection);
+        renderer.render(virtual.scene,virtual.camera);
+        shader.uniforms.virtualFrame.value=projection.texture;
+        shader.uniforms.crossing.value=amount;
+      }
       renderer.setRenderTarget(capture);
-      renderer.render(scene,camera);
+      if(full) renderer.render(virtual.scene,virtual.camera);
+      else renderer.render(scene,camera);
       renderer.setRenderTarget(null);
       renderer.render(quad,screen);
     },
@@ -242,6 +282,7 @@ export function createLens(renderer,camera,scene,coarse) {
       quad.geometry.dispose();
       shader.dispose();
       capture.dispose();
+      projection?.dispose();
     }
   };
 }
