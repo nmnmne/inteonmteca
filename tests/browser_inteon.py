@@ -88,23 +88,39 @@ def test(browser, width, height):
         ball = page.locator('.signal.interactive')
         box = ball.bounding_box()
         x0, y0 = box['x'] + box['width']/2, box['y'] + box['height']/2
+        orb = page.locator('#orb')
+
+        def pressure():
+            return orb.evaluate("""el=>{
+                const gl=el.getContext('webgl2'), p=gl.getParameter(gl.CURRENT_PROGRAM);
+                return gl.getUniform(p, gl.getUniformLocation(p,'pressure'));
+            }""")
+
         if mobile:
             cdp = ctx.new_cdp_session(page)
             def touch(action, points):
                 cdp.send('Input.dispatchTouchEvent', {'type':'touch'+action,'touchPoints':points})
             touch('Start', [{'x':x0,'y':y0}])
-            touch('Move', [{'x':x0+78,'y':y0-42}])
+            touch('Move', [{'x':x0+28,'y':y0-12}])
         else:
             page.mouse.move(x0, y0)
             page.mouse.down()
-            page.mouse.move(x0+110,y0-42,steps=6)
-        wait('x=>document.querySelector(".signal.dragging")?.getBoundingClientRect().x>x+25',box['x'])
-        shot('drag')
+            page.mouse.move(x0+28,y0-12,steps=4)
+        page.wait_for_timeout(350)
+        assert pressure() > .85 and ball.bounding_box() == box
+        shot('touch')
+        if mobile:
+            touch('Move', [{'x':x0+145,'y':y0-82}])
+        else:
+            page.mouse.move(x0+145,y0-82,steps=4)
+        page.wait_for_timeout(180)
+        assert ball.bounding_box() == box
         if mobile:
             touch('End', [])
         else:
             page.mouse.up()
-        wait('x=>!document.querySelector(".dragging") && Math.abs(document.querySelector(".signal").getBoundingClientRect().x-x)<1',box['x'])
+        page.wait_for_timeout(700)
+        assert abs(pressure()) < .02 and ball.bounding_box() == box
         assert not page.locator('#shell h1, .hints, footer').count()
         bar = page.locator('.mast .radio').bounding_box()
         assert bar['y'] == 0 and bar['height'] <= 50
